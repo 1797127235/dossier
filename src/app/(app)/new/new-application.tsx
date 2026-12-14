@@ -10,6 +10,7 @@ import type { Tone } from "@/generated/prisma/enums";
 import { useJob } from "@/hooks/use-job";
 import type { DocumentsToWrite } from "@/lib/settings";
 import { withSkillAdded, type Extracted } from "@/lib/application-data";
+import { t } from "@/lib/i18n";
 import type { PostingFit } from "@/lib/fit";
 import { cancel, retry } from "@/lib/jobs/actions";
 import { READ_POSTING_STEPS } from "@/lib/jobs/application-steps";
@@ -102,7 +103,7 @@ const EMPTY_DETAILS: Details = { title: "", company: "", role: "", location: "",
 const draftStore = typeof window === "undefined" ? null : createDraftStore<Draft>();
 const noStore = () => () => {};
 
-const LEAVE_WARNING = "Leave now? I'll stop reading the posting.";
+const LEAVE_WARNING = t("Leave now? I'll stop reading the posting.");
 
 /**
  * While `active`, leaving the page asks first (E7-7): the browser's own
@@ -252,14 +253,15 @@ export function NewApplication({
       // Its company and title until it's read, for Just track it (E40-1); reading replaces them.
       details: { ...initial.details, company: fromPosting.company ?? fromPosting.startup?.company ?? "", role: fromPosting.title ?? "" },
     });
+    const company = fromPosting.startup?.company ?? "";
     toast(
       fromPosting.startup
-        ? `Here's what Startups knows about ${fromPosting.startup.company}, without its addresses. Add the role you're after if it doesn't say, then read it.`
+        ? "这是 Startups 对 " + company + " 的了解（不含联系方式）。如果没写职位，补上你想申请的职位，然后读取。"
         : fromPosting.noText
-          ? "This position has no posting text yet. Paste it to have documents written, or just track it."
+          ? "这个职位还没有职位描述。粘贴后再写文档，或者只做跟踪。"
           : fromPosting.complete
-          ? "Here's the posting from Find jobs. Check it, then read it."
-          : "Only the start of this posting came through. Paste the rest from the posting's page, then read it.",
+          ? "这是从找工作页面带来的职位。检查一下，然后读取。"
+          : "只获取到了职位开头。请从职位页面粘贴剩余内容，然后读取。",
     );
     router.replace("/new");
   }, [fromPosting, initial, router]);
@@ -292,7 +294,7 @@ export function NewApplication({
 
   const readPosting = async () => {
     if (!draft.posting.trim()) {
-      toast(samplePosting ? "Paste a job posting first, or try the sample." : "Paste a job posting first.");
+      toast(samplePosting ? t("Paste a job posting first, or try the sample.") : t("Paste a job posting first."));
       return;
     }
     // Back and on again with the same posting: keep what was read and edited.
@@ -309,7 +311,7 @@ export function NewApplication({
   // Public issue 66: the posting's score, with its reasons, before anything is written.
   const scoreJob = useJob<PostingFit>(draft.scoreJobId ?? null, 0, (job) => {
     if (job.status !== "DONE" && job.status !== "FAILED") return;
-    if (job.status === "FAILED") toast(job.error ?? "The posting couldn't be scored.");
+    if (job.status === "FAILED") toast(job.error ?? t("The posting couldn't be scored."));
     update({ scoreJobId: null, ...(job.status === "DONE" && job.result ? { score: job.result } : {}) });
   });
   const scoring = Boolean(draft.scoreJobId) && (!scoreJob || scoreJob.status === "QUEUED" || scoreJob.status === "RUNNING");
@@ -323,7 +325,7 @@ export function NewApplication({
   // #221: Claude chat writes it on the user's own Claude plan, through the
   // connector, and saves it here as a Draft application.
   const writeWithClaude = async () => {
-    if (!draft.posting.trim()) return toast("Paste a job posting first.");
+    if (!draft.posting.trim()) return toast(t("Paste a job posting first."));
     // Opened now, while the click still counts: a tab opened after waiting is blocked as a pop-up.
     const chat = openPendingTab();
     setStarting(true);
@@ -331,12 +333,12 @@ export function NewApplication({
     setStarting(false);
     if (!result.ok) return void chat?.close();
     sendPendingTab(chat, result.data.url);
-    toast("Writing it in Claude. It shows up under Applications as a Draft once Claude has saved it.");
+    toast(t("Writing it in Claude. It shows up under Applications as a Draft once Claude has saved it."));
   };
 
   // E7-8: the posting's text from its link, to check before reading it.
   const fetchFromLink = async () => {
-    if (!draft.postingUrl.trim()) return toast("Enter the link to the posting first.");
+    if (!draft.postingUrl.trim()) return toast(t("Enter the link to the posting first."));
     setFetching(true);
     const result = toastResult(await fetchPostingText({ link: draft.postingUrl }));
     setFetching(false);
@@ -346,9 +348,9 @@ export function NewApplication({
     const site = new URL(result.data.url).hostname.replace(/^www\./, "");
     toast(
       result.data.doubtful
-        ? `What came back from ${site} looks like menus or links, not a job posting. Check it, or paste the posting instead.`
-        : `Fetched the posting from ${site}. Check it before reading it.`,
-      previous.trim() ? { action: { label: "Undo", onClick: () => update({ posting: previous }) } } : {},
+        ? "从 " + site + " 抓到的内容看起来像菜单或链接，而不是职位描述。请检查，或直接粘贴职位。"
+        : "已从 " + site + " 获取职位。读取前请先检查。",
+      previous.trim() ? { action: { label: t("Undo"), onClick: () => update({ posting: previous }) } } : {},
     );
   };
 
@@ -360,17 +362,17 @@ export function NewApplication({
     setDraft((current) => {
       if (!current.read) return current;
       const items = current.read.match.items.map((item, position) =>
-        position !== index ? item : experienceId ? { ...item, result: "covered" as const, skill: name, experienceIds: [experienceId], note: where ? `At ${where}` : "In a role" } : withSkillAdded(item, name),
+        position !== index ? item : experienceId ? { ...item, result: "covered" as const, skill: name, experienceIds: [experienceId], note: where ? "在 " + where : t("In a role") } : withSkillAdded(item, name),
       );
       return { ...current, read: { ...current.read, match: { items } } };
     });
-    toast(experienceId ? `Added “${name}” to your profile, at ${where || "that role"}.` : `Added “${name}” to your skills. Attach it to a role under Experience to make it count.`);
+    toast(experienceId ? "已将“" + name + "”加入你的个人资料，任职于" + (where || "该职位") + "。" : "已将“" + name + "”加入技能。到“经历”里把它关联到某个职位，才会被计入。");
     return true;
   };
   // "I don't have this": kept with the application once it's made.
   const knownGap = (requirement: string) => {
     setDraft((current) => ({ ...current, knownGaps: [...new Set([...(current.knownGaps ?? []), requirement])] }));
-    toast("Noted: you don't have this. I won't suggest adding it.");
+    toast(t("Noted: you don't have this. I won't suggest adding it."));
   };
 
   // Done with the draft: it's cleared once the page has gone, so it doesn't show the paste step on the way out.
@@ -417,7 +419,7 @@ export function NewApplication({
       await savePostingForLater({ posting: draft.posting, postingUrl: draft.postingUrl, details: { title, company, role, location, mode, salary }, readJobId: draft.readJobId, postingId: draft.postingId ?? null }),
     );
     if (!result.ok) return setSaving(false);
-    toast("Saved for later, under Saved in Positions.");
+    toast(t("Saved for later, under Saved in Positions."));
     leaving.current = true;
     router.push("/jobs?show=saved");
   };
@@ -436,14 +438,14 @@ export function NewApplication({
   if (step === "paste") {
     const read = writeInClaude ? (
       <Button aria-disabled={!draft.posting.trim() || starting || undefined} onClick={() => void (starting ? undefined : writeWithClaude())}>
-        Write it with Claude
+        {t("Write it with Claude")}
       </Button>
     ) : (
       <Button
         aria-disabled={!aiReady || !draft.posting.trim() || starting || undefined}
-        onClick={() => void (starting ? undefined : aiReady ? readPosting() : toast("Choose an AI provider in Settings first, or write it with Claude."))}
+        onClick={() => void (starting ? undefined : aiReady ? readPosting() : toast(t("Choose an AI provider in Settings first, or write it with Claude.")))}
       >
-        Read the posting
+        {t("Read the posting")}
       </Button>
     );
     const link = "text-ink underline underline-offset-[3px] hover:text-ink";
@@ -464,34 +466,34 @@ export function NewApplication({
           links={
             <>
               <span>
-                Only want to keep track of it?{" "}
+                {t("Only want to keep track of it?")}{" "}
                 <button type="button" className={link} onClick={() => setTracking(true)}>
-                  Just track it
+                  {t("Just track it")}
                 </button>
               </span>
               {!aiReady && !writeInClaude && (
                 <span>
-                  No AI provider yet?{" "}
+                  {t("No AI provider yet?")}{" "}
                   <Link href="/settings?section=ai" className={link}>
-                    Choose one
+                    {t("Choose one")}
                   </Link>{" "}
-                  or{" "}
+                  {t("or")}{" "}
                   <Link href="/settings?section=connector" className={link}>
-                    write it with Claude
+                    {t("write it with Claude")}
                   </Link>
                 </span>
               )}
               {writeInClaude && (
                 <span>
-                  Rather have Dossier write it?{" "}
+                  {t("Rather have Dossier write it?")}{" "}
                   <Link href="/settings?section=ai" className={link}>
-                    Choose a model
+                    {t("Choose a model")}
                   </Link>
                 </span>
               )}
               {samplePosting && !draft.posting.trim() && (
                 <button type="button" className={link} onClick={() => update({ posting: samplePosting })}>
-                  Use a sample posting
+                  {t("Use a sample posting")}
                 </button>
               )}
             </>
@@ -506,7 +508,7 @@ export function NewApplication({
                 onPostingUrl={(postingUrl) => update({ postingUrl })}
                 aiReady={aiReady}
                 onAdded={(id) => {
-                  toast("Added to your applications.");
+                  toast(t("Added to your applications."));
                   draftStore?.clear();
                   router.push(`/applications/${id}`);
                 }}
@@ -539,7 +541,7 @@ export function NewApplication({
         scoreWaits={read?.scoreWaits}
         reading={
           <JobProgress
-            title="Reading the posting…"
+            title={t("Reading the posting…")}
             steps={READ_POSTING_STEPS}
             current={jobStep(READ_POSTING_STEPS, readJob)}
             error={readJob?.status === "FAILED" ? readJob.error : null}
@@ -553,7 +555,7 @@ export function NewApplication({
         onTone={(tone) => update({ tone })}
         language={draft.language ?? ""}
         onLanguage={(language) => update({ language })}
-        languages={{ fallback: docLanguage ? `${docLanguage}, from Settings` : `${read?.extracted.language || "English"}, like the posting` }}
+        languages={{ fallback: docLanguage ? docLanguage + "（来自设置）" : (read?.extracted.language || t("English")) + "（与职位一致）" }}
         note={draft.note}
         onNote={(note) => update({ note })}
         starting={starting}

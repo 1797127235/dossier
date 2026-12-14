@@ -20,6 +20,7 @@ import type { PostingFit } from "@/lib/fit";
 import { postingHighlights } from "@/lib/posting-highlights";
 import { DOCUMENTS_TO_WRITE, type DocumentsToWrite } from "@/lib/settings";
 import { TONES } from "@/lib/tones";
+import { t } from "@/lib/i18n";
 
 import { ApplicationHeader } from "../applications/[id]/application-header";
 import { FitColumn, FitPanel, type GapActions } from "../applications/[id]/fit-column";
@@ -27,19 +28,19 @@ import { FitColumn, FitPanel, type GapActions } from "../applications/[id]/fit-c
 import type { Details } from "./new-application";
 
 const TONE_OPTIONS = Object.values(Tone).map((tone) => ({ value: tone, label: TONES[tone].label }));
-const WRITE_LABELS: Record<DocumentsToWrite, string> = { both: "Resume and letter", resume: "Resume", letter: "Cover letter" };
+const WRITE_LABELS: Record<DocumentsToWrite, string> = { both: t("Resume and letter"), resume: t("Resume"), letter: t("Cover letter") };
 const WRITE_OPTIONS = DOCUMENTS_TO_WRITE.map((value) => ({ value, label: WRITE_LABELS[value] }));
 /** The main button, for what's asked. */
-const WRITE_BUTTON: Record<DocumentsToWrite, string> = { both: "Write resume and letter", resume: "Write the resume", letter: "Write the letter" };
+const WRITE_BUTTON: Record<DocumentsToWrite, string> = { both: t("Write resume and letter"), resume: t("Write the resume"), letter: t("Write the letter") };
 
 /** The read-out's fields, in its three columns. */
 const READ_OUT: { field: Exclude<keyof Details, "title">; label: string }[] = [
-  { field: "company", label: "Company" },
-  { field: "role", label: "Role" },
-  { field: "deadline", label: "Apply by" },
-  { field: "location", label: "Location" },
-  { field: "mode", label: "Work mode" },
-  { field: "salary", label: "Salary" },
+  { field: "company", label: t("Company") },
+  { field: "role", label: t("Role") },
+  { field: "deadline", label: t("Apply by") },
+  { field: "location", label: t("Location") },
+  { field: "mode", label: t("Work mode") },
+  { field: "salary", label: t("Salary") },
 ];
 
 /** "Apply by Thu 19 Nov · in 3 days" for a Draft with this deadline, as the application will say it. */
@@ -138,7 +139,7 @@ export function ReviewStep({
   const startButton = (className?: string) => (
     <Button className={className} aria-disabled={!ready || starting || undefined} onClick={() => ready && !starting && onStart()}>
       <Sparkles size={15} aria-hidden="true" />
-      {starting ? "Starting…" : WRITE_BUTTON[write]}
+      {starting ? t("Starting…") : WRITE_BUTTON[write]}
     </Button>
   );
 
@@ -148,11 +149,11 @@ export function ReviewStep({
         <ApplicationHeader
           role={ready ? details.role : ""}
           company={ready ? details.company : ""}
-          title={ready ? details.title : "New application"}
+          title={ready ? details.title : t("New application")}
           status="DRAFT"
           flag={flag}
           crumb={{
-            label: "New",
+            label: t("New"),
             href: "/new?step=paste",
             onClick: (event) => {
               event.preventDefault();
@@ -161,21 +162,21 @@ export function ReviewStep({
           }}
           edit={
             ready && (
-              <button type="button" aria-label="Edit what I read" title="Edit what I read" onClick={edit} className="grid size-7 flex-none place-items-center rounded-control text-muted hover:bg-hover hover:text-ink">
+              <button type="button" aria-label={t("Edit what I read")} title={t("Edit what I read")} onClick={edit} className="grid size-7 flex-none place-items-center rounded-control text-muted hover:bg-hover hover:text-ink">
                 <Pencil size={14} aria-hidden="true" />
               </button>
             )
           }
           tabs={
             // What the application will have once it's written; only this step is here yet.
-            <ol aria-label="Application" className="flex flex-wrap rounded-[9px] bg-track p-[3px] text-[13.5px]">
+            <ol aria-label={t("Application")} className="flex flex-wrap rounded-[9px] bg-track p-[3px] text-[13.5px]">
               <li aria-current="step" className="rounded-[7px] bg-card px-[13px] py-1.5 font-medium text-ink shadow-raised">
-                Before writing
+                {t("Before writing")}
               </li>
-              {["Resume", "Cover letter", "Email"].map((name) => (
+              {[t("Resume"), t("Cover letter"), t("Email")].map((name) => (
                 <li key={name} className="px-[13px] py-1.5 text-muted">
                   {name}
-                  <span className="sr-only"> (once it&apos;s written)</span>
+                  <span className="sr-only">（{t("撰写后显示")}）</span>
                 </li>
               ))}
             </ol>
@@ -185,7 +186,7 @@ export function ReviewStep({
               {startButton()}
               <DropdownMenu>
                 <DropdownMenuTrigger
-                  aria-label="More actions"
+                  aria-label={t("More actions")}
                   className="grid size-[38px] place-items-center rounded-control border border-line-control text-muted hover:border-line-strong hover:text-ink data-[state=open]:border-primary data-[state=open]:text-ink"
                 >
                   <span aria-hidden="true" className="text-base leading-none">
@@ -193,8 +194,8 @@ export function ReviewStep({
                   </span>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent className="min-w-[200px]">
-                  <DropdownMenuItem onSelect={onBack}>Back to the posting</DropdownMenuItem>
-                  {ready && <DropdownMenuItem onSelect={onSave}>Save it for later</DropdownMenuItem>}
+                  <DropdownMenuItem onSelect={onBack}>{t("Back to the posting")}</DropdownMenuItem>
+                  {ready && <DropdownMenuItem onSelect={onSave}>{t("Save it for later")}</DropdownMenuItem>}
                 </DropdownMenuContent>
               </DropdownMenu>
             </>
@@ -205,9 +206,9 @@ export function ReviewStep({
           <FitColumn match={match}>
             {match && scoreWaits ? (
               <p role="note" className="rounded-card bg-warning-surface px-4 py-3 text-meta text-warning">
-                How you fit waits: {scoreWaits.message}{" "}
+                {t("How you fit waits:")} {scoreWaits.message}{" "}
                 <Link href={scoreWaits.href} className="font-medium underline underline-offset-2">
-                  Choose the levels
+                  {t("Choose the levels")}
                 </Link>
               </p>
             ) : match ? (
@@ -223,12 +224,12 @@ export function ReviewStep({
                   {...gapActions}
                 />
                 <p className="text-meta leading-relaxed text-muted">
-                  Gaps aren&apos;t dealbreakers. I&apos;ll never invent experience: the important ones get addressed honestly in your letter.
+                  {t("Gaps aren't dealbreakers. I'll never invent experience: the important ones get addressed honestly in your letter.")}
                 </p>
                 <ScoreDetails {...score} />
               </div>
             ) : (
-              <p className="text-meta text-muted">How you fit shows here once the posting is read.</p>
+              <p className="text-meta text-muted">{t("How you fit shows here once the posting is read.")}</p>
             )}
           </FitColumn>
 
@@ -242,10 +243,10 @@ export function ReviewStep({
                     <div className="flex items-baseline justify-between gap-3">
                       {/* Takes focus when the review starts (E11-3). */}
                       <h2 id="read-out" ref={readOut} tabIndex={-1} className="text-[15px] font-medium">
-                        What I read from the posting
+                        {t("What I read from the posting")}
                       </h2>
                       <button type="button" className="text-[13px] text-muted underline underline-offset-[3px] hover:text-ink" onClick={() => (editing ? setEditing(false) : edit())}>
-                        {editing ? "Done" : "Edit"}
+                        {editing ? t("Done") : t("Edit")}
                       </button>
                     </div>
                     {editing ? (
@@ -257,16 +258,16 @@ export function ReviewStep({
                           return (
                             <div key={field} className="flex min-w-0 flex-col gap-0.5">
                               <dt className="text-meta text-muted">{label}</dt>
-                              <dd className={cn("text-[15px]", !value ? "text-muted" : field === "deadline" && flag?.soon ? "text-warning" : "text-ink")}>{value || "Not in the posting"}</dd>
+                              <dd className={cn("text-[15px]", !value ? "text-muted" : field === "deadline" && flag?.soon ? "text-warning" : "text-ink")}>{value || t("Not in the posting")}</dd>
                             </div>
                           );
                         })}
                       </dl>
                     )}
                     <p className="border-t border-line pt-3 text-meta text-muted">
-                      What the posting doesn&apos;t say stays empty. Nothing is guessed.{" · "}
+                      {t("What the posting doesn't say stays empty. Nothing is guessed.")}{" · "}
                       <button type="button" aria-expanded={showPosting} className="text-ink underline underline-offset-[3px]" onClick={() => setShowPosting(!showPosting)}>
-                        {showPosting ? "Hide the posting" : "Show the posting"}
+                        {showPosting ? t("Hide the posting") : t("Show the posting")}
                       </button>
                     </p>
                   </section>
@@ -277,11 +278,11 @@ export function ReviewStep({
 
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1">
                     {startButton("min-h-10 px-4 text-field")}
-                    <span className="text-[13px] text-muted">About a minute. You can leave: it keeps going.</span>
+                    <span className="text-[13px] text-muted">{t("About a minute. You can leave: it keeps going.")}</span>
                     <span className="ml-auto text-[13px] text-muted">
-                      Not applying?{" "}
+                      {t("Not applying?")}{" "}
                       <button type="button" aria-disabled={saving || undefined} className="text-ink underline underline-offset-[3px]" onClick={() => !saving && onSave()}>
-                        {saving ? "Saving…" : "Save it for later"}
+                        {saving ? t("Saving…") : t("Save it for later")}
                       </button>
                     </span>
                   </div>
@@ -302,10 +303,10 @@ function Coverage({ match, profileName }: { match: Match; profileName: string })
     <div className="flex items-center gap-3.5">
       <ScoreRing hit={hit} total={total} size="lg" />
       <div className="flex min-w-0 flex-col gap-0.5">
-        <p className="text-[15px] font-medium text-ink">{total > 0 ? coverageBand(match) : "No requirements found"}</p>
+        <p className="text-[15px] font-medium text-ink">{total > 0 ? coverageBand(match) : t("No requirements found")}</p>
         <p className="text-meta text-muted">
-          {total > 0 ? `${hit} of ${total} covered` : "The posting doesn't list any"}
-          {profileName && ` by ${profileName}`}
+          {total > 0 ? "已满足 " + hit + "/" + total + " 项" : t("The posting doesn't list any")}
+          {profileName && "（" + profileName + "）"}
         </p>
       </div>
     </div>
@@ -316,17 +317,17 @@ function Coverage({ match, profileName }: { match: Match; profileName: string })
 function ScoreDetails({ fit, scoring, step, onScore }: { fit: PostingFit | null; scoring: boolean; step: string | null; onScore: () => void }) {
   return (
     <details className="border-t border-line pt-4">
-      <summary className="cursor-pointer text-meta text-muted hover:text-ink">{fit ? "How it fits, in more ways · Why?" : "How it fits, in more ways"}</summary>
+      <summary className="cursor-pointer text-meta text-muted hover:text-ink">{fit ? t("How it fits, in more ways · Why?") : t("How it fits, in more ways")}</summary>
       <div className="mt-3 flex flex-col gap-3">
         {scoring ? (
           <p role="status" className="text-meta text-muted">
-            {step ?? "Starting…"}
+            {step ?? t("Starting…")}
           </p>
         ) : (
           fit && <FitDetails fit={fit} />
         )}
         <Button variant="secondary" size="sm" className="self-start" aria-disabled={scoring || undefined} onClick={() => !scoring && onScore()}>
-          {scoring ? "Scoring…" : fit ? "Score it again" : "Score it"}
+          {scoring ? t("Scoring…") : fit ? t("Score it again") : t("Score it")}
         </Button>
       </div>
     </details>
@@ -338,12 +339,12 @@ function ReadOutFields({ details, onChange }: { details: Details; onChange: (det
   const set = (field: keyof Details, value: string) => onChange({ ...details, [field]: value });
   return (
     <div className="grid grid-cols-1 gap-x-[18px] gap-y-4 sm:grid-cols-3">
-      <Input className="sm:col-span-3" label="Title" hint="Suggested by AI. Change it if you like." value={details.title} onChange={(event) => set("title", event.target.value)} />
+      <Input className="sm:col-span-3" label={t("Title")} hint={t("Suggested by AI. Change it if you like.")} value={details.title} onChange={(event) => set("title", event.target.value)} />
       {READ_OUT.map(({ field, label }) =>
         field === "deadline" ? (
           <Input key={field} label={label} type="date" value={details.deadline} onChange={(event) => set("deadline", event.target.value)} />
         ) : (
-          <Input key={field} label={label} placeholder="Not in the posting" value={details[field]} onChange={(event) => set(field, event.target.value)} />
+          <Input key={field} label={label} placeholder={t("Not in the posting")} value={details[field]} onChange={(event) => set(field, event.target.value)} />
         ),
       )}
     </div>
@@ -375,7 +376,7 @@ function PostingCard({ posting, postingUrl, match, onHide }: { posting: string; 
     parts.push(
       <span key={start}>
         <mark className={cn("rounded-[2px] border-b-2 px-px text-ink", MARK[result])}>
-          <span className="sr-only">{result === "covered" ? "(covered) " : "(a gap) "}</span>
+          <span className="sr-only">{result === "covered" ? "（已满足）" : "（有差距）"}</span>
           {posting.slice(start, end)}
         </mark>
         <sup className="ml-0.5 text-[10px] text-muted">{index + 1}</sup>
@@ -388,21 +389,21 @@ function PostingCard({ posting, postingUrl, match, onHide }: { posting: string; 
     <section aria-labelledby={heading} className={cn(card, "flex flex-col gap-4 px-6 py-5")}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 id={heading} className="text-meta text-muted">
-          The posting · {words} {words === 1 ? "word" : "words"}
-          {site && ` · from ${site}`}
+          职位描述 · {words} 词
+          {site && " · 来自 " + site}
         </h2>
         <span className="flex items-center gap-2 text-meta">
-          <span className="rounded-[4px] bg-success/18 px-1.5 text-ink">covered</span>
-          <span className="rounded-[4px] bg-warning/18 px-1.5 text-ink">a gap</span>
+          <span className="rounded-[4px] bg-success/18 px-1.5 text-ink">{t("covered")}</span>
+          <span className="rounded-[4px] bg-warning/18 px-1.5 text-ink">{t("a gap")}</span>
           <button type="button" className="ml-1 text-muted hover:text-ink" onClick={onHide}>
-            Hide
+            {t("Hide")}
           </button>
         </span>
       </div>
       <div className="font-serif text-[15.5px] leading-[1.75] whitespace-pre-wrap text-ink">{parts}</div>
       {highlights.length < match.items.length && (
         <p className="border-t border-line pt-3 text-meta text-muted">
-          {highlights.length === 0 ? "None of the requirements are" : `${match.items.length - highlights.length} of the requirements aren't`} marked: they&apos;re worded differently in the posting.
+          {highlights.length === 0 ? "任职要求均未标注" : (match.items.length - highlights.length) + " 项任职要求未标注"}：它们在职位描述中的措辞不同。
         </p>
       )}
     </section>
@@ -440,21 +441,21 @@ function HowToWrite({
   return (
     <section aria-labelledby={heading} className={cn(card, "flex flex-col gap-5 px-6 py-5")}>
       <h2 id={heading} className="text-[15px] font-medium">
-        How to write it
+        {t("How to write it")}
       </h2>
       <div className={row}>
         <span id={writeId} className="text-[13.5px] text-muted">
-          Write
+          {t("Write")}
         </span>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           <SegmentedControl aria-labelledby={writeId} options={WRITE_OPTIONS} value={write} onValueChange={onWrite} />
-          {write !== "both" && <span className="text-meta text-muted">The other can be written later, from the application.</span>}
+          {write !== "both" && <span className="text-meta text-muted">{t("The other can be written later, from the application.")}</span>}
         </div>
       </div>
       {write !== "resume" && (
         <div className={row}>
           <span id={toneId} className="text-[13.5px] text-muted">
-            Letter&apos;s tone
+            {t("Letter's tone")}
           </span>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
             <SegmentedControl aria-labelledby={toneId} aria-describedby={toneHint} options={TONE_OPTIONS} value={tone} onValueChange={onTone} />
@@ -466,7 +467,7 @@ function HowToWrite({
       )}
       <div className={row}>
         <label htmlFor={languageId} className="text-[13.5px] text-muted">
-          Language
+          {t("Language")}
         </label>
         <select
           id={languageId}
@@ -484,13 +485,13 @@ function HowToWrite({
       </div>
       <div className="grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-[150px_1fr]">
         <span aria-hidden="true" className="pt-2 text-[13.5px] text-muted">
-          Anything I should know?
+          {t("Anything I should know?")}
         </span>
         <Textarea
-          label={<span className="sr-only">Anything I should know?</span>}
-          hint="Kept with this application as a fact for the AI."
+          label={<span className="sr-only">{t("Anything I should know?")}</span>}
+          hint={t("Kept with this application as a fact for the AI.")}
           rows={3}
-          placeholder="e.g. I'm moving to Amsterdam in January, so the office days are fine."
+          placeholder={t("e.g. I'm moving to Amsterdam in January, so the office days are fine.")}
           value={note}
           onChange={(event) => onNote(event.target.value)}
         />

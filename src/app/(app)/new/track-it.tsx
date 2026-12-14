@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { ApplicationStatus } from "@/generated/prisma/enums";
+import { t } from "@/lib/i18n";
 import { statusInfo } from "@/lib/status";
 
 import { trackApplication } from "./actions";
@@ -80,50 +81,50 @@ export function TrackIt({
   };
 
   return (
-    <Card className="flex flex-col gap-5" role="form" aria-label="Just track it">
+    <Card className="flex flex-col gap-5" role="form" aria-label={t("Just track it")}>
       <div className="flex flex-col gap-1">
-        <h2 className="text-field font-medium">Just track it</h2>
+        <h2 className="text-field font-medium">{t("Just track it")}</h2>
         <p className="text-meta text-pretty text-muted">
-          To keep track of a job, whether you&apos;ve applied yet or not. No resume or cover letter is written, and nothing goes to an AI model; you can write them later
-          from its page{aiReady ? "" : ", once an AI provider is set up"}. The posting above is kept with it when you&apos;ve pasted it.
+          {t("To keep track of a job, whether you've applied yet or not. No resume or cover letter is written, and nothing goes to an AI model; you can write them later from its page")}
+          {aiReady ? "" : t("，设置好 AI 服务商之后")}. {t("The posting above is kept with it when you've pasted it.")}
         </p>
         {!aiReady && (
           // E40-3: what a provider would add, for someone tracking without one.
           <p className="text-meta text-pretty text-muted">
-            With an AI provider, Dossier also reads the posting, matches it against your profile and writes a tailored resume and cover letter.{" "}
+            {t("With an AI provider, Dossier also reads the posting, matches it against your profile and writes a tailored resume and cover letter.")}{" "}
             <Link href="/settings?section=ai" className="text-ink underline underline-offset-2">
-              Choose one in Settings
+              {t("Choose one in Settings")}
             </Link>
             .
           </p>
         )}
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Input label="Company" value={company} onChange={(event) => setCompany(event.target.value)} />
-        <Input label="Role" value={role} onChange={(event) => setRole(event.target.value)} />
-        <Input label="Link" type="text" inputMode="url" autoComplete="url" placeholder="https://" className="sm:col-span-2" value={postingUrl} onChange={(event) => onPostingUrl(event.target.value)} />
-        <Select label="Where it stands" value={status} onChange={(event) => setStatus(event.target.value as Stand)}>
+        <Input label={t("Company")} value={company} onChange={(event) => setCompany(event.target.value)} />
+        <Input label={t("Role")} value={role} onChange={(event) => setRole(event.target.value)} />
+        <Input label={t("Link")} type="text" inputMode="url" autoComplete="url" placeholder="https://" className="sm:col-span-2" value={postingUrl} onChange={(event) => onPostingUrl(event.target.value)} />
+        <Select label={t("Where it stands")} value={status} onChange={(event) => setStatus(event.target.value as Stand)}>
           {STANDS.map((value) => (
             <option key={value} value={value}>
-              {value === ApplicationStatus.DRAFT ? "Not sent yet" : statusInfo(value).label}
+              {value === ApplicationStatus.DRAFT ? t("Not sent yet") : statusInfo(value).label}
             </option>
           ))}
         </Select>
         {sent ? (
-          <Input label="Sent on" type="date" max={today()} value={sentOn} onChange={(event) => setSentOn(event.target.value)} />
+          <Input label={t("Sent on")} type="date" max={today()} value={sentOn} onChange={(event) => setSentOn(event.target.value)} />
         ) : (
-          <Input label="Apply by" type="date" hint="Optional." value={deadline} onChange={(event) => setDeadline(event.target.value)} />
+          <Input label={t("Apply by")} type="date" hint={t("Optional.")} value={deadline} onChange={(event) => setDeadline(event.target.value)} />
         )}
-        <Textarea label="Note" hint="Optional. Kept with it, for you only." className="sm:col-span-2" value={note} onChange={(event) => setNote(event.target.value)} />
+        <Textarea label={t("Note")} hint={t("Optional. Kept with it, for you only.")} className="sm:col-span-2" value={note} onChange={(event) => setNote(event.target.value)} />
       </div>
       <div className="flex flex-wrap items-center justify-end gap-3">
         {onCancel && (
           <Button variant="text" onClick={onCancel}>
-            Cancel
+            {t("Cancel")}
           </Button>
         )}
         <Button aria-disabled={adding || missing || undefined} onClick={() => void add()}>
-          {adding ? "Adding…" : "Add application"}
+          {adding ? t("Adding…") : t("Add application")}
         </Button>
       </div>
     </Card>

@@ -9,9 +9,9 @@ import { WIKI, type Instruction } from "./instructions";
 export type JobKind = "tech" | "any" | "none";
 
 export const JOB_KINDS: readonly { value: JobKind; name: string; description: string }[] = [
-  { value: "tech", name: "Mostly tech", description: "Software, design, data and other roles at tech companies." },
-  { value: "any", name: "Any kind of job", description: "Every field, from the big job sites. Most need a free key, which takes a few minutes to get." },
-  { value: "none", name: "None for now", description: "You'll paste the postings you find yourself. Positions stays off until you switch on a portal in Settings." },
+  { value: "tech", name: "以科技为主", description: "科技公司的软件、设计、数据等职位。" },
+  { value: "any", name: "任何类型的工作", description: "各大招聘网站上的所有领域。多数需要免费密钥，几分钟即可申请。" },
+  { value: "none", name: "暂时不用", description: "你自己粘贴找到的职位。在你于设置中开启网站前，职位功能保持关闭。" },
 ];
 
 /** "Remote, anywhere": only the portals that list jobs in every country. */
@@ -22,32 +22,32 @@ export type PortalGuide = { about: string; cost: string; steps: readonly Instruc
 
 export const PORTAL_GUIDES: Readonly<Record<string, PortalGuide>> = {
   FREEHIRE: {
-    about: "Postings read straight from companies' own career pages, mostly tech, in most countries, with their whole text.",
-    cost: "Free for personal use, with no key.",
+    about: "直接从公司招聘页读取职位，以科技为主，覆盖多数国家，包含完整正文。",
+    cost: "个人使用免费，无需密钥。",
     steps: [],
   },
   ADZUNA: {
-    about: "Adzuna's own job index in 19 countries. It shares the start of each posting, and Dossier reads the rest from the posting's page.",
-    cost: "A free key, with no card. Your account shows how many searches it allows.",
+    about: "Adzuna 在 19 个国家的职位索引。它提供每则职位的开头，Dossier 会从职位页面读取其余部分。",
+    cost: "免费密钥，无需银行卡。账户中会显示可搜索次数。",
     steps: [
       {
-        text: "Sign up as an Adzuna developer. The form asks for an organisation and a website: pick **Personal job search** as what you'll use it for, and enter a page of your own, such as your LinkedIn profile.",
-        link: { href: "https://developer.adzuna.com/signup", label: "Adzuna's sign-up" },
+        text: "注册 Adzuna 开发者账号。表单会询问组织和网站：用途选择 **Personal job search**，网站填写你自己的页面，例如 LinkedIn 个人主页。",
+        link: { href: "https://developer.adzuna.com/signup", label: "Adzuna 注册页" },
       },
-      { text: "Your account shows an application ID and a key. Copy both below." },
+      { text: "账户中会显示应用 ID 和密钥。将两者复制到下方。" },
     ],
   },
   JSEARCH: {
-    about: "Postings from LinkedIn, Indeed, Glassdoor and company sites, through Google for Jobs, in most countries.",
-    cost: "A free plan with a small number of searches each month, and no card. Its page shows how many.",
+    about: "通过 Google for Jobs 获取 LinkedIn、Indeed、Glassdoor 和公司网站的职位，覆盖多数国家。",
+    cost: "免费套餐每月有少量搜索次数，无需银行卡。页面会显示具体次数。",
     steps: [
-      { text: "Sign up on OpenWeb Ninja's developer portal and choose JSearch's free plan.", link: { href: "https://app.openwebninja.com", label: "OpenWeb Ninja" } },
-      { text: "Copy your API key and paste it below." },
+      { text: "在 OpenWeb Ninja 开发者平台注册，并选择 JSearch 的免费套餐。", link: { href: "https://app.openwebninja.com", label: "OpenWeb Ninja" } },
+      { text: "复制 API 密钥并粘贴到下方。" },
     ],
   },
   ARBEITSAGENTUR: {
-    about: "Germany's Federal Employment Agency: every kind of job in Germany, from its own job board.",
-    cost: "Free, with no key. It has no official API, so it's your choice, after its note.",
+    about: "德国联邦就业局：德国各类职位，来自其官方招聘板。",
+    cost: "免费，无需密钥。它没有官方 API，阅读其说明后由你决定是否使用。",
     steps: [],
   },
 };

@@ -60,12 +60,12 @@ const BUFFERS = [0, 10, 15, 30];
 
 /** What came back from Google's consent page, as a message. */
 export const CALLBACK_MESSAGES: Record<string, string> = {
-  connected: "Connected to Google.",
-  denied: "Google wasn't given access, so nothing changed.",
-  expired: "That took too long or didn't start here. Try connecting again.",
-  rejected: "Google refused the sign-in. Check the client ID and secret below.",
-  failed: "Connecting to Google didn't work. Try again.",
-  "not-configured": "Google isn't set up on this server yet. See the steps below.",
+  connected: "已连接 Google。",
+  denied: "未授权 Google，未做任何更改。",
+  expired: "操作超时或不是从这里发起。请重新连接。",
+  rejected: "Google 拒绝了登录。请检查下方的客户端 ID 和密钥。",
+  failed: "连接 Google 失败。请重试。",
+  "not-configured": "此服务器尚未设置 Google。请查看下方步骤。",
 };
 
 /**

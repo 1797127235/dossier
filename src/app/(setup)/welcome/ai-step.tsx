@@ -32,20 +32,20 @@ type Status =
 function hint(kind: AiErrorKind, choice: AiChoice): ReactNode {
   switch (kind) {
     case "auth":
-      return `Check that you copied the whole key, with nothing before or after it. If it still fails, make a new key and paste that.${choice.id === "anthropic" ? " Claude's key needs a workspace: the default one is fine." : ""}`;
+      return `检查密钥是否完整复制，前后没有多余字符。如果仍然失败，重新创建一个密钥再粘贴。${choice.id === "anthropic" ? " Claude 的密钥需要工作区：默认的即可。" : ""}`;
     case "rate-limited":
-      return "This usually means there's no credit on the account yet. Add some, wait a minute, and check again.";
+      return "通常表示账户里还没有额度。充值后等一分钟，再试一次。";
     case "unreachable":
-      return `Dossier couldn't reach ${choice.name}. Check that this server is online, then try again.`;
+      return `Dossier 无法连接 ${choice.name}。确认服务器在线后重试。`;
     case "model":
       // The key is saved before the models are checked, so Settings lists what the account has (public PR 108).
       return (
         <>
-          Your account may not have access to them yet: new accounts sometimes wait a little, so try again later. Or choose a model your account has in{" "}
+          你的账户可能暂时还无法使用这些模型：新账户有时需要等一会儿，请稍后再试。或者到{" "}
           <Link href="/settings?section=ai" className="font-medium underline underline-offset-2">
-            Settings → AI provider
+            设置 → AI 提供商
           </Link>
-          , where your key is already saved.
+          选择一个账户可用的模型，密钥已经保存在那里。
         </>
       );
     default:
@@ -69,16 +69,16 @@ export function AiStep({ current }: { current: AiStepView }) {
     return (
       <Card className="flex flex-col items-start gap-3">
         <p className="text-sm">
-          Dossier already writes with <strong className="font-medium">{current.name}</strong>
+          Dossier 已在用 <strong className="font-medium">{current.name}</strong> 撰写
           {current.model && (
             <>
-              , using <span className="font-mono text-[13px]">{current.model}</span>
+              ，使用 <span className="font-mono text-[13px]">{current.model}</span>
             </>
           )}
-          .{current.fromEnv && " It's set on the server, in DOSSIER_AI_PROVIDER."}
+          。{current.fromEnv && " 它由服务器上的 DOSSIER_AI_PROVIDER 指定。"}
         </p>
         <Button variant="secondary" size="sm" onClick={() => setChanging(true)}>
-          Choose another
+          换一个
         </Button>
       </Card>
     );
@@ -87,9 +87,9 @@ export function AiStep({ current }: { current: AiStepView }) {
   return (
     <div className="flex flex-col gap-8">
       <section className="flex flex-col gap-3">
-        <h2 className="text-lead font-medium">What matters most to you?</h2>
+        <h2 className="text-lead font-medium">你最看重什么？</h2>
         <ChoiceCards
-          label="What matters most to you?"
+          label="你最看重什么？"
           options={AI_PRIORITIES}
           value={priority}
           onChange={(next) => {
@@ -101,20 +101,20 @@ export function AiStep({ current }: { current: AiStepView }) {
 
       {priority && (
         <section className="flex flex-col gap-3">
-          <h2 className="text-lead font-medium">Pick one</h2>
+          <h2 className="text-lead font-medium">选择一个</h2>
           <ChoiceCards
-            label="Pick an AI"
+            label="选择一个 AI"
             options={choices.map((choice) => ({ value: choice.id, name: choice.name, description: choice.about }))}
             value={choiceId}
             onChange={setChoiceId}
           />
           {priority === "other" && (
             <p className="text-sm text-muted">
-              Have an AI server of your own, or another company&apos;s address? Enter it in{" "}
+              有自己的 AI 服务器，或其他公司的地址？请到{" "}
               <Link href="/settings?section=ai" className="font-medium text-ink underline underline-offset-2">
-                Settings → AI provider
+                设置 → AI 提供商
               </Link>
-              .
+              填写。
             </p>
           )}
         </section>
@@ -163,18 +163,18 @@ function ChoicePanel({ choice, onConnected }: { choice: AiChoice; onConnected: (
         <p className="text-sm text-muted">{choice.about}</p>
       </div>
       <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-[140px_1fr]">
-        <dt className="font-medium">What it costs</dt>
+        <dt className="font-medium">费用</dt>
         <dd className="text-pretty text-muted">{choice.cost}</dd>
         {choice.needs && (
           <>
-            <dt className="font-medium">Your computer</dt>
+            <dt className="font-medium">你的电脑</dt>
             <dd className="text-pretty text-muted">{choice.needs}</dd>
           </>
         )}
-        <dt className="font-medium">Your data</dt>
+        <dt className="font-medium">你的数据</dt>
         <dd className="text-pretty text-muted">{choice.data}</dd>
       </dl>
-      <InstructionList steps={choice.steps} label={`Setting up ${choice.name}`} />
+      <InstructionList steps={choice.steps} label={`正在设置 ${choice.name}`} />
 
       <form
         className="flex flex-col gap-3"
@@ -188,21 +188,21 @@ function ChoicePanel({ choice, onConnected }: { choice: AiChoice; onConnected: (
             label={choice.key.label}
             type="password"
             autoComplete="off"
-            placeholder={choice.key.startsWith ? `Starts with ${choice.key.startsWith}` : "Paste it here"}
-            hint="Stored encrypted on your server, and never shown again."
+            placeholder={choice.key.startsWith ? `以 ${choice.key.startsWith} 开头` : "粘贴到这里"}
+            hint="加密存储在你的服务器上，之后不再显示。"
             value={key}
             onChange={(event) => setKey(event.target.value)}
           />
         )}
         <Button type="submit" className="self-start" aria-disabled={status.state === "checking" || undefined}>
-          {status.state === "checking" ? (local ? "Looking…" : "Checking…") : local ? `Find ${choice.name}` : "Check it"}
+          {status.state === "checking" ? (local ? "查找中…" : "检查中…") : local ? `查找 ${choice.name}` : "检查"}
         </Button>
       </form>
 
       <div role="status" className="text-sm empty:hidden">
         {status.state === "connected" && (
           <p className="text-success">
-            It works: {choice.name} answered in {status.seconds} seconds, with <span className="font-mono text-[13px]">{status.model}</span>.
+            连接成功：{choice.name} 在 {status.seconds} 秒内响应，使用 <span className="font-mono text-[13px]">{status.model}</span>。
           </p>
         )}
         {status.state === "failed" && (
@@ -213,22 +213,21 @@ function ChoicePanel({ choice, onConnected }: { choice: AiChoice; onConnected: (
         )}
         {status.state === "missing" && (
           <div className="flex flex-col gap-1.5 rounded-card bg-warning-surface px-4 py-3 text-warning">
-            <p className="font-medium">Dossier couldn&apos;t find {choice.name}.</p>
+            <p className="font-medium">Dossier 找不到 {choice.name}。</p>
             <p>
-              Check that it&apos;s running{choice.id === "lmstudio" ? ", with its server switched on in the Developer tab" : ""}, then try again. If Dossier runs on a
-              server rather than this computer, it can&apos;t reach {choice.name} here: pick another option, or see the wiki to run a model on the server.
+              确认它正在运行{choice.id === "lmstudio" ? "，并已在 Developer 标签中开启服务器" : ""}，然后重试。如果 Dossier 运行在服务器而不是这台电脑上，它无法在这里访问 {choice.name}：请选择其他方案，或查看 wiki 了解如何在服务器上运行模型。
             </p>
           </div>
         )}
         {status.state === "found" &&
           (status.models.length === 0 ? (
             <p className="rounded-card bg-warning-surface px-4 py-3 text-warning">
-              Found {choice.name}, but it has no models yet. Download one, then press Find again.
+              找到了 {choice.name}，但还没有模型。下载一个模型后再次点击查找。
             </p>
           ) : (
             <div className="flex flex-col gap-3">
-              <p className="text-success">Found {choice.name}. Dossier will write with the model below.</p>
-              <Select label="Model" value={status.model ?? ""} onChange={(event) => void chooseModel(event.target.value)} className="max-w-[420px]">
+              <p className="text-success">找到了 {choice.name}。Dossier 将使用下方模型撰写。</p>
+              <Select label="模型" value={status.model ?? ""} onChange={(event) => void chooseModel(event.target.value)} className="max-w-[420px]">
                 {status.models.map((model) => (
                   <option key={model} value={model}>
                     {model}
@@ -240,7 +239,7 @@ function ChoicePanel({ choice, onConnected }: { choice: AiChoice; onConnected: (
       </div>
 
       <a href={choice.help} target="_blank" rel="noopener noreferrer" className="self-start text-meta text-muted underline underline-offset-2 hover:text-ink">
-        More help on the wiki <span className="sr-only">(opens in a new tab)</span>
+        在 wiki 上获取更多帮助 <span className="sr-only">（在新标签页打开）</span>
       </a>
     </Card>
   );

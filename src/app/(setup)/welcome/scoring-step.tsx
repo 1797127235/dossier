@@ -18,7 +18,7 @@ type Status = { state: "idle" } | { state: "checking" } | { state: "connected" }
 
 const OPTIONS: readonly { value: Scorer; name: string; description: string; tag: string }[] = SCORERS.map((scorer) =>
   scorer === "AI"
-    ? { value: scorer, name: "Your AI", description: "The AI you chose scores each posting and says in its own words why it fits. Nothing more to set up.", tag: "Recommended" }
+    ? { value: scorer, name: "你的 AI", description: "你选择的 AI 会为每个职位评分，并用自己的话说明为什么合适。无需额外设置。", tag: "推荐" }
     : { value: scorer, name: SCORER_INFO[scorer].name, description: SCORER_INFO[scorer].description, tag: SCORER_INFO[scorer].tag },
 );
 
@@ -56,16 +56,16 @@ export function ScoringStep({ initial }: { initial: ScoringView }) {
 
   return (
     <div className="flex flex-col gap-8">
-      <ChoiceCards label="Score postings with" options={OPTIONS} value={scorer} onChange={(next) => void choose(next)} />
+      <ChoiceCards label="职位评分使用" options={OPTIONS} value={scorer} onChange={(next) => void choose(next)} />
       {info.key && info.setup && (
         <Card className="flex flex-col gap-6">
           <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-[140px_1fr]">
-            <dt className="font-medium">What it costs</dt>
+            <dt className="font-medium">费用</dt>
             <dd className="text-pretty text-muted">{info.setup.cost}</dd>
-            <dt className="font-medium">Your data</dt>
+            <dt className="font-medium">你的数据</dt>
             <dd className="text-pretty text-muted">{info.setup.data}</dd>
           </dl>
-          <InstructionList label={`Setting up ${info.name}`} steps={info.setup.steps} />
+          <InstructionList label={`正在设置 ${info.name}`} steps={info.setup.steps} />
           <form
             className="flex flex-col gap-3"
             onSubmit={(event) => {
@@ -77,30 +77,30 @@ export function ScoringStep({ initial }: { initial: ScoringView }) {
               label={info.key.label}
               type="password"
               autoComplete="off"
-              placeholder={initial.keys[scorer] === "set" ? "Saved · paste a new one to replace it" : "Paste it here"}
-              hint="Stored encrypted on your server, and never shown again."
+              placeholder={initial.keys[scorer] === "set" ? "已保存 · 粘贴新密钥可替换" : "粘贴到这里"}
+              hint="加密存储在你的服务器上，之后不再显示。"
               value={key}
               onChange={(event) => setKey(event.target.value)}
             />
             {scorer === "OPENROUTER" && (
               <Input
-                label="Model"
+                label="模型"
                 placeholder={OPENROUTER_SCORING_MODEL}
-                hint={`An OpenRouter model that answers in JSON, by its id. Empty for ${OPENROUTER_SCORING_MODEL}, a cheap one that does.`}
+                hint={`一个以 JSON 回答的 OpenRouter 模型，填写其 id。留空则使用 ${OPENROUTER_SCORING_MODEL}，一个便宜且可用的模型。`}
                 value={model}
                 onChange={(event) => setModel(event.target.value)}
               />
             )}
             <Button type="submit" className="self-start" aria-disabled={status.state === "checking" || undefined}>
-              {status.state === "checking" ? "Checking…" : "Check it"}
+              {status.state === "checking" ? "检查中…" : "检查"}
             </Button>
           </form>
           <div role="status" className="text-sm empty:hidden">
-            {status.state === "connected" && <p className="text-success">It works: {info.name} answered.</p>}
+            {status.state === "connected" && <p className="text-success">可用：{info.name} 已响应。</p>}
             {status.state === "failed" && <p className="rounded-card bg-warning-surface px-4 py-3 font-medium text-warning">{status.message}</p>}
           </div>
           <a href={`${WIKI}/Choosing-an-AI-provider#${info.setup.wikiAnchor}`} target="_blank" rel="noopener noreferrer" className="self-start text-meta text-muted underline underline-offset-2 hover:text-ink">
-            More help on the wiki <span className="sr-only">(opens in a new tab)</span>
+            在 wiki 上获取更多帮助 <span className="sr-only">（在新标签页打开）</span>
           </a>
         </Card>
       )}

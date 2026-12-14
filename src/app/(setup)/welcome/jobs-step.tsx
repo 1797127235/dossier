@@ -91,9 +91,9 @@ export function JobsStep({
   return (
     <div className="flex flex-col gap-8">
       <section className="flex flex-col gap-3">
-        <h2 className="text-lead font-medium">Where are you looking?</h2>
-        <Select label="Country" value={where} onChange={(event) => setWhere(event.target.value)} className="max-w-[360px]">
-          <option value={ANYWHERE}>Remote, anywhere</option>
+        <h2 className="text-lead font-medium">你在哪里找工作？</h2>
+        <Select label="国家" value={where} onChange={(event) => setWhere(event.target.value)} className="max-w-[360px]">
+          <option value={ANYWHERE}>远程，不限地区</option>
           {countries.map((option) => (
             <option key={option.code} value={option.code}>
               {option.name}
@@ -102,15 +102,14 @@ export function JobsStep({
         </Select>
       </section>
       <section className="flex flex-col gap-3">
-        <h2 className="text-lead font-medium">What kind of work?</h2>
-        <ChoiceCards label="What kind of work?" options={JOB_KINDS} value={kind} onChange={(next) => void chooseKind(next)} />
+        <h2 className="text-lead font-medium">什么样的工作？</h2>
+        <ChoiceCards label="什么样的工作？" options={JOB_KINDS} value={kind} onChange={(next) => void chooseKind(next)} />
       </section>
       {kind && kind !== "none" && (
         <section className="flex flex-col gap-3" aria-busy={busy || undefined}>
-          <h2 className="text-lead font-medium">Portals to search</h2>
+          <h2 className="text-lead font-medium">要搜索的网站</h2>
           <p className="text-meta text-muted">
-            Tick as many as you like: a search asks all of them, and the same job from several shows once. Your searches (keywords, place and filters) go to each
-            portal you tick; nothing from your profile does.
+            想勾几个就勾几个：搜索会同时查询它们，同一职位只显示一次。你的搜索条件（关键词、地点、筛选）会发送到勾选的网站；个人资料不会。
           </p>
           <ul className="flex flex-col gap-3">
             {portals.map((portal) => (
@@ -124,9 +123,9 @@ export function JobsStep({
               </li>
             ))}
           </ul>
-          {catalog === null && <p className="text-meta text-muted">More portals in Settings → Job search later.</p>}
+          {catalog === null && <p className="text-meta text-muted">更多网站可稍后在 设置 → 职位搜索 中添加。</p>}
           <a href={JOB_SOURCES_HELP} target="_blank" rel="noopener noreferrer" className="self-start text-meta text-muted underline underline-offset-2 hover:text-ink">
-            Which portal is for you? <span className="sr-only">(opens in a new tab)</span>
+            哪个网站适合你？ <span className="sr-only">（在新标签页打开）</span>
           </a>
         </section>
       )}
@@ -186,12 +185,12 @@ function PortalRow({ portal, freehireHost, onChange }: { portal: PortalView; fre
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <label htmlFor={id} className="flex flex-wrap items-center gap-2 text-[15px] font-medium">
             {portal.name}
-            <span className="rounded-full bg-track px-2 py-0.5 text-xs font-normal text-ink">{portal.installed ? (portal.installed.reviewed ? "Reviewed" : "Not reviewed") : "Built in"}</span>
-            <span className="rounded-full bg-track px-2 py-0.5 text-xs font-normal text-ink">{keyed ? "Needs a key" : "Free"}</span>
+            <span className="rounded-full bg-track px-2 py-0.5 text-xs font-normal text-ink">{portal.installed ? (portal.installed.reviewed ? "已审核" : "未审核") : "内置"}</span>
+            <span className="rounded-full bg-track px-2 py-0.5 text-xs font-normal text-ink">{keyed ? "需要密钥" : "免费"}</span>
           </label>
           <p id={`${id}-about`} className="text-meta text-pretty text-muted">
             {guide.about} {guide.cost}
-            {portal.id === "FREEHIRE" && freehireHost !== "freehire.me" ? ` This server searches ${freehireHost}.` : ""}
+            {portal.id === "FREEHIRE" && freehireHost !== "freehire.me" ? ` 此服务器搜索 ${freehireHost}。` : ""}
           </p>
         </div>
       </div>
@@ -201,8 +200,8 @@ function PortalRow({ portal, freehireHost, onChange }: { portal: PortalView; fre
         <KeyForm portal={portal} onConnected={onChange} />
       )}
       <div role="status" className="text-sm empty:hidden">
-        {!keyed && status.state === "checking" && <p className="text-muted">Checking…</p>}
-        {!keyed && status.state === "connected" && <p className="text-success">It works: Dossier can search {portal.name}.</p>}
+        {!keyed && status.state === "checking" && <p className="text-muted">检查中…</p>}
+        {!keyed && status.state === "connected" && <p className="text-success">可用：Dossier 可以搜索 {portal.name}。</p>}
         {!keyed && status.state === "failed" && <p className="rounded-card bg-warning-surface px-4 py-3 font-medium text-warning">{status.message}</p>}
       </div>
     </Card>
@@ -240,7 +239,7 @@ function KeyForm({ portal, onConnected }: { portal: PortalView; onConnected: () 
 
   return (
     <div className="flex flex-col gap-4 border-t border-line pt-4">
-      <InstructionList steps={guide.steps} label={`Setting up ${portal.name}`} />
+      <InstructionList steps={guide.steps} label={`正在设置 ${portal.name}`} />
       <form
         className="flex flex-col gap-3"
         onSubmit={(event) => {
@@ -248,22 +247,22 @@ function KeyForm({ portal, onConnected }: { portal: PortalView; onConnected: () 
           if (status.state !== "checking") void connect();
         }}
       >
-        {portal.id === "ADZUNA" && <Input label="Application ID" autoComplete="off" value={appId} onChange={(event) => setAppId(event.target.value)} />}
+        {portal.id === "ADZUNA" && <Input label="应用 ID" autoComplete="off" value={appId} onChange={(event) => setAppId(event.target.value)} />}
         <Input
-          label={portal.id === "ADZUNA" ? "Application key" : `${portal.name} API key`}
+          label={portal.id === "ADZUNA" ? "应用密钥" : `${portal.name} API 密钥`}
           type="password"
           autoComplete="off"
-          placeholder={savedKey === "set" ? "Saved · paste a new one to replace it" : "Paste it here"}
-          hint="Stored encrypted on your server, and never shown again."
+          placeholder={savedKey === "set" ? "已保存 · 粘贴新密钥可替换" : "粘贴到这里"}
+          hint="加密存储在你的服务器上，之后不再显示。"
           value={key}
           onChange={(event) => setKey(event.target.value)}
         />
         <Button type="submit" className="self-start" aria-disabled={status.state === "checking" || undefined}>
-          {status.state === "checking" ? "Checking…" : "Check it"}
+          {status.state === "checking" ? "检查中…" : "检查"}
         </Button>
       </form>
       <div role="status" className="text-sm empty:hidden">
-        {status.state === "connected" && <p className="text-success">It works: Dossier can search {portal.name}.</p>}
+        {status.state === "connected" && <p className="text-success">可用：Dossier 可以搜索 {portal.name}。</p>}
         {status.state === "failed" && <p className="rounded-card bg-warning-surface px-4 py-3 font-medium text-warning">{status.message}</p>}
       </div>
     </div>
@@ -292,11 +291,11 @@ function CatalogRow({ entry, onAdd }: { entry: CatalogPortalView; onAdd: () => P
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <label htmlFor={id} className="flex flex-wrap items-center gap-2 text-[15px] font-medium">
             {entry.name}
-            <span className="rounded-full bg-track px-2 py-0.5 text-xs font-normal text-ink">Reviewed</span>
-            <span className="rounded-full bg-track px-2 py-0.5 text-xs font-normal text-ink">{entry.needsKey ? "Needs a key" : "Free"}</span>
+            <span className="rounded-full bg-track px-2 py-0.5 text-xs font-normal text-ink">已审核</span>
+            <span className="rounded-full bg-track px-2 py-0.5 text-xs font-normal text-ink">{entry.needsKey ? "需要密钥" : "免费"}</span>
           </label>
           <p id={`${id}-about`} className="text-meta text-pretty text-muted">
-            {entry.description} It reaches {entry.hosts.join(", ")}.
+            {entry.description} 覆盖 {entry.hosts.join("、")}。
           </p>
         </div>
       </div>

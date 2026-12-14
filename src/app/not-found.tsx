@@ -9,14 +9,14 @@ export default function NotFound() {
     <main className="flex min-h-screen justify-center">
       <ScreenMessage
         standalone
-        title="There's no page here"
+        title="这里没有这个页面"
         actions={
           <Link href="/" className={buttonClassName("primary", "md", "hover:text-on-primary")}>
-            Go to the dashboard
+            前往仪表盘
           </Link>
         }
       >
-        <p>The link may be old or mistyped. Everything you saved is where you left it.</p>
+        <p>链接可能已过期或输入有误。你保存的内容都还在原处。</p>
       </ScreenMessage>
     </main>
   );

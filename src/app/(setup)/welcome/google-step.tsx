@@ -39,7 +39,7 @@ export function GoogleStep({
       await navigator.clipboard.writeText(redirectUri);
       setCopied(true);
     } catch {
-      toast("That didn't copy. Select the address and copy it yourself.");
+      toast("复制失败。请选中地址自行复制。");
     }
   };
   const message = outcome ? CALLBACK_MESSAGES[outcome] : null;
@@ -48,9 +48,9 @@ export function GoogleStep({
     return (
       <Card className="flex flex-col gap-2">
         <p className="text-sm">
-          Connected as <strong className="font-medium">{connection.email}</strong>. Settings → Google is where you choose what Dossier reads and your working hours.
+          已连接 <strong className="font-medium">{connection.email}</strong>。你可以在 设置 → Google 中选择 Dossier 读取哪些内容以及你的工作时间。
         </p>
-        <p className="text-meta text-muted">Changing your Google password disconnects Dossier: connect again in Settings → Google when that happens.</p>
+        <p className="text-meta text-muted">修改 Google 密码会断开 Dossier：届时请到 设置 → Google 重新连接。</p>
       </Card>
     );
   }
@@ -64,53 +64,51 @@ export function GoogleStep({
       )}
       {addressProblem ? (
         <Card className="flex flex-col gap-2 text-sm">
-          <p className="font-medium">Google won&apos;t accept this server&apos;s address yet.</p>
+          <p className="font-medium">Google 目前还不接受这个服务器的地址。</p>
           <p className="text-pretty text-muted">
             {addressProblem === "ip"
-              ? "Google needs a name, such as jobs.example.com, rather than numbers such as 192.168.1.20."
-              : "Google needs an address that starts with https://, unless it's localhost."}{" "}
-            Dossier is at <span className="font-mono text-[13px] [overflow-wrap:anywhere]">{new URL(redirectUri).origin}</span>. Give it a domain name with https (the
-            wiki&apos;s install guides show how), or skip this step for now.
+              ? "Google 需要域名，例如 jobs.example.com，而不是 192.168.1.20 这样的数字地址。"
+              : "除非是 localhost，否则 Google 需要以 https:// 开头的地址。"}{" "}
+            Dossier 当前地址是 <span className="font-mono text-[13px] [overflow-wrap:anywhere]">{new URL(redirectUri).origin}</span>。请为它配置带 https 的域名（wiki 的安装指南有说明），或暂时跳过这一步。
           </p>
           <a href={GOOGLE_HELP} target="_blank" rel="noopener noreferrer" className="self-start font-medium text-ink underline underline-offset-2">
-            More help on the wiki <span className="sr-only">(opens in a new tab)</span>
+            在 wiki 上获取更多帮助 <span className="sr-only">（在新标签页打开）</span>
           </a>
         </Card>
       ) : (
         <Card className="flex flex-col gap-6">
           <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-[140px_1fr]">
-            <dt className="font-medium">What it costs</dt>
-            <dd className="text-pretty text-muted">Nothing. Google Cloud may ask for billing details for other services; Gmail and Calendar don&apos;t need it.</dd>
-            <dt className="font-medium">Your data</dt>
+            <dt className="font-medium">费用</dt>
+            <dd className="text-pretty text-muted">免费。Google Cloud 可能会为其他服务询问账单信息；Gmail 和日历不需要。</dd>
+            <dt className="font-medium">你的数据</dt>
             <dd className="text-pretty text-muted">
-              Your mail and calendar stay with Google. Dossier reads the replies to your applications, and the AI you chose reads them to draft your answers. Nothing
-              is sent without you pressing Send.
+              你的邮件和日历保留在 Google。Dossier 会读取申请回复，你选择的 AI 会读取它们来起草答复。除非你点击发送，否则不会发出任何内容。
             </dd>
           </dl>
-          <InstructionList steps={GOOGLE_STEPS} label="Setting up Google" />
+          <InstructionList steps={GOOGLE_STEPS} label="正在设置 Google" />
           <div className="flex flex-col gap-2">
-            <span className="text-label font-medium">The address to paste in step 6</span>
+            <span className="text-label font-medium">第 6 步要粘贴的地址</span>
             <div className="flex flex-wrap items-center gap-2">
               <code className="rounded-control border border-line-field bg-input px-3 py-2 font-mono text-label [overflow-wrap:anywhere]">{redirectUri}</code>
               <Button variant="secondary" size="sm" onClick={() => void copy()}>
-                {copied ? "Copied" : "Copy"}
+                {copied ? "已复制" : "复制"}
               </Button>
             </div>
-            <p className="text-label text-muted">If Google says redirect_uri_mismatch, wait a few minutes and try again: a new address can take that long to work.</p>
+            <p className="text-label text-muted">如果 Google 提示 redirect_uri_mismatch，请等几分钟再试：新地址可能需要一些时间才能生效。</p>
           </div>
           <ClientCard initial={client} connected={false} />
           <div className="flex flex-wrap items-center gap-3">
             {connection.status === "not-configured" ? (
-              <Button aria-disabled title="Save the client ID and secret first">
-                Connect Google
+              <Button aria-disabled title="请先保存客户端 ID 和密钥">
+                连接 Google
               </Button>
             ) : (
               <a href={CONNECT} className={buttonClassName("primary", "md", "hover:text-on-primary")}>
-                Connect Google
+                连接 Google
               </a>
             )}
             <a href={GOOGLE_HELP} target="_blank" rel="noopener noreferrer" className="text-meta text-muted underline underline-offset-2 hover:text-ink">
-              More help on the wiki <span className="sr-only">(opens in a new tab)</span>
+              在 wiki 上获取更多帮助 <span className="sr-only">（在新标签页打开）</span>
             </a>
           </div>
         </Card>

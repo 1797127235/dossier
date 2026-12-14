@@ -8,11 +8,11 @@ function show(id) {
 }
 
 const MESSAGES = {
-  invalid: "That doesn't look like an address. Try something like https://dossier.example.com.",
-  unreachable: "Couldn't reach that address. Check it, and that the server is running.",
-  certificate: "That server's certificate can't be trusted, so Dossier won't connect to it.",
-  "not-dossier": "That doesn't look like a Dossier server.",
-  unencrypted: "This address isn't encrypted, so your password would travel in the open. Use https:// unless you trust this network. Press Connect again to go ahead.",
+  invalid: "这看起来不像一个地址。请试试类似 https://dossier.example.com 的格式。",
+  unreachable: "无法连接该地址。请检查地址，并确认服务器正在运行。",
+  certificate: "无法信任该服务器的证书，因此 Dossier 不会连接。",
+  "not-dossier": "这看起来不是 Dossier 服务器。",
+  unencrypted: "这个地址没有加密，密码会以明文传输。除非你信任当前网络，否则请使用 https://。再次点击「连接」继续。",
 };
 
 let confirmedAddress = null;
@@ -52,7 +52,7 @@ element("server-form").addEventListener("submit", async (event) => {
   const address = element("address").value;
   const connect = element("connect");
   connect.disabled = true;
-  connect.textContent = "Connecting…";
+  connect.textContent = "连接中…";
   setMessage(null);
   try {
     const { status } = await app.connect(address, confirmedAddress === address);
@@ -63,29 +63,29 @@ element("server-form").addEventListener("submit", async (event) => {
     }
   } finally {
     connect.disabled = false;
-    connect.textContent = "Connect";
+    connect.textContent = "连接";
   }
 });
 
 element("retry").addEventListener("click", async () => {
   const retry = element("retry");
   retry.disabled = true;
-  retry.textContent = "Trying…";
+  retry.textContent = "正在重试…";
   element("retry-message").textContent = "";
   try {
     const { status } = await app.retry();
-    if (status !== "ok") element("retry-message").textContent = status === "unreachable" ? "Still no answer." : MESSAGES[status];
+    if (status !== "ok") element("retry-message").textContent = status === "unreachable" ? "仍然没有响应。" : MESSAGES[status];
   } finally {
     retry.disabled = false;
-    retry.textContent = "Try again";
+    retry.textContent = "重试";
     retry.focus();
   }
 });
 
 function showProblem({ kind, detail, log }) {
   const newer = kind === "newer-database";
-  element("problem-title").textContent = newer ? "This data needs a newer Dossier" : kind === "port-busy" ? "Another program is in the way" : "Dossier couldn't start";
-  element("problem-text").textContent = newer ? "Your data was last used by a newer version of Dossier, so this one won't open it. Nothing was changed. Download the latest version from the release page." : detail;
+  element("problem-title").textContent = newer ? "这些数据需要更新版本的 Dossier" : kind === "port-busy" ? "有另一个程序占用了端口" : "Dossier 无法启动";
+  element("problem-text").textContent = newer ? "你的数据上次被更新版本的 Dossier 使用过，这个版本无法打开。数据没有被修改。请从发布页面下载最新版本。" : detail;
   element("problem-log").textContent = newer ? "" : `The log is at ${log}`;
   element("problem-retry").hidden = newer;
   element("problem-download").hidden = !newer;
@@ -103,7 +103,7 @@ async function start() {
   if (state.screen === "local-problem") return showProblem(state);
   if (state.screen === "server") return showServerForm(state.address);
   if (state.screen === "unreachable") {
-    element("unreachable-title").textContent = state.certificate ? "Can't trust your server's certificate" : "Can't reach your server";
+    element("unreachable-title").textContent = state.certificate ? "无法信任服务器的证书" : "无法连接你的服务器";
     element("unreachable-text").textContent = state.certificate
       ? `${state.address} sent a certificate Dossier can't trust, so it won't connect.`
       : `${state.address} isn't answering. Check that it's running and that you're online.`;

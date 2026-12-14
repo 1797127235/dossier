@@ -157,7 +157,7 @@ function showServer(origin: string, signInToken?: string) {
   });
   contents.on("did-fail-load", (_event, code, _description, _url, isMainFrame) => {
     if (!isMainFrame || code === ABORTED || content !== view) return;
-    if (signInToken) showStart({ screen: "local-problem", kind: "failed", detail: "The window couldn't reach the server on this computer.", log: logFile() });
+    if (signInToken) showStart({ screen: "local-problem", kind: "failed", detail: "窗口无法连接本机上的服务器。", log: logFile() });
     else showStart({ screen: "unreachable", address: origin, certificate: isCertificateError(code) });
   });
 
@@ -195,7 +195,7 @@ async function openSignedIn(origin: string, token: string, next: string) {
     const { path: link } = (await response.json()) as { path: string };
     await shell.openExternal(new URL(link, origin).href);
   } catch (error) {
-    dialog.showErrorBox("Couldn't open your browser", error instanceof Error ? error.message : String(error));
+    dialog.showErrorBox("无法打开浏览器", error instanceof Error ? error.message : String(error));
   }
 }
 
@@ -218,7 +218,7 @@ async function openLocal() {
     }
     showServer(local.origin, local.token);
   } catch (error) {
-    const problem: LocalProblem = error instanceof LocalServerError ? error.problem : { kind: "failed", detail: error instanceof Error ? error.message : "Dossier couldn't start.", log: logFile() };
+    const problem: LocalProblem = error instanceof LocalServerError ? error.problem : { kind: "failed", detail: error instanceof Error ? error.message : "Dossier 无法启动。", log: logFile() };
     showStart({ screen: "local-problem", ...problem });
   }
 }
@@ -317,13 +317,13 @@ const changeZoom = (by: number) => {
 function buildMenu() {
   const template: MenuItemConstructorOptions[] = [
     {
-      label: "File",
+      label: "文件",
       submenu: [
-        { label: "Where to keep your data…", click: () => showStart({ screen: "choose" }) },
+        { label: "数据保存位置…", click: () => showStart({ screen: "choose" }) },
         ...(preferences.mode === "server"
-          ? [{ label: "Change server…", click: () => showStart({ screen: "server", address: preferences.serverOrigin ?? "" }) }]
+          ? [{ label: "更改服务器…", click: () => showStart({ screen: "server", address: preferences.serverOrigin ?? "" }) }]
           : []),
-        ...(preferences.mode === "local" ? [{ label: "Open the data folder", click: () => void shell.openPath(app.getPath("userData")) }] : []),
+        ...(preferences.mode === "local" ? [{ label: "打开数据文件夹", click: () => void shell.openPath(app.getPath("userData")) }] : []),
         { type: "separator" },
         { role: "quit" },
       ],
@@ -331,30 +331,30 @@ function buildMenu() {
     { role: "editMenu" },
     {
       // Not the built-in roles: they'd act on the bar, not on the page below it.
-      label: "View",
+      label: "视图",
       submenu: [
-        { label: "Reload", accelerator: "CmdOrCtrl+R", click: () => content?.webContents.reload() },
-        { label: "Force reload", accelerator: "CmdOrCtrl+Shift+R", click: () => content?.webContents.reloadIgnoringCache() },
+        { label: "重新加载", accelerator: "CmdOrCtrl+R", click: () => content?.webContents.reload() },
+        { label: "强制重新加载", accelerator: "CmdOrCtrl+Shift+R", click: () => content?.webContents.reloadIgnoringCache() },
         { type: "separator" },
-        { label: "Actual size", accelerator: "CmdOrCtrl+0", click: () => content?.webContents.setZoomLevel(0) },
-        { label: "Zoom in", accelerator: "CmdOrCtrl+=", click: () => changeZoom(0.5) },
-        { label: "Zoom out", accelerator: "CmdOrCtrl+-", click: () => changeZoom(-0.5) },
+        { label: "实际大小", accelerator: "CmdOrCtrl+0", click: () => content?.webContents.setZoomLevel(0) },
+        { label: "放大", accelerator: "CmdOrCtrl+=", click: () => changeZoom(0.5) },
+        { label: "缩小", accelerator: "CmdOrCtrl+-", click: () => changeZoom(-0.5) },
         { type: "separator" },
         { role: "togglefullscreen" },
-        { label: "Developer tools", accelerator: "CmdOrCtrl+Shift+I", click: () => content?.webContents.toggleDevTools() },
+        { label: "开发者工具", accelerator: "CmdOrCtrl+Shift+I", click: () => content?.webContents.toggleDevTools() },
       ],
     },
     {
-      label: "Help",
+      label: "帮助",
       submenu: [
         // For an MCP app's approval page, which opens in the browser (#365).
         ...(preferences.mode === "local"
-          ? [{ label: "Sign in my browser", click: () => void (local ? openSignedIn(local.origin, local.token, "/") : undefined) }, { type: "separator" as const }]
+          ? [{ label: "在浏览器中登录", click: () => void (local ? openSignedIn(local.origin, local.token, "/") : undefined) }, { type: "separator" as const }]
           : []),
-        { label: "Download the latest version", click: () => void shell.openExternal(RELEASES_URL) },
-        { label: "Dossier on GitHub", click: () => void shell.openExternal(REPOSITORY_URL) },
-        { label: "Dossier on Discord", click: () => void shell.openExternal(DISCORD_URL) },
-        { label: "Buy me a coffee", click: () => void shell.openExternal(COFFEE_URL) },
+        { label: "下载最新版本", click: () => void shell.openExternal(RELEASES_URL) },
+        { label: "GitHub 上的 Dossier", click: () => void shell.openExternal(REPOSITORY_URL) },
+        { label: "Discord 上的 Dossier", click: () => void shell.openExternal(DISCORD_URL) },
+        { label: "请我喝杯咖啡", click: () => void shell.openExternal(COFFEE_URL) },
         { type: "separator" },
         { role: "about" },
       ],

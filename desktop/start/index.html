@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
   <head>
     <meta charset="utf-8" />
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'" />
@@ -12,58 +12,58 @@
       <img src="../icon.png" alt="" class="mark" width="44" height="44" />
 
       <section id="choose" hidden>
-        <h1>Where should Dossier keep your data?</h1>
-        <p class="lead">You can change this later, and changing it deletes nothing.</p>
+        <h1>Dossier 的数据保存在哪里？</h1>
+        <p class="lead">之后可以随时更改，更改不会删除任何数据。</p>
         <div class="options">
           <button type="button" class="option" id="pick-local" disabled aria-describedby="local-note">
-            <span class="option-title">On this computer</span>
-            <span class="option-text">Everything stays in one file on this computer, with no server or Docker. Scheduled work only runs while the app is open.</span>
-            <span id="local-note" class="option-note">Not ready yet</span>
+            <span class="option-title">本机运行</span>
+            <span class="option-text">所有数据都保存在这台电脑的一个文件里，不需要服务器或 Docker。定时任务只在应用打开时运行。</span>
+            <span id="local-note" class="option-note">尚未就绪</span>
           </button>
           <button type="button" class="option" id="pick-server">
-            <span class="option-title">On my server</span>
-            <span class="option-text">Connect to your own Dossier. Your data stays on your server, and this app is its window.</span>
+            <span class="option-title">连接我的服务器</span>
+            <span class="option-text">连接你自己的 Dossier。数据保存在服务器上，这个应用只是它的窗口。</span>
           </button>
         </div>
       </section>
 
       <section id="server" hidden>
-        <h1>Connect to your server</h1>
-        <p class="lead">The address you open Dossier at in a browser.</p>
+        <h1>连接你的服务器</h1>
+        <p class="lead">你在浏览器中打开 Dossier 时使用的地址。</p>
         <form id="server-form" novalidate>
-          <label for="address">Your server's address</label>
+          <label for="address">服务器地址</label>
           <input id="address" type="text" inputmode="url" autocomplete="url" spellcheck="false" placeholder="https://dossier.example.com" aria-describedby="server-message" />
           <p id="server-message" class="message" role="alert"></p>
           <div class="actions">
-            <button type="submit" class="primary" id="connect">Connect</button>
-            <button type="button" class="text" id="back">Back</button>
+            <button type="submit" class="primary" id="connect">连接</button>
+            <button type="button" class="text" id="back">返回</button>
           </div>
         </form>
       </section>
 
       <section id="starting" hidden>
-        <h1>Starting Dossier…</h1>
-        <p class="lead" role="status">This takes a moment, and longer after an update.</p>
+        <h1>正在启动 Dossier…</h1>
+        <p class="lead" role="status">这需要一点时间，更新后会更久。</p>
       </section>
 
       <section id="local-problem" hidden>
-        <h1 id="problem-title">Dossier couldn't start</h1>
+        <h1 id="problem-title">Dossier 无法启动</h1>
         <p class="lead" id="problem-text" role="alert"></p>
         <p class="log" id="problem-log"></p>
         <div class="actions">
-          <button type="button" class="primary" id="problem-retry">Try again</button>
-          <button type="button" class="primary" id="problem-download" hidden>Download the latest version</button>
-          <button type="button" class="text" id="problem-choose">Where to keep your data</button>
+          <button type="button" class="primary" id="problem-retry">重试</button>
+          <button type="button" class="primary" id="problem-download" hidden>下载最新版本</button>
+          <button type="button" class="text" id="problem-choose">数据保存位置</button>
         </div>
       </section>
 
       <section id="unreachable" hidden>
-        <h1 id="unreachable-title">Can't reach your server</h1>
+        <h1 id="unreachable-title">无法连接你的服务器</h1>
         <p class="lead" id="unreachable-text"></p>
         <p id="retry-message" class="message" role="alert"></p>
         <div class="actions">
-          <button type="button" class="primary" id="retry">Try again</button>
-          <button type="button" class="text" id="change">Change server</button>
+          <button type="button" class="primary" id="retry">重试</button>
+          <button type="button" class="text" id="change">更改服务器</button>
         </div>
       </section>
     </main>

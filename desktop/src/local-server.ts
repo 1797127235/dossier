@@ -93,9 +93,9 @@ export async function startLocalServer({
 
   const migrated = await step("migrate.mjs");
   if (migrated.status === NEWER_DATABASE) throw fail("newer-database", migrated.stderr.trim());
-  if (migrated.status !== 0) throw fail("failed", migrated.stderr.trim() || "The database couldn't be brought up to date.");
+  if (migrated.status !== 0) throw fail("failed", migrated.stderr.trim() || "数据库无法更新到最新结构。");
   const seeded = await step("seed.mjs");
-  if (seeded.status !== 0) throw fail("failed", seeded.stderr.trim() || "The built-in themes couldn't be loaded.");
+  if (seeded.status !== 0) throw fail("failed", seeded.stderr.trim() || "内置主题加载失败。");
 
   if (!(await portIsFree(secrets.port))) throw fail("port-busy", `Port ${secrets.port} on this computer is taken by another program.`);
 
@@ -115,10 +115,10 @@ export async function startLocalServer({
 
   const deadline = Date.now() + START_TIMEOUT_MS;
   while (Date.now() < deadline) {
-    if (exited) throw fail("failed", "The server stopped while starting.");
+    if (exited) throw fail("failed", "服务器在启动过程中停止了。");
     if (await isHealthy(origin)) return { origin, token, stop };
     await new Promise((resolve) => setTimeout(resolve, 200));
   }
   stop();
-  throw fail("failed", "The server took too long to start.");
+  throw fail("failed", "服务器启动超时。");
 }

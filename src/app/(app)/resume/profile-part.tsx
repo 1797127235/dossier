@@ -20,7 +20,7 @@ export function ProfilePart({ element: Element = "div", part, label, href, class
       {/* Before the part's own links, so Tab from the part reaches it first; it's placed above the part either way. */}
       <div className={cn(styles.toolbar, toolbarClassName)}>
         <Link href={href} className={toolButton}>
-          Edit in profile <span className="sr-only">: {label}</span>
+          在个人资料中编辑 <span className="sr-only">：{label}</span>
         </Link>
       </div>
       {children}

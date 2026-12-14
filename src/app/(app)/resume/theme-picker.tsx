@@ -32,7 +32,7 @@ function NameSuffix({ active }: { active: boolean }) {
   return (
     <>
       {" "}
-      <span className="sr-only">{`theme${active ? ", in use" : ""}`}</span>
+      <span className="sr-only">{`主题${active ? "，使用中" : ""}`}</span>
     </>
   );
 }
@@ -46,7 +46,7 @@ export function ThemePicker({ themes, activeId, userName, onSelect, onCustomize,
 
   return (
     <div className="flex flex-col gap-3.5">
-      <h2 className="text-label text-muted">Built-in</h2>
+      <h2 className="text-label text-muted">内置</h2>
       <div className="grid grid-cols-2 gap-3.5">
         {builtIn.map((theme) => (
           <ThemeThumbnail
@@ -59,7 +59,7 @@ export function ThemePicker({ themes, activeId, userName, onSelect, onCustomize,
         ))}
       </div>
 
-      <h2 className="mt-2.5 text-label text-muted">Your themes</h2>
+      <h2 className="mt-2.5 text-label text-muted">你的主题</h2>
       {custom.length > 0 && (
         <div className="flex flex-col gap-1.5">
           {custom.map((theme) => {
@@ -82,7 +82,7 @@ export function ThemePicker({ themes, activeId, userName, onSelect, onCustomize,
                 </span>
                 {active && (
                   <span aria-hidden className="text-xs text-muted">
-                    In use
+                    使用中
                   </span>
                 )}
               </button>
@@ -95,30 +95,30 @@ export function ThemePicker({ themes, activeId, userName, onSelect, onCustomize,
         onClick={onCustomize}
         className="flex flex-col gap-[3px] rounded-[10px] border border-dashed border-line-strong p-3.5 text-left text-control hover:border-line-strong"
       >
-        <span className="font-medium">+ Make your own theme</span>
-        <span className="text-meta text-muted">Start from the current one and change fonts, color and layout.</span>
+        <span className="font-medium">+ 创建你自己的主题</span>
+        <span className="text-meta text-muted">从当前主题开始，调整字体、颜色和版式。</span>
       </button>
 
       {actions && active && (
         <div className="mt-2 flex flex-col gap-2 border-t border-line pt-4">
           <p className="text-meta text-muted">
-            In use: <span className="text-ink">{active.name}</span>
+            使用中：<span className="text-ink">{active.name}</span>
           </p>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
-            <Button variant="text" size="sm" aria-label={`Duplicate ${active.name}`} onClick={actions.duplicate}>
-              Duplicate
+            <Button variant="text" size="sm" aria-label={`复制 ${active.name}`} onClick={actions.duplicate}>
+              复制
             </Button>
-            <Button variant="text" size="sm" aria-label={`Export ${active.name}`} onClick={actions.exportFile}>
-              Export
+            <Button variant="text" size="sm" aria-label={`导出 ${active.name}`} onClick={actions.exportFile}>
+              导出
             </Button>
             {!active.builtIn && (
-              <Button variant="danger-text" size="sm" aria-label={`Delete ${active.name}…`} onClick={actions.remove}>
-                Delete…
+              <Button variant="danger-text" size="sm" aria-label={`删除 ${active.name}…`} onClick={actions.remove}>
+                删除…
               </Button>
             )}
           </div>
           <Button variant="text" size="sm" className="self-start" onClick={() => fileInput.current?.click()}>
-            Import a theme…
+            导入主题…
           </Button>
           <input
             ref={fileInput}

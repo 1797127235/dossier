@@ -201,12 +201,12 @@ export function ResumeWorkspace({
     saveFile(new Blob([JSON.stringify(themeFile(base), null, 2)], { type: "application/json" }), themeFileName(base));
 
   const importFile = async (file: File) => {
-    if (file.size > 100_000) return toast("That file is too big to be a Dossier theme.");
+    if (file.size > 100_000) return toast("这个文件太大，不可能是 Dossier 主题。");
     let json: unknown;
     try {
       json = JSON.parse(await file.text());
     } catch {
-      return toast("That file isn't a Dossier theme.");
+      return toast("这个文件不是 Dossier 主题。");
     }
     // Checked here for a quick answer, and again on the server.
     const read = parseThemeFile(json);
@@ -245,31 +245,31 @@ export function ResumeWorkspace({
   return (
     <ProfileIdProvider value={profileId}>
       <PageHeader
-        breadcrumb={[{ label: "Profile", href: `/profile?profile=${profileId}` }, { label: "Base resume" }]}
-        title="Base resume"
-        description="Built straight from your profile. Every new application starts from this one, then gets tailored to the job."
+        breadcrumb={[{ label: "个人资料", href: `/profile?profile=${profileId}` }, { label: "基础简历" }]}
+        title="基础简历"
+        description="直接从你的个人资料生成。每份新申请都从这份简历开始，再针对职位定制。"
         actions={
           <>
             <ProfileSwitcher profiles={profiles} current={profiles.find((entry) => entry.id === profileId) ?? { id: profileId, name: "" }} path="/resume" />
             <Link href={`/profile?profile=${profileId}`} className={buttonClassName("secondary")}>
-              Edit profile
+              编辑个人资料
             </Link>
-            <DownloadPdfButton href={`/api/pdf?doc=base&profile=${profileId}`}>Download PDF</DownloadPdfButton>
+            <DownloadPdfButton href={`/api/pdf?doc=base&profile=${profileId}`}>下载 PDF</DownloadPdfButton>
           </>
         }
       />
       <div className="@container flex flex-1 flex-wrap border-t border-line">
         <DocumentPreview
           label={theme.name}
-          meta={(pages) => `${PAPER_SIZES[paper].label} · ${pages} ${pages === 1 ? "page" : "pages"}${fit > 0 ? " · squeezed to fit" : ""}`}
+          meta={(pages) => `${PAPER_SIZES[paper].label} · ${pages} 页${fit > 0 ? " · 已压缩以适配" : ""}`}
           onPages={onPages}
           notice={() =>
             empty ? (
               // E11-4: an empty page needs a way forward.
               <p role="note" className="rounded-card bg-card px-4 py-2.5 text-meta text-muted">
-                Your resume fills in from your profile. Add your name and a role or two, and it takes shape here.{" "}
+                简历内容来自你的个人资料。填写姓名和一两个职位，这里就会成形。{" "}
                 <Link href="/profile" className="text-ink underline underline-offset-2">
-                  Go to your profile
+                  前往个人资料
                 </Link>
               </p>
             ) : null
@@ -286,13 +286,13 @@ export function ResumeWorkspace({
             fit={fitToPage ? fit : 0}
             // Each part leads to where it's written in the profile (E36-11).
             renderUnit={({ id, className, head, children }) => (
-              <ProfilePart part={id} label={partNames[id] ?? "Part"} href={partHref(id, profile, profileId)} className={className}>
+              <ProfilePart part={id} label={partNames[id] ?? "部分"} href={partHref(id, profile, profileId)} className={className}>
                 {head}
                 {children}
               </ProfilePart>
             )}
             renderPart={({ id, className, children }) => (
-              <ProfilePart element={id === "header" ? "header" : "div"} part={id} label={id === "header" ? "Name and headline" : "Contact details"} href={partHref(id, profile, profileId)} className={className}>
+              <ProfilePart element={id === "header" ? "header" : "div"} part={id} label={id === "header" ? "姓名与标题" : "联系方式"} href={partHref(id, profile, profileId)} className={className}>
                 {children}
               </ProfilePart>
             )}
@@ -300,26 +300,26 @@ export function ResumeWorkspace({
         </DocumentPreview>
         <aside
           ref={panelArea}
-          aria-label="Theme and sections"
+          aria-label="主题与分区"
           className="flex flex-[1_0_300px] flex-col gap-6 border-t border-line bg-paper px-7 pt-7 pb-12 @min-[780px]:border-t-0 @min-[780px]:border-l"
         >
           <Toggle
-            label="Fit to one page"
+            label="适配到一页"
             description={
               !fitToPage
-                ? "Off. The resume takes the pages it needs."
+                ? "关闭。简历会占用所需的页数。"
                 : fit === 0
-                  ? "On. It fits as it is."
+                  ? "开启。当前内容正好放得下。"
                   : pages > 1
-                    ? "On, but it runs over one page even at its tightest. Shorten it, or leave a section out under Sections."
-                    : `On. Tighter spacing${fit >= 3 ? " and smaller type" : fit >= 2 ? " and lines" : ""}, so it fits; the PDF does the same.`
+                    ? "开启，但即使最紧凑也超过一页。请精简内容，或在“分区”中省略某个分区。"
+                    : `开启。通过更紧的间距${fit >= 3 ? "和更小的字号" : fit >= 2 ? "和行距" : ""}来适配；PDF 也会如此。`
             }
             checked={fitToPage}
             onCheckedChange={(next) => void toggleFit(next)}
           />
           <Select
-            label="Language"
-            hint="For its headings and dates. Tailored documents use their application's language."
+            label="语言"
+            hint="用于标题和日期。定制文档会使用对应申请的语言。"
             value={language ?? "English"}
             onChange={(event) => void changeLanguage(event.target.value === "English" ? null : event.target.value)}
           >
@@ -330,10 +330,10 @@ export function ResumeWorkspace({
             ))}
           </Select>
           <fieldset className="flex flex-col gap-3">
-            <legend className="mb-1 text-label text-muted">On a resume tailored to a job</legend>
+            <legend className="mb-1 text-label text-muted">针对职位定制的简历</legend>
             <Select
-              label="Projects on a tailored resume"
-              hint="The ones that fit the posting best. The rest wait under “Left out” on the application, each with Put back. Roles always stay."
+              label="定制简历中的项目"
+              hint="保留最符合职位的项目。其余会放在申请的“已省略”下，可逐个放回。工作经历始终保留。"
               value={String(caps.projects)}
               onChange={(event) => void changeCap("projects", Number(event.target.value))}
             >
@@ -345,8 +345,8 @@ export function ResumeWorkspace({
             </Select>
             {hasOwnItems && (
               <Select
-                label="Items in each section of your own"
-                hint="Chosen the same way, in the sections you made. A section whose items share one line stays whole."
+                label="你自定义分区中的条目"
+                hint="同样按匹配度挑选。条目共用一行的分区会整体保留。"
                 value={String(caps.items)}
                 onChange={(event) => void changeCap("items", Number(event.target.value))}
               >
@@ -360,15 +360,15 @@ export function ResumeWorkspace({
           </fieldset>
           <Tabs value={panel} onValueChange={(value) => openPanel(value as Panel)} className="flex flex-col gap-6">
             <TabsList variant="segmented">
-              <TabsTrigger value="themes">Themes</TabsTrigger>
-              <TabsTrigger value="customize">Customize</TabsTrigger>
-              <TabsTrigger value="sections">Sections</TabsTrigger>
+              <TabsTrigger value="themes">主题</TabsTrigger>
+              <TabsTrigger value="customize">自定义</TabsTrigger>
+              <TabsTrigger value="sections">分区</TabsTrigger>
             </TabsList>
             <TabsContent value="themes">
               <ThemePicker
                 themes={themes}
                 activeId={theme.id}
-                userName={profile.basics.name.trim() || "Your name"}
+                userName={profile.basics.name.trim() || "你的名字"}
                 onSelect={selectTheme}
                 onCustomize={() => openPanel("customize", true)}
                 actions={{
@@ -406,9 +406,9 @@ export function ResumeWorkspace({
       <ConfirmDialog
         open={deleting !== null}
         onOpenChange={(open) => !open && setDeleting(null)}
-        title={`Delete “${deleting?.name ?? ""}”?`}
+        title={`删除“${deleting?.name ?? ""}”？`}
         description={deleteDescription(deleting ? (usage[deleting.id] ?? 0) : 0)}
-        confirmLabel="Delete theme"
+        confirmLabel="删除主题"
         onConfirm={() => deleting && void remove(deleting)}
       />
     </ProfileIdProvider>
@@ -419,8 +419,8 @@ export function ResumeWorkspace({
 function deleteDescription(applications: number): string {
   const used =
     applications === 0
-      ? "No application uses it."
-      : `${applications === 1 ? "One application uses" : `${applications} applications use`} it; their documents will use your base theme instead.`;
-  return `${used} Editorial becomes your base theme. This can't be undone, but you can export the theme first.`;
+      ? "没有申请使用它。"
+      : `${applications} 份申请正在使用它；它们的文档将改用你的基础主题。`;
+  return `${used} “Editorial”将成为你的基础主题。此操作无法撤销，但你可以先导出主题。`;
 }
 

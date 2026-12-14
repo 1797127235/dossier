@@ -11,8 +11,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 export function EntrySkillsChoice({ checked, onChange }: { checked: boolean; onChange: (shown: boolean) => void }) {
   return (
     <Checkbox
-      label="Show each entry's skills"
-      hint="The “Skills · …” line under a role or a project. The Skills section stays either way."
+      label="显示每条经历的技能"
+      hint="职位或项目下方的“技能 · …”一行。“技能”分区无论如何都会保留。"
       checked={checked}
       onChange={(event) => onChange(event.target.checked)}
     />

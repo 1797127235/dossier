@@ -6,8 +6,8 @@ import { SegmentedControl } from "@/components/ui/segmented-control";
 import { linksAs, type LinksAs, type SectionLayout } from "@/lib/resume-sections";
 
 const OPTIONS: readonly { value: LinksAs; label: string }[] = [
-  { value: "label", label: "Label" },
-  { value: "address", label: "Short address" },
+  { value: "label", label: "名称" },
+  { value: "address", label: "短地址" },
 ];
 
 /**
@@ -21,7 +21,7 @@ export function LinksChoice({ value, onChange }: { value: SectionLayout["links"]
   return (
     <div className="flex flex-col gap-1.5">
       <span id={labelId} className="text-label text-muted">
-        Show links as
+        链接显示为
       </span>
       <SegmentedControl
         size="sm"
@@ -32,7 +32,7 @@ export function LinksChoice({ value, onChange }: { value: SectionLayout["links"]
         onValueChange={(next) => onChange(next === "address" ? "ADDRESS" : undefined)}
       />
       <p id={hintId} className="text-label text-pretty text-muted">
-        “GitHub”, or “github.com/name”. Both open the link. Some job sites read only the text of a PDF, where the address says more.
+        “GitHub”或“github.com/name”。两者都会打开链接。部分招聘网站只读取 PDF 的文字，这时地址信息更清楚。
       </p>
     </div>
   );

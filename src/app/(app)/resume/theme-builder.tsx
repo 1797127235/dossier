@@ -40,7 +40,7 @@ export type ThemeDraft = Omit<ThemeData, "id" | "builtIn"> & { id: string | null
 
 /** Where the builder starts: a copy named "My theme" of a built-in, or the custom theme itself. */
 export function draftFrom({ builtIn, id, ...theme }: ThemeData): ThemeDraft {
-  return builtIn ? { ...theme, id: null, name: "My theme" } : { ...theme, id };
+  return builtIn ? { ...theme, id: null, name: "我的主题" } : { ...theme, id };
 }
 
 const options = <T extends string>(labels: Record<T, { label: string }>) =>
@@ -87,17 +87,17 @@ export function ThemeBuilder({ draft, onChange, onSave, onCancel, saving }: Them
       }}
     >
       <Input
-        label="Theme name"
+        label="主题名称"
         value={draft.name}
         maxLength={60}
-        placeholder="My theme"
+        placeholder="我的主题"
         onChange={(event) => set("name")(event.target.value)}
       />
-      <Choices label="Heading font" value={draft.headFont} options={FONT_OPTIONS} onChange={set("headFont")} />
-      <Choices label="Body font" value={draft.bodyFont} options={FONT_OPTIONS} onChange={set("bodyFont")} />
+      <Choices label="标题字体" value={draft.headFont} options={FONT_OPTIONS} onChange={set("headFont")} />
+      <Choices label="正文字体" value={draft.bodyFont} options={FONT_OPTIONS} onChange={set("bodyFont")} />
       <Group
-        label="Accent"
-        hint={readableOnPage(draft.accent, draft) ? undefined : "This color is light, so text in it is hard to read. A darker one works better."}
+        label="强调色"
+        hint={readableOnPage(draft.accent, draft) ? undefined : "这个颜色偏浅，文字在上面不易阅读。换深一点的颜色会更好。"}
       >
         {(labelId) => (
           <>
@@ -123,14 +123,14 @@ export function ThemeBuilder({ draft, onChange, onSave, onCancel, saving }: Them
           </>
         )}
       </Group>
-      <Choices label="Page" value={draft.pageStyle} options={options(PAGE_STYLES)} onChange={set("pageStyle")} />
+      <Choices label="页面" value={draft.pageStyle} options={options(PAGE_STYLES)} onChange={set("pageStyle")} />
       {highlightUsed && (
         <Group
-          label="Highlight"
+          label="高亮色"
           hint={
             pageHeldBack(draft)
-              ? "This color is dark, so the page takes less of it and text stays readable."
-              : "A second color for shapes: the page, a glow, a disc, a quote mark. Text is never set in it on the page."
+              ? "这个颜色偏深，页面会少用一些，以保持文字可读。"
+              : "用于形状的第二种颜色：页面、光晕、圆盘、引号。页面上的文字不会使用它。"
           }
         >
           {(labelId) => (
@@ -147,77 +147,77 @@ export function ThemeBuilder({ draft, onChange, onSave, onCancel, saving }: Them
                   />
                 ))}
               </RadioGroup.Root>
-              <CustomColor value={draft.highlight || HIGHLIGHTS[0].value} onChange={set("highlight")} label="highlight" />
+              <CustomColor value={draft.highlight || HIGHLIGHTS[0].value} onChange={set("highlight")} label="高亮色" />
             </>
           )}
         </Group>
       )}
-      <Choices label="Layout" value={draft.layout} options={options(LAYOUTS)} onChange={set("layout")} />
-      {split && <Choices label="Sidebar" value={draft.sidebarStyle} options={options(SIDEBAR_STYLES)} onChange={set("sidebarStyle")} />}
+      <Choices label="版式" value={draft.layout} options={options(LAYOUTS)} onChange={set("layout")} />
+      {split && <Choices label="侧栏" value={draft.sidebarStyle} options={options(SIDEBAR_STYLES)} onChange={set("sidebarStyle")} />}
       {split && (
         <Checkbox
-          label="Keep this layout on tailored resumes"
-          hint="Otherwise a tailored resume folds the sidebar into one column, unless you switch it on there."
+          label="在定制简历中保留此版式"
+          hint="否则定制简历会把侧栏收成一栏，除非你在那里另行开启。"
           checked={draft.keepsLayout}
           onChange={(event) => set("keepsLayout")(event.target.checked)}
         />
       )}
       <Choices
-        label="Header"
+        label="页眉"
         value={split ? "LEFT" : draft.align}
         options={options(ALIGNMENTS)}
         onChange={set("align")}
         disabled={split}
-        hint={split ? "Sidebar layouts always align the header left." : undefined}
+        hint={split ? "带侧栏的版式始终将页眉左对齐。" : undefined}
       />
-      <Choices label="Header style" value={draft.headerStyle} options={options(HEADER_STYLES)} onChange={set("headerStyle")} />
-      <Choices label="Name" value={draft.nameStyle} options={options(NAME_STYLES)} onChange={set("nameStyle")} />
+      <Choices label="页眉样式" value={draft.headerStyle} options={options(HEADER_STYLES)} onChange={set("headerStyle")} />
+      <Choices label="姓名" value={draft.nameStyle} options={options(NAME_STYLES)} onChange={set("nameStyle")} />
       <Choices
-        label="Photo"
+        label="照片"
         value={draft.photoShape}
         options={options(PHOTO_SHAPES)}
         onChange={set("photoShape")}
-        hint="Your photo from Profile → Basics, while it's shown on resumes."
+        hint="照片来自 个人资料 → 基本信息，前提是它在简历中显示。"
       />
-      <Choices label="Photo size" value={draft.photoSize} options={options(PHOTO_SIZES)} onChange={set("photoSize")} />
+      <Choices label="照片大小" value={draft.photoSize} options={options(PHOTO_SIZES)} onChange={set("photoSize")} />
       <Choices
-        label="Photo position"
+        label="照片位置"
         // Only sidebar layouts have a sidebar to put it in; the others show it at the end of the header.
         value={!split && draft.photoPosition === PhotoPosition.SIDEBAR ? PhotoPosition.HEADER_END : draft.photoPosition}
         options={options(PHOTO_POSITIONS).filter((option) => split || option.value !== PhotoPosition.SIDEBAR)}
         onChange={set("photoPosition")}
       />
-      <Choices label="Section titles" value={draft.headingStyle} options={options(HEADING_STYLES)} onChange={set("headingStyle")} />
-      <Choices label="Dates" value={draft.dateStyle} options={options(DATE_STYLES)} onChange={set("dateStyle")} />
-      <Choices label="Language levels" value={draft.languageStyle} options={options(LANGUAGE_STYLES)} onChange={set("languageStyle")} />
-      <Group label="Ornaments">
+      <Choices label="分区标题" value={draft.headingStyle} options={options(HEADING_STYLES)} onChange={set("headingStyle")} />
+      <Choices label="日期" value={draft.dateStyle} options={options(DATE_STYLES)} onChange={set("dateStyle")} />
+      <Choices label="语言水平" value={draft.languageStyle} options={options(LANGUAGE_STYLES)} onChange={set("languageStyle")} />
+      <Group label="装饰">
         {(labelId) => (
           <div role="group" aria-labelledby={labelId} className="flex flex-col gap-2.5">
-            <Checkbox label="A bar down the edge of every page" checked={draft.edgeBar} onChange={(event) => set("edgeBar")(event.target.checked)} />
-            <Checkbox label="A glow behind the name" checked={draft.glow} onChange={(event) => set("glow")(event.target.checked)} />
-            <Checkbox label="A quote mark on the summary" checked={draft.quoteMark} onChange={(event) => set("quoteMark")(event.target.checked)} />
-            <Checkbox label="The headline in handwriting" checked={draft.scriptHeadline} onChange={(event) => set("scriptHeadline")(event.target.checked)} />
-            <Checkbox label="A word on its side in the margin" checked={draft.verticalWord} onChange={(event) => set("verticalWord")(event.target.checked)} />
+            <Checkbox label="每页边缘的竖条" checked={draft.edgeBar} onChange={(event) => set("edgeBar")(event.target.checked)} />
+            <Checkbox label="姓名后的光晕" checked={draft.glow} onChange={(event) => set("glow")(event.target.checked)} />
+            <Checkbox label="摘要上的引号" checked={draft.quoteMark} onChange={(event) => set("quoteMark")(event.target.checked)} />
+            <Checkbox label="手写体标题" checked={draft.scriptHeadline} onChange={(event) => set("scriptHeadline")(event.target.checked)} />
+            <Checkbox label="页边竖排文字" checked={draft.verticalWord} onChange={(event) => set("verticalWord")(event.target.checked)} />
             {draft.verticalWord && (
               <Input
-                label="The word"
+                label="文字"
                 value={draft.word}
                 maxLength={WORD_MAX_LENGTH}
-                placeholder="Resume"
-                hint="Left empty, it's what the document is called in its language. Job sites read this word with the rest of your resume."
+                placeholder="简历"
+                hint="留空时使用文档在其语言中的名称。招聘网站会连同简历其余内容一起读取这个文字。"
                 onChange={(event) => set("word")(event.target.value)}
               />
             )}
           </div>
         )}
       </Group>
-      <Choices label="Spacing" value={draft.density} options={options(DENSITIES)} onChange={set("density")} />
+      <Choices label="间距" value={draft.density} options={options(DENSITIES)} onChange={set("density")} />
       <div className="flex gap-2 pt-1.5">
         <Button type="submit" className="flex-1" disabled={saving}>
-          {saving ? "Saving…" : "Save theme"}
+          {saving ? "保存中…" : "保存主题"}
         </Button>
         <Button type="button" variant="secondary" onClick={onCancel}>
-          Cancel
+          取消
         </Button>
       </div>
     </form>
@@ -234,7 +234,7 @@ const HEX = /^#[0-9a-f]{6}$/i;
 function CustomColor({ value, onChange, label }: { value: string; onChange: (accent: string) => void; label?: string }) {
   const [typing, setTyping] = useState<string | null>(null);
   // Two of them on the form need names of their own.
-  const names = label ? { picker: `Custom ${label} color`, hex: `Hex ${label} color` } : { picker: "Custom color", hex: "Hex color" };
+  const names = label ? { picker: `自定义${label}`, hex: `${label}十六进制值` } : { picker: "自定义颜色", hex: "十六进制颜色" };
   return (
     <div className="flex items-center gap-2">
       <input

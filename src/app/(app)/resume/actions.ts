@@ -14,14 +14,14 @@ import { TAILORING_CAP_MAX } from "@/lib/tailoring-caps";
 import { parseThemeFile, themeFieldsSchema } from "@/lib/theme-file";
 import type { ThemeData } from "@/lib/themes";
 
-const THEME_GONE = "That theme doesn't exist anymore. Reload the page to see your themes.";
+const THEME_GONE = "该主题已不存在。请刷新页面查看你的主题。";
 
 // Each profile has its own Base resume (E24-1): these say which profile's.
 const profileId = z.string().min(1);
 
 /** The profile asked for, when it still exists (another tab may have deleted it). */
 async function ownProfile(id: string): Promise<string> {
-  if (!(await prisma.profile.count({ where: { id } }))) throw new ActionError("That profile no longer exists. Reload the page.");
+  if (!(await prisma.profile.count({ where: { id } }))) throw new ActionError("该个人资料已不存在。请刷新页面。");
   return id;
 }
 
@@ -48,7 +48,7 @@ export const setBaseResumeLanguage = action(
     profileId,
     language: z
       .string()
-      .refine((name) => DOCUMENT_LANGUAGES.some((language) => language.name === name), "Pick a language from the list.")
+      .refine((name) => DOCUMENT_LANGUAGES.some((language) => language.name === name), "请从列表中选择一种语言。")
       .nullable(),
   }),
   async ({ profileId, language }) => {
@@ -93,7 +93,7 @@ export const saveTheme = action(
       if (id) {
         const existing = await tx.theme.findUnique({ where: { id }, select: { builtIn: true } });
         if (!existing) throw new ActionError(THEME_GONE);
-        if (existing.builtIn) throw new ActionError("Built-in themes can't be changed. Save it as a new theme instead.");
+        if (existing.builtIn) throw new ActionError("内置主题无法修改。请另存为新主题。");
         saved = await tx.theme.update({ where: { id }, data: fields, select: THEME_FIELDS });
       } else {
         saved = await tx.theme.create({ data: fields, select: THEME_FIELDS });
@@ -133,7 +133,7 @@ export const duplicateTheme = action(z.object({ profileId, id: z.string().min(1)
 export const deleteTheme = action(z.object({ profileId, id: z.string().min(1) }), async ({ profileId, id }, { toast }) => {
   const theme = await prisma.theme.findUnique({ where: { id }, select: { name: true, builtIn: true } });
   if (!theme) throw new ActionError(THEME_GONE);
-  if (theme.builtIn) throw new ActionError("Built-in themes can't be deleted.");
+  if (theme.builtIn) throw new ActionError("内置主题无法删除。");
   const { baseThemeId: current } = await loadProfileSettings(await ownProfile(profileId));
   const baseThemeId = await prisma.$transaction(async (tx) => {
     let base = current;

@@ -9,7 +9,7 @@ import { loadThemes, loadThemeUsage } from "@/lib/theme-data";
 
 import { ResumeWorkspace } from "./resume-workspace";
 
-export const metadata: Metadata = { title: "Base resume" };
+export const metadata: Metadata = { title: "基础简历" };
 
 /** The base resume: a live preview of the profile in the chosen theme (RES-1). */
 export default async function BaseResumePage({ searchParams }: PageProps<"/resume">) {

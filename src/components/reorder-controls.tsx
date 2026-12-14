@@ -28,7 +28,7 @@ export function useRowSorting({
   const move = (from: number, to: number) => {
     if (from === to || to < 0 || to >= keys.length) return;
     onMove(arrayMove(keys, from, to));
-    announce(`“${name(keys[from])}” moved to position ${to + 1} of ${keys.length}.`);
+    announce(`“${name(keys[from])}”已移到第 ${to + 1} 位，共 ${keys.length} 项。`);
   };
 
   return {
@@ -42,10 +42,10 @@ export function useRowSorting({
       },
       accessibility: {
         announcements: {
-          onDragStart: ({ active }: { active: { id: unknown } }) => `Picked up “${name(active.id)}”.`,
-          onDragOver: ({ over }: { over: { id: unknown } | null }) => (over ? `Over position ${indexOf(over.id) + 1} of ${keys.length}.` : "Not over the list."),
-          onDragEnd: ({ over }: { over: { id: unknown } | null }) => (over ? `Dropped at position ${indexOf(over.id) + 1} of ${keys.length}.` : "Dropped back where it was."),
-          onDragCancel: () => "Moving cancelled.",
+          onDragStart: ({ active }: { active: { id: unknown } }) => `已拿起“${name(active.id)}”。`,
+          onDragOver: ({ over }: { over: { id: unknown } | null }) => (over ? `位于第 ${indexOf(over.id) + 1} 位，共 ${keys.length} 项。` : "不在列表上方。"),
+          onDragEnd: ({ over }: { over: { id: unknown } | null }) => (over ? `已放到第 ${indexOf(over.id) + 1} 位，共 ${keys.length} 项。` : "已放回原处。"),
+          onDragCancel: () => "已取消移动。",
         },
       },
     },
@@ -59,7 +59,7 @@ export function DragHandle({ ref, ...props }: ComponentProps<"span">) {
       ref={ref}
       {...props}
       aria-hidden="true"
-      title="Drag to reorder"
+      title="拖动以重新排序"
       className="flex w-7 flex-none cursor-grab touch-none items-center justify-end text-base text-faint select-none hover:text-muted active:cursor-grabbing"
     >
       ⠿

@@ -53,8 +53,8 @@ export function SectionOrderList({
     <div className="flex flex-col gap-4">
       {sidebar ? (
         <>
-          {list(rows.filter((row) => !row.inSidebar), "Main column")}
-          {list(rows.filter((row) => row.inSidebar), "Sidebar")}
+          {list(rows.filter((row) => !row.inSidebar), "主栏")}
+          {list(rows.filter((row) => row.inSidebar), "侧栏")}
         </>
       ) : (
         list(rows)
@@ -149,17 +149,17 @@ function SortableRow({
         </span>
         {canRename && !renaming && (
           <Button variant="text" size="sm" onClick={() => setRenaming(true)}>
-            Rename <span className="sr-only">{row.name}</span>
+            重命名 <span className="sr-only">{row.name}</span>
           </Button>
         )}
         <Button variant="text" size="sm" onClick={onRemove}>
-          Remove <span className="sr-only">{row.name}</span>
+          移除 <span className="sr-only">{row.name}</span>
         </Button>
         <span className="flex flex-none gap-0.5">
-          <MoveButton label={`Move “${row.name}” up`} disabled={first} onClick={moveUp}>
+          <MoveButton label={`上移“${row.name}”`} disabled={first} onClick={moveUp}>
             ↑
           </MoveButton>
-          <MoveButton label={`Move “${row.name}” down`} disabled={last} onClick={moveDown}>
+          <MoveButton label={`下移“${row.name}”`} disabled={last} onClick={moveDown}>
             ↓
           </MoveButton>
         </span>
@@ -180,7 +180,7 @@ function SortableRow({
             {actions}
             {renamed && (
               <Button variant="text" size="sm" onClick={() => onRename("")}>
-                Use “{row.usual}”
+                使用“{row.usual}”
               </Button>
             )}
           </div>

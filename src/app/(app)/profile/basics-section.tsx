@@ -27,13 +27,13 @@ type FieldSpec = {
 
 // PRO-1, in the prototype's order and layout.
 const FIELDS: FieldSpec[] = [
-  { field: "name", label: "Full name", wide: true, placeholder: "John Doe", autoComplete: "name" },
-  { field: "email", label: "Email", type: "email", placeholder: "john.doe@example.com", autoComplete: "email" },
-  { field: "phone", label: "Phone", type: "tel", placeholder: "+1 555 010 0000", autoComplete: "tel" },
-  { field: "dob", label: "Date of birth", type: "date", autoComplete: "bday" },
-  { field: "address", label: "Street address", wide: true, placeholder: "12 Main Street", autoComplete: "street-address" },
-  { field: "city", label: "City", placeholder: "Springfield", autoComplete: "address-level2" },
-  { field: "country", label: "Country", placeholder: "United States", autoComplete: "country-name" },
+  { field: "name", label: "姓名", wide: true, placeholder: "张伟", autoComplete: "name" },
+  { field: "email", label: "邮箱", type: "email", placeholder: "zhang.wei@example.com", autoComplete: "email" },
+  { field: "phone", label: "电话", type: "tel", placeholder: "+86 138 0000 0000", autoComplete: "tel" },
+  { field: "dob", label: "出生日期", type: "date", autoComplete: "bday" },
+  { field: "address", label: "街道地址", wide: true, placeholder: "中山路 12 号", autoComplete: "street-address" },
+  { field: "city", label: "城市", placeholder: "上海", autoComplete: "address-level2" },
+  { field: "country", label: "国家/地区", placeholder: "中国", autoComplete: "country-name" },
 ];
 
 // Gentle format hints: they never block saving.
@@ -43,7 +43,7 @@ const looksLikeWebAddress = (value: string) =>
 
 function formatHint(field: BasicsField, value: string): string | undefined {
   if (!value.trim()) return undefined;
-  if (field === "email" && !looksLikeEmail(value)) return "That doesn't look like an email address yet.";
+  if (field === "email" && !looksLikeEmail(value)) return "这看起来还不像邮箱地址。";
   return undefined;
 }
 
@@ -55,7 +55,7 @@ const LINK_NAMES = ["LinkedIn", "GitHub", "Portfolio", "Website", "GitLab", "Lee
  * eight, each with what it's called and where it goes. A link left without a
  * label is named after its site once its address is typed.
  */
-export function LinksField({ links, onChange, onLeave, note = "Your website, LinkedIn, GitHub, a portfolio: on a resume, each shows with what you call it here." }: { links: ProfileLink[]; onChange: (links: ProfileLink[]) => void; onLeave: () => void; note?: string }) {
+export function LinksField({ links, onChange, onLeave, note = "你的网站、LinkedIn、GitHub、作品集：在简历上，每个链接都会显示你在这里填写的名称。" }: { links: ProfileLink[]; onChange: (links: ProfileLink[]) => void; onLeave: () => void; note?: string }) {
   const names = useId();
   // Hints show once you've left an address, not while you're typing in it.
   const [visited, setVisited] = useState<Set<number>>(new Set());
@@ -75,7 +75,7 @@ export function LinksField({ links, onChange, onLeave, note = "Your website, Lin
   return (
     <fieldset className="col-span-2 flex flex-col gap-2.5">
       <legend className="mb-2 text-label text-ink">
-        <Optional label="Links" />
+        <Optional label="链接" />
       </legend>
       <datalist id={names}>
         {LINK_NAMES.map((name) => (
@@ -86,7 +86,7 @@ export function LinksField({ links, onChange, onLeave, note = "Your website, Lin
         // By position: a link has no id of its own, and its inputs keep focus while they're typed in.
         <div key={index} className="grid grid-cols-[minmax(0,10rem)_minmax(0,1fr)_auto] items-start gap-2">
           <Input
-            aria-label={`Link ${index + 1}: what it's called`}
+            aria-label={`链接 ${index + 1}：名称`}
             placeholder="LinkedIn"
             list={names}
             maxLength={LINK_LABEL_MAX}
@@ -95,26 +95,26 @@ export function LinksField({ links, onChange, onLeave, note = "Your website, Lin
             onBlur={onLeave}
           />
           <Input
-            aria-label={`Link ${index + 1}: address`}
+            aria-label={`链接 ${index + 1}：地址`}
             placeholder="linkedin.com/in/johndoe"
             autoComplete="url"
             maxLength={LINK_URL_MAX}
             value={link.url}
             onChange={(event) => change(index, { url: event.target.value })}
             onBlur={() => leaveAddress(index)}
-            hint={visited.has(index) && link.url.trim() && !looksLikeWebAddress(link.url) ? "That doesn't look like a web address yet, e.g. johndoe.example.com." : undefined}
+            hint={visited.has(index) && link.url.trim() && !looksLikeWebAddress(link.url) ? "这看起来还不像网址，例如 zhangwei.example.com。" : undefined}
           />
           <span className="flex items-center gap-0.5 pt-1">
-            <button type="button" className={ICON_BUTTON} aria-label={`Move link ${index + 1} up`} disabled={index === 0} onClick={() => move(index, -1)}>
+            <button type="button" className={ICON_BUTTON} aria-label={`上移链接 ${index + 1}`} disabled={index === 0} onClick={() => move(index, -1)}>
               <ArrowUp aria-hidden className="size-4" />
             </button>
-            <button type="button" className={ICON_BUTTON} aria-label={`Move link ${index + 1} down`} disabled={index === links.length - 1} onClick={() => move(index, 1)}>
+            <button type="button" className={ICON_BUTTON} aria-label={`下移链接 ${index + 1}`} disabled={index === links.length - 1} onClick={() => move(index, 1)}>
               <ArrowDown aria-hidden className="size-4" />
             </button>
             <button
               type="button"
               className={ICON_BUTTON}
-              aria-label={`Remove link ${index + 1}`}
+              aria-label={`删除链接 ${index + 1}`}
               onClick={() => {
                 onChange(links.filter((_, at) => at !== index));
                 setVisited(new Set());
@@ -128,7 +128,7 @@ export function LinksField({ links, onChange, onLeave, note = "Your website, Lin
       {links.length < MAX_LINKS && (
         <Button type="button" variant="text" size="sm" className="w-fit" onClick={() => onChange([...links, { label: "", url: "" }])}>
           <Plus aria-hidden className="size-4" />
-          Add a link
+          添加链接
         </Button>
       )}
       <p className="text-label text-muted">{note}</p>
@@ -142,7 +142,7 @@ const ICON_BUTTON = "inline-flex size-7 items-center justify-center rounded-cont
 function Optional({ label }: { label: string }) {
   return (
     <>
-      {label} <span className="font-normal text-muted">(optional)</span>
+      {label} <span className="font-normal text-muted">（可选）</span>
     </>
   );
 }
@@ -194,11 +194,11 @@ export function BasicsSection({
         className="col-span-2 pt-1"
         label={
           <>
-            Show my age on resumes{" "}
+            在简历上显示我的年龄{" "}
             <span className="text-meta text-muted">
               {age === null
-                ? "(add your date of birth first)"
-                : `(you're ${age}; off by default, as many places advise leaving it out)`}
+                ? "（请先填写出生日期）"
+                : `（你今年 ${age} 岁；默认关闭，很多地方建议不写年龄）`}
             </span>
           </>
         }

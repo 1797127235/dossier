@@ -82,12 +82,12 @@ export function SkillsUsed({
     <div role="group" aria-labelledby={labelId} className="flex flex-col gap-2.5 pt-1">
       <div className="flex items-baseline justify-between gap-3">
         <span id={labelId} className="text-label text-muted">
-          Skills you used here
+          在这里用到的技能
         </span>
         <span className="text-xs text-muted">
           {skills.length > 0
-            ? `${attached} of ${skills.length} attached`
-            : "Add skills under Skills, or type one below"}
+            ? `已关联 ${attached} / ${skills.length}`
+            : "在“技能”中添加技能，或在下方输入"}
         </span>
       </div>
       {skills.length > 0 && (
@@ -105,8 +105,8 @@ export function SkillsUsed({
         </div>
       )}
       <Input
-        aria-label={`Add a new skill to this ${noun}`}
-        placeholder="New skill? Type it and press Enter to add it to your profile too"
+        aria-label={`为这个${noun}添加新技能`}
+        placeholder="新技能？输入后按回车，同时添加到你的档案"
         inputClassName="py-[9px] text-control"
         value={draft}
         onChange={(event) => setDraft(event.target.value)}
@@ -117,7 +117,7 @@ export function SkillsUsed({
         }}
       />
       <p className="text-label text-muted">
-        The AI uses these links to show where you actually applied a skill when it tailors a resume.
+        AI 在定制简历时，会用这些关联来展示你实际在哪里用过某项技能。
       </p>
     </div>
   );

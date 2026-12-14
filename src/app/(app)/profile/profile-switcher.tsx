@@ -21,9 +21,9 @@ import { deleteProfileAction, newProfile, renameProfileAction } from "./profiles
 export type ProfileChoice = { id: string; name: string };
 
 const START_OPTIONS = [
-  { value: "empty", label: "Empty" },
-  { value: "copy", label: "A copy" },
-  { value: "file", label: "A resume file" },
+  { value: "empty", label: "空白" },
+  { value: "copy", label: "副本" },
+  { value: "file", label: "简历文件" },
 ] as const;
 type Start = (typeof START_OPTIONS)[number]["value"];
 // "Translate into", as Settings → Documents picks a language: one of the list, or another typed in.
@@ -51,12 +51,12 @@ export function ProfileSwitcher({ profiles, current, path }: { profiles: Profile
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button ref={trigger} variant="secondary" className="max-w-[320px]">
-            <span className="text-muted">Profile:</span> <span className="truncate">{current.name}</span>
+            <span className="text-muted">档案：</span> <span className="truncate">{current.name}</span>
             <ChevronDown aria-hidden className="size-4 shrink-0" />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent>
-          <DropdownMenuLabel>Your profiles</DropdownMenuLabel>
+          <DropdownMenuLabel>你的档案</DropdownMenuLabel>
           <DropdownMenuRadioGroup value={current.id} onValueChange={(id) => id !== current.id && router.push(`${path}?profile=${id}`)}>
             {profiles.map((profile) => (
               <DropdownMenuRadioItem key={profile.id} value={profile.id}>
@@ -65,10 +65,10 @@ export function ProfileSwitcher({ profiles, current, path }: { profiles: Profile
             ))}
           </DropdownMenuRadioGroup>
           <div role="separator" className="my-1 h-px bg-line" />
-          <DropdownMenuItem onSelect={() => setDialog("new")}>New profile…</DropdownMenuItem>
-          <DropdownMenuItem onSelect={() => setDialog("rename")}>Rename “{current.name}”…</DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => setDialog("new")}>新建档案…</DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => setDialog("rename")}>重命名“{current.name}”…</DropdownMenuItem>
           <DropdownMenuItem disabled={only} onSelect={() => setDialog("delete")}>
-            Delete “{current.name}”…
+            删除“{current.name}”…
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -78,9 +78,9 @@ export function ProfileSwitcher({ profiles, current, path }: { profiles: Profile
       <ConfirmDialog
         open={dialog === "delete"}
         onOpenChange={(open) => !open && setDialog(null)}
-        title={`Delete “${current.name}”?`}
-        description="Its sections, its Base resume and its settings go with it. The shared basics, languages and facts about me stay, and applications keep their own documents."
-        confirmLabel="Delete profile"
+        title={`删除“${current.name}”？`}
+        description="它的分区、基础简历和设置会一并删除。共享的基本信息、语言和关于我的事实会保留，申请仍保留自己的文档。"
+        confirmLabel="删除档案"
         onConfirm={() => void remove()}
         returnFocusTo={trigger}
       />
@@ -109,7 +109,7 @@ function FormDialog({ title, onClose, onSubmit, submit, busy, children }: { titl
             {children}
             <div className="flex flex-wrap justify-end gap-2.5">
               <Button type="button" variant="secondary" onClick={onClose}>
-                Cancel
+                取消
               </Button>
               <Button type="submit" aria-disabled={busy || undefined}>
                 {submit}
@@ -148,7 +148,7 @@ export function NewProfileDialog({
   const translating = start === "copy" && translateInto !== "";
 
   const make = async () => {
-    if (start === "empty" && !range) return void toast("Choose the levels this profile is for.");
+    if (start === "empty" && !range) return void toast("请选择这份档案适用的职级范围。");
     setBusy(true);
     const result = toastResult(await newProfile(start === "copy" ? { start, name, from, language: translateInto || undefined } : start === "empty" ? { start, name, levels: range! } : { start, name }));
     setBusy(false);
@@ -158,29 +158,29 @@ export function NewProfileDialog({
   };
 
   return (
-    <FormDialog title="New profile" onClose={onClose} onSubmit={() => void make()} submit={busy ? (translating ? "Translating…" : "Making…") : "Make profile"} busy={busy}>
-      <Input label="Name" hint="What you call it, such as Backend or Frontend." value={name} onChange={(event) => setName(event.target.value)} maxLength={60} autoFocus required />
+    <FormDialog title="新建档案" onClose={onClose} onSubmit={() => void make()} submit={busy ? (translating ? "翻译中…" : "创建中…") : "创建档案"} busy={busy}>
+      <Input label="名称" hint="你给它起的名字，例如后端或前端。" value={name} onChange={(event) => setName(event.target.value)} maxLength={60} autoFocus required />
       <div className="flex flex-col gap-2">
         <span id={startId} className="text-label font-medium">
-          Start from
+          从哪里开始
         </span>
         <SegmentedControl<Start> aria-labelledby={startId} options={[...START_OPTIONS]} value={start} onValueChange={setStart} />
         <p className="text-label text-pretty text-muted">
           {start === "empty"
-            ? "Only the shared basics, languages and facts about me. You fill in the rest."
+            ? "只包含共享的基本信息、语言和关于我的事实，其余由你填写。"
             : start === "copy"
-              ? "Everything in the profile you pick, its levels too, which you can then change without touching the other."
-              : "You choose the file next; Dossier reads it into the new profile, guesses its levels, and you check what it found before anything is saved."}
+              ? "复制所选档案的全部内容，包括职级范围；之后修改不会影响原档案。"
+              : "接下来选择文件；Dossier 会把它读入新档案并推测职级，保存前你可以检查结果。"}
         </p>
       </div>
       {start === "empty" && (
         <div className="flex flex-col gap-2">
-          <span className="text-label font-medium">The levels it&apos;s for</span>
+          <span className="text-label font-medium">适用的职级范围</span>
           <LevelsPicker value={levels} onChange={setLevels} />
         </div>
       )}
       {start === "copy" && (
-        <Select label="Copy of" value={from} onChange={(event) => setFrom(event.target.value)}>
+        <Select label="复制自" value={from} onChange={(event) => setFrom(event.target.value)}>
           {profiles.map((profile) => (
             <option key={profile.id} value={profile.id}>
               {profile.name}
@@ -191,21 +191,21 @@ export function NewProfileDialog({
       {start === "copy" && (
         <div className="flex flex-col gap-2">
           <Select
-            label="Translate into"
-            hint="Your AI model translates the copy's own words: headline, summary, roles, skills, education and your sections. Names of companies, schools and projects stay as written. Check it over afterwards."
+            label="翻译成"
+            hint="你的 AI 模型会翻译副本中的文字：头衔、简介、经历、技能、教育和个人分区。公司、学校和项目名称保持原文。完成后请检查。"
             value={language}
             onChange={(event) => setLanguage(event.target.value)}
           >
-            <option value={SAME_LANGUAGE}>Keep its language</option>
+            <option value={SAME_LANGUAGE}>保持原语言</option>
             {DOCUMENT_LANGUAGES.map((known) => (
               <option key={known.tag} value={known.name}>
                 {known.name}
               </option>
             ))}
-            <option value={OTHER_LANGUAGE}>Other language…</option>
+            <option value={OTHER_LANGUAGE}>其他语言…</option>
           </Select>
           {language === OTHER_LANGUAGE && (
-            <Input aria-label="Other language" placeholder="e.g. Swahili" autoFocus value={otherLanguage} onChange={(event) => setOtherLanguage(event.target.value)} maxLength={40} />
+            <Input aria-label="其他语言" placeholder="例如斯瓦希里语" autoFocus value={otherLanguage} onChange={(event) => setOtherLanguage(event.target.value)} maxLength={40} />
           )}
         </div>
       )}
@@ -226,8 +226,8 @@ function RenameDialog({ current, onClose }: { current: ProfileChoice; onClose: (
     router.refresh();
   };
   return (
-    <FormDialog title="Rename profile" onClose={onClose} onSubmit={() => void rename()} submit={busy ? "Saving…" : "Save"} busy={busy}>
-      <Input label="Name" value={name} onChange={(event) => setName(event.target.value)} maxLength={60} autoFocus required />
+    <FormDialog title="重命名档案" onClose={onClose} onSubmit={() => void rename()} submit={busy ? "保存中…" : "保存"} busy={busy}>
+      <Input label="名称" value={name} onChange={(event) => setName(event.target.value)} maxLength={60} autoFocus required />
     </FormDialog>
   );
 }

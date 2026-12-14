@@ -239,9 +239,9 @@ export type ReferenceItem = {
 export type CustomItem = DateSpan & { id: string; title: string; subtitle: string; details: string; link: string; onResumes: boolean };
 /** The formats a custom section can have, as the screens that pick one call them. */
 export const CUSTOM_SECTION_FORMATS = [
-  { value: "ENTRIES", label: "Entries", hint: "Each item has a title, where or with whom, dates, bullets and a link, like a role." },
-  { value: "LINES", label: "Lines", hint: "Each item is free text with an optional link, like a publication. One long line makes a paragraph." },
-  { value: "INLINE", label: "Inline", hint: "Items share one line, like “Climbing · Chess · Film photography”." },
+  { value: "ENTRIES", label: "条目", hint: "每个条目都有标题、地点或对象、日期、要点和链接，类似一段工作经历。" },
+  { value: "LINES", label: "段落", hint: "每个条目是一段自由文本，可附链接，例如一篇论文。较长的一段会显示为段落。" },
+  { value: "INLINE", label: "单行", hint: "所有条目排成一行，例如“攀岩 · 国际象棋 · 胶片摄影”。" },
 ] as const satisfies readonly { value: CustomSectionFormat; label: string; hint: string }[];
 
 /**
@@ -250,9 +250,9 @@ export const CUSTOM_SECTION_FORMATS = [
  * dates to the years of experience, like a paid role.
  */
 export const CUSTOM_SECTION_COUNTS_AS = [
-  { value: "WORK_EXPERIENCE", label: "Work experience", hint: "Like a role. Its dates count toward your years of experience." },
-  { value: "EDUCATION", label: "Education", hint: "Like a degree or a course." },
-  { value: "EXTRA_ACTIVITIES", label: "Extra activities", hint: "Like projects, volunteering, certifications or publications." },
+  { value: "WORK_EXPERIENCE", label: "工作经历", hint: "类似一段工作经历。起止日期会计入你的工作年限。" },
+  { value: "EDUCATION", label: "教育经历", hint: "类似一个学位或一门课程。" },
+  { value: "EXTRA_ACTIVITIES", label: "其他活动", hint: "例如项目、志愿服务、证书或出版物。" },
 ] as const satisfies readonly { value: CustomSectionCountsAs; label: string; hint: string }[];
 
 /** A section the user made (#298), such as Awards. */
@@ -342,29 +342,29 @@ export function profileStrength(profile: {
   );
   const hint =
     percent === 100
-      ? "All set. The optional sections are there if they help."
+      ? "全部完成。可选分区需要时再补充即可。"
       : percent >= 90
-        ? "Looking great. The AI has plenty to work with."
+        ? "看起来很棒。AI 有足够的材料可用。"
         : percent >= 50
-          ? "Nice progress. A bit more detail makes tailoring sharper."
-          : "A good start. Experience matters most.";
+          ? "进展不错。再多一点细节，定制会更精准。"
+          : "开了个好头。工作经历最重要。";
   return { percent, hint };
 }
 
 /** What to add next, for the strength meter's hint (E33-1): the first thing missing that strength counts, or a role with no lines. */
 export function nextMissing(profile: Pick<ProfileData, "basics" | "experience" | "education" | "skills">): string | null {
   const { basics } = profile;
-  if (!basics.name.trim()) return "Add your name in Basics.";
-  if (!basics.email.trim()) return "Add your email address in Basics.";
-  if (!basics.city.trim() || !basics.country.trim()) return "Add where you live in Basics.";
-  if (!basics.headline.trim()) return "Add a headline.";
-  if (!basics.summary.trim()) return "Write a summary.";
+  if (!basics.name.trim()) return "在“基本信息”中填写姓名。";
+  if (!basics.email.trim()) return "在“基本信息”中填写邮箱。";
+  if (!basics.city.trim() || !basics.country.trim()) return "在“基本信息”中填写所在城市和国家/地区。";
+  if (!basics.headline.trim()) return "填写职位头衔。";
+  if (!basics.summary.trim()) return "写一段个人简介。";
   const roles = paidRoles(profile.experience);
-  if (roles.length === 0) return "Add a role: experience matters most.";
+  if (roles.length === 0) return "添加一段工作经历：它最重要。";
   const bare = roles.filter((role) => !role.bullets.trim()).length;
-  if (bare > 0) return bare === 1 ? "One role has no lines yet." : `${bare} roles have no lines yet.`;
-  if (profile.education.length === 0) return "Add your education.";
-  if (profile.skills.length === 0) return "Add your skills.";
+  if (bare > 0) return bare === 1 ? "有一段经历还没有要点。" : `有 ${bare} 段经历还没有要点。`;
+  if (profile.education.length === 0) return "添加教育经历。";
+  if (profile.skills.length === 0) return "添加技能。";
   return null;
 }
 

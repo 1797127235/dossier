@@ -23,9 +23,9 @@ type Row = NavSection & {
 };
 
 const MARKS: Record<SectionStatus, { mark: string; label: string; className: string }> = {
-  done: { mark: "✓", label: "Done", className: "text-success" },
-  warn: { mark: "!", label: "Needs a look", className: "font-semibold text-warning" },
-  empty: { mark: "·", label: "Empty", className: "text-muted" },
+  done: { mark: "✓", label: "已完成", className: "text-success" },
+  warn: { mark: "!", label: "需要检查", className: "font-semibold text-warning" },
+  empty: { mark: "·", label: "未填写", className: "text-muted" },
 };
 
 /**
@@ -41,7 +41,7 @@ export function SectionNav({ rows, current, onMove }: { rows: Row[]; current: Pr
   const { move, context } = useRowSorting({ keys, nameOf: (key) => rows.find((row) => row.id === key)?.label ?? "", onMove, announce: setAnnouncement });
 
   return (
-    <nav aria-label="Profile sections">
+    <nav aria-label="档案分区">
       <DndContext {...context}>
         <SortableContext items={keys} strategy={verticalListSortingStrategy}>
           <ul className="flex flex-col gap-0.5">
@@ -64,7 +64,7 @@ export function SectionNav({ rows, current, onMove }: { rows: Row[]; current: Pr
         aria-current={current === "new" ? "page" : undefined}
         className={cn("mt-0.5 block rounded-control py-[9px] pr-3 pl-8 text-sm text-muted hover:bg-hover hover:text-ink", current === "new" && "bg-selected font-medium text-ink hover:bg-selected")}
       >
-        + Add a section
+        + 添加分区
       </Link>
       <span role="status" className="sr-only">
         {announcement}
@@ -108,10 +108,10 @@ function SectionRow({ row, selected, first, last, moveUp, moveDown }: { row: Row
         </span>
       </Link>
       <span className="hidden flex-none gap-0.5 group-hover:flex group-has-focus-visible:flex">
-        <MoveButton label={`Move “${row.label}” up`} disabled={first} onClick={moveUp}>
+        <MoveButton label={`上移“${row.label}”`} disabled={first} onClick={moveUp}>
           ↑
         </MoveButton>
-        <MoveButton label={`Move “${row.label}” down`} disabled={last} onClick={moveDown}>
+        <MoveButton label={`下移“${row.label}”`} disabled={last} onClick={moveDown}>
           ↓
         </MoveButton>
       </span>

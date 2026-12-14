@@ -22,16 +22,16 @@ export function SummarySection({ basics, onChange }: { basics: Basics; onChange:
   return (
     <Card className="flex flex-col gap-5">
       <Input
-        label="Headline"
-        hint="The title under your name, for this profile."
-        placeholder="Senior Product Designer"
+        label="职位头衔"
+        hint="显示在你名字下方的头衔，用于这份个人档案。"
+        placeholder="高级产品设计师"
         value={basics.headline}
         onChange={(event) => onChange({ ...basics, headline: event.target.value })}
         onBlur={flush}
       />
       <Textarea
-        label="A few lines about you"
-        placeholder="What you do, what you're good at, what you're looking for."
+        label="关于你的几句话"
+        placeholder="你做什么、擅长什么、正在寻找什么样的机会。"
         rows={6}
         value={basics.summary}
         onChange={(event) => onChange({ ...basics, summary: event.target.value })}

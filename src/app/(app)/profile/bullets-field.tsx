@@ -42,7 +42,7 @@ export function BulletsField({ value, onChange, placeholder }: { value: string; 
     <div className="col-span-2 flex flex-col gap-[7px]">
       <div className="flex items-end justify-between gap-3">
         <label htmlFor={id} className="text-label font-medium text-ink">
-          What you did
+          你做了什么
         </label>
         <button
           type="button"
@@ -66,7 +66,7 @@ export function BulletsField({ value, onChange, placeholder }: { value: string; 
         className={cn(controlClassName, "resize-y px-3 py-[11px] leading-[1.6]")}
       />
       <p id={`${id}-hint`} className="text-label text-muted">
-        Select words and press B to set them in bold, like a result: here they show as **bold**.
+        选中文字后按 B 即可加粗，例如突出成果；在这里会显示为 **粗体**。
       </p>
     </div>
   );

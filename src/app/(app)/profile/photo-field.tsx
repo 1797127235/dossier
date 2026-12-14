@@ -48,7 +48,7 @@ export function PhotoField({ photo, onChange }: { photo: ProfilePhoto | null; on
       setPicked(image);
     } catch {
       URL.revokeObjectURL(image.src);
-      toast("That file isn't a photo this browser can open. Try a JPEG or PNG.");
+      toast("这个文件不是浏览器能打开的照片。请试试 JPEG 或 PNG。");
     }
   }
 
@@ -74,14 +74,14 @@ export function PhotoField({ photo, onChange }: { photo: ProfilePhoto | null; on
       onChange(before);
       return toast(result.error);
     }
-    toast("Removed your photo.", {
+    toast("已删除照片。", {
       action: {
-        label: "Undo",
+        label: "撤销",
         onClick: async () => {
           const restored = await track(savePhoto(before));
           if (!restored.ok) return toast(restored.error);
           onChange(before);
-          toast("Put your photo back.");
+          toast("照片已恢复。");
         },
       },
     });
@@ -102,32 +102,32 @@ export function PhotoField({ photo, onChange }: { photo: ProfilePhoto | null; on
       <div className="flex h-24 w-[72px] flex-none items-center justify-center overflow-hidden rounded-control border border-line-field bg-paper text-faint">
         {photo ? (
           // eslint-disable-next-line @next/next/no-img-element -- a data URL: there's nothing for next/image to optimise.
-          <img src={photo.src} alt="Your photo" className="size-full object-cover" />
+          <img src={photo.src} alt="你的照片" className="size-full object-cover" />
         ) : (
           <UserRound aria-hidden size={32} strokeWidth={1.5} />
         )}
       </div>
       <div className="flex min-w-0 flex-col gap-2">
         <p className="text-label font-medium text-ink">
-          Photo <span className="font-normal text-muted">(optional)</span>
+          照片 <span className="font-normal text-muted">（可选）</span>
         </p>
         <p className="text-label text-muted">
-          For resumes: each theme shows it in its own shape and place. It stays on this server and is never sent to the AI.
+          用于简历：每种主题会以自己的形状和位置展示。照片保存在本服务器上，绝不会发送给 AI。
         </p>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <Button variant="secondary" size="sm" onClick={() => fileInput.current?.click()}>
-            {photo ? "Change photo" : "Add a photo"}
+            {photo ? "更换照片" : "添加照片"}
           </Button>
           {photo && (
             <Button variant="danger-text" size="sm" onClick={() => void remove()}>
-              Remove
+              删除
             </Button>
           )}
           <input
             ref={fileInput}
             type="file"
             accept="image/jpeg,image/png,image/webp"
-            aria-label="Photo file"
+            aria-label="照片文件"
             className="sr-only"
             tabIndex={-1}
             onChange={(event) => {
@@ -140,8 +140,8 @@ export function PhotoField({ photo, onChange }: { photo: ProfilePhoto | null; on
         </div>
         {photo && (
           <Checkbox
-            label="Show on resumes"
-            hint="Each application can still leave it out, or put it on, from its Resume tab."
+            label="在简历上显示"
+            hint="每份申请仍可在其“简历”标签页中单独选择不显示或显示照片。"
             checked={photo.onResumes}
             onChange={(event) => void showOnResumes(event.target.checked)}
           />
@@ -210,14 +210,14 @@ function CropDialog({ image, onCancel, onUse }: { image: HTMLImageElement; onCan
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-40 bg-black/40" />
         <Dialog.Content className="fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100vh-32px)] w-[min(400px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 overflow-y-auto rounded-dialog border border-line-popover bg-card p-6 shadow-menu">
-          <Dialog.Title className="font-serif text-[22px] leading-tight">Crop your photo</Dialog.Title>
+          <Dialog.Title className="font-serif text-[22px] leading-tight">裁剪照片</Dialog.Title>
           <Dialog.Description className="text-sm text-muted">
-            Drag it, click the part that should be in the middle, or use the arrow keys, to move it. Themes with a round or square photo show what&apos;s inside the circle.
+            拖动照片、点击希望居中的位置，或使用方向键来移动。使用圆形或方形照片的主题只会显示圆圈内的部分。
           </Dialog.Description>
           <div
             role="group"
             tabIndex={0}
-            aria-label="Photo crop: arrow keys move the photo, plus and minus zoom"
+            aria-label="照片裁剪：方向键移动照片，加号和减号缩放"
             className="relative mx-auto cursor-grab touch-none overflow-hidden rounded-control bg-paper select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:cursor-grabbing"
             style={{ width: FRAME.width, height: FRAME.height }}
             onPointerDown={onPointerDown}
@@ -241,7 +241,7 @@ function CropDialog({ image, onCancel, onUse }: { image: HTMLImageElement; onCan
             />
           </div>
           <label className="flex items-center gap-3 text-sm text-muted">
-            Zoom
+            缩放
             <input
               type="range"
               min={1}
@@ -253,9 +253,9 @@ function CropDialog({ image, onCancel, onUse }: { image: HTMLImageElement; onCan
             />
           </label>
           <div className="flex justify-end gap-2">
-            <Dialog.Close className={buttonClassName("secondary", "sm")}>Cancel</Dialog.Close>
+            <Dialog.Close className={buttonClassName("secondary", "sm")}>取消</Dialog.Close>
             <Button size="sm" disabled={saving} onClick={() => void use()}>
-              {saving ? "Saving…" : "Use photo"}
+              {saving ? "保存中…" : "使用照片"}
             </Button>
           </div>
         </Dialog.Content>

@@ -7,7 +7,7 @@ import { SelectControl } from "@/components/ui/select";
 import { cn } from "@/lib/cn";
 
 const MONTHS = Array.from({ length: 12 }, (_, index) =>
-  new Intl.DateTimeFormat("en-US", { month: "long", timeZone: "UTC" }).format(Date.UTC(2000, index, 1)),
+  `${index + 1}月`,
 );
 const MIN_YEAR = 1900;
 const MAX_YEAR = 2100;
@@ -50,7 +50,7 @@ export function MonthYearField({
       <legend className="mb-[7px] text-label text-muted">{label}</legend>
       <div className="flex gap-2">
         <SelectControl
-          aria-label={`${label} month`}
+          aria-label={`${label}：月`}
           value={value.month ?? ""}
           onChange={(event) =>
             onChange({ ...value, month: event.target.value ? Number(event.target.value) : null })
@@ -58,7 +58,7 @@ export function MonthYearField({
           wrapperClassName="flex-1"
           className={cn(controlBaseClassName, "w-full min-w-0 py-2.5")}
         >
-          <option value="">Month</option>
+          <option value="">月</option>
           {MONTHS.map((name, index) => (
             <option key={name} value={index + 1}>
               {name}
@@ -66,11 +66,11 @@ export function MonthYearField({
           ))}
         </SelectControl>
         <input
-          aria-label={`${label} year`}
+          aria-label={`${label}：年`}
           inputMode="numeric"
           autoComplete="off"
           maxLength={4}
-          placeholder="Year"
+          placeholder="年"
           value={yearText}
           onChange={(event) => {
             setYearText(event.target.value);
@@ -84,7 +84,7 @@ export function MonthYearField({
       </div>
       {invalid && (
         <p id={errorId} role="alert" className="text-label text-error">
-          Enter a four-digit year, like 2021.
+          请输入四位年份，例如 2021。
         </p>
       )}
     </fieldset>

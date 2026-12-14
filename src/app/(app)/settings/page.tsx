@@ -53,7 +53,7 @@ import { SettingsScreen } from "./settings-screen";
 import { listProfiles, profileSearchDefaults } from "@/lib/profiles";
 import { listChannels, listDeliveries } from "@/lib/notifications/store";
 
-export const metadata: Metadata = { title: "Settings" };
+export const metadata: Metadata = { title: "设置" };
 
 /** Settings (PRD §6.8); the section is in `?section=` (E10-1), and without one the overview (E34-2). */
 export default async function SettingsPage({ searchParams }: PageProps<"/settings">) {

@@ -134,7 +134,7 @@ export async function loadSettingsStatus(now = new Date()): Promise<SettingsStat
   return settingsStatus({
     now,
     ai,
-    documents: { paper: settings.paper === "LETTER" ? "Letter" : "A4", language: settings.docLanguage ?? "The posting's language", tone: TONES[settings.defaultTone].label },
+    documents: { paper: settings.paper === "LETTER" ? "美式信纸" : "A4", language: settings.docLanguage ?? "职位描述的语言", tone: TONES[settings.defaultTone].label },
     prompts: changedPrompts(settings.guidance),
     scoring: {
       name: SCORER_INFO[scoringConfig.scorer].name,

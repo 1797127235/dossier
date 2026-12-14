@@ -23,11 +23,11 @@ export function AgentDraft({ agent }: { agent: NonNullable<PostingState["agent"]
   const job = useJob<{ applicationId: string }>(jobId, 0, (update) => {
     if (update.status === "DONE") {
       setJobId(null);
-      toast("The draft is ready for your review on the Agent screen.");
+      toast("草稿已准备好，可以在“求职代理”页面查看。");
       router.refresh();
     } else if (update.status === "FAILED") {
       setJobId(null);
-      toast(update.error ?? "The draft couldn't be prepared.");
+      toast(update.error ?? "无法准备草稿。");
       router.refresh();
     }
   });
@@ -35,7 +35,7 @@ export function AgentDraft({ agent }: { agent: NonNullable<PostingState["agent"]
   if (agent.status === "DRAFTED" && agent.applicationId) {
     return (
       <Link href={`/applications/${agent.applicationId}`} className={buttonClassName("secondary", "sm")}>
-        Review the draft
+        查看草稿
       </Link>
     );
   }
@@ -53,7 +53,7 @@ export function AgentDraft({ agent }: { agent: NonNullable<PostingState["agent"]
   return (
     <>
       <Button variant="secondary" size="sm" aria-disabled={preparing || undefined} onClick={() => !preparing && prepare()}>
-        {preparing ? "Preparing draft…" : "Prepare draft"}
+        {preparing ? "正在准备草稿…" : "准备草稿"}
       </Button>
       {jobId && job?.step && (
         <span role="status" className="text-meta text-muted">

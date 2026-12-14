@@ -14,7 +14,7 @@ import { userTimeZone } from "@/lib/time-zone";
 
 import { JobsScreen } from "./jobs-screen";
 
-export const metadata: Metadata = { title: "Positions" };
+export const metadata: Metadata = { title: "职位" };
 
 /**
  * Positions (E14-6, E22-5): the search form and the positions library,

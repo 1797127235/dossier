@@ -43,19 +43,19 @@ export function jobSearchError(problem: JobSearchProblem, source: string, { coun
   const { name, quotaPeriod } = info ?? sourceInfo(source);
   const keyWords = info?.keyWords ?? (source === "ADZUNA" ? "app ID and key" : "key");
   const message = {
-    off: `${name} isn't offered on this server. Choose another source in Settings → Job search.`,
-    "not-accepted": `Read the note about ${name} and tick “I understand” before Dossier searches it.`,
-    "no-key": `Add your ${name} ${keyWords} in Settings → Job search first.`,
-    key: `${name} didn't accept your key. Check it in Settings → Job search.`,
+    off: `这台服务器没有提供 ${name}。请在设置 → 职位搜索里选择其他来源。`,
+    "not-accepted": `请先阅读关于 ${name} 的说明，并勾选“我已了解”，Dossier 才会搜索它。`,
+    "no-key": `请先在设置 → 职位搜索里填写你的 ${name} ${keyWords}。`,
+    key: `${name} 没有接受你的密钥。请在设置 → 职位搜索里检查。`,
     quota: quotaPeriod
-      ? `You've used up your ${name} searches for ${quotaPeriod}. Try again then, or move to a bigger plan.`
-      : `${name} is limiting searches right now. Wait a minute and try again.`,
-    country: `${name} doesn't list jobs in ${countryName(country)}. Choose another country, or another source in Settings → Job search.`,
-    unavailable: `${name} isn't answering right now. Try again in a minute.`,
+      ? `你已经用完了 ${name} ${quotaPeriod}的搜索额度。请稍后再试，或升级套餐。`
+      : `${name} 目前正在限制搜索。请等一分钟再试。`,
+    country: `${name} 不提供 ${countryName(country)} 的职位。请选择其他国家，或在设置 → 职位搜索里换一个来源。`,
+    unavailable: `${name} 现在没有响应。请过一分钟再试。`,
     changed:
       source === "ARBEITSAGENTUR"
-        ? "The Arbeitsagentur's job search has changed or isn't answering. Try another source in Settings → Job search."
-        : `${name} answered in a way Dossier doesn't understand; its service may have changed. Try again later.`,
+        ? "劳工局的职位搜索已发生变化或没有响应。请在设置 → 职位搜索里换一个来源。"
+        : `${name} 返回了 Dossier 无法理解的结果，它的服务可能已经改变。请稍后再试。`,
   }[problem];
   return new JobSearchError(problem, message, detail ? `${source}: ${detail}` : undefined);
 }

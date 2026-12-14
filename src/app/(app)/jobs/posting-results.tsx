@@ -69,11 +69,9 @@ export type PostingResultsProps = {
 /** What a score job gives: the posting's best score and all its scores (E25-5). */
 type Scored = { score: ProfileFit | null; scores: ProfileFit[] };
 
-const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
-
-/** "Found by the agent · Frontend Berlin" (E22-8), or "" when the agent didn't find it. */
+/** "求职代理发现 · Frontend Berlin" (E22-8), or "" when the agent didn't find it. */
 const foundByAgent = ({ agentSearches }: PostingState) =>
-  agentSearches.length === 0 ? "" : ["Found by the agent", agentSearches.filter(Boolean).join(", ")].filter(Boolean).join(" · ");
+  agentSearches.length === 0 ? "" : ["求职代理发现", agentSearches.filter(Boolean).join(", ")].filter(Boolean).join(" · ");
 
 /** The posting's link, or the employer's own when it's on a job board and a portal that found the same job has that (E22-6). */
 const bestLink = (posting: ShownPosting) =>
@@ -159,7 +157,7 @@ export function PostingResults(props: PostingResultsProps) {
     if (!result.ok) return void toast(result.error);
     change(posting, { saved: false });
     // In Saved, the posting leaves the list: Undo puts it back.
-    if (show === "saved") toast("Removed from Saved.", { action: { label: "Undo", onClick: () => void save(posting) } });
+    if (show === "saved") toast("已从收藏中移除。", { action: { label: "撤销", onClick: () => void save(posting) } });
     else toastResult(result);
   };
 
@@ -167,16 +165,16 @@ export function PostingResults(props: PostingResultsProps) {
     const result = toastResult(await restorePosting({ source: posting.source, externalId: posting.externalId, saved }));
     if (!result.ok) return;
     change(posting, { dismissed: false, dismissReason: "", saved });
-    if (show === "dismissed") toast("Brought back. It's in Positions again.");
+    if (show === "dismissed") toast("已恢复，它又回到“职位”里了。");
   };
 
   const dismiss = async (posting: ShownPosting) => {
     const result = await dismissFoundPosting({ posting: withoutState(posting) });
     if (!result.ok) return void toast(result.error);
     change(posting, { dismissed: true, dismissReason: "", saved: false, new: false, archived: false });
-    toast("Dismissed. It won't come back, from any search.", {
+    toast("已忽略。它不会再从任何搜索中出现。", {
       action: {
-        label: "Undo",
+        label: "撤销",
         onClick: () => {
           void restore(posting, result.data.wasSaved);
           setSelectedKey(postingKey(posting));
@@ -197,13 +195,13 @@ export function PostingResults(props: PostingResultsProps) {
       const { message, href } = result.data.setLevels;
       chat?.close();
       setScoring((current) => without(current, key));
-      toast(message, { action: { label: "Choose levels", onClick: () => window.location.assign(href) } });
+      toast(message, { action: { label: "选择职级", onClick: () => window.location.assign(href) } });
       return;
     }
     if (result.ok && "handoff" in result.data) {
       sendPendingTab(chat, result.data.handoff);
       setScoring((current) => without(current, key));
-      toast("Scoring it in Claude. Reload this page once Claude has saved the score.");
+      toast("正在 Claude 中评分。等 Claude 保存评分后，刷新此页面。");
       return;
     }
     chat?.close();
@@ -214,7 +212,7 @@ export function PostingResults(props: PostingResultsProps) {
     if (job.status === "DONE" || job.status === "FAILED") {
       setScoring((current) => without(current, key));
       if (job.status === "DONE" && job.result) updateState(key, job.result);
-      else toast(job.error ?? "The posting couldn't be scored. Try again.");
+      else toast(job.error ?? "无法给这个职位评分。请重试。");
       return;
     }
     setScoring((current) => (current[key] ? { ...current, [key]: { ...current[key], step: job.step } } : current));
@@ -276,12 +274,12 @@ export function PostingResults(props: PostingResultsProps) {
   };
 
   const counted = archive
-    ? `${plural(props.total, "posting", "postings")} in the Archive${more ? `, showing ${postings.length}` : ""}`
+    ? `档案库共 ${props.total} 个职位${more ? `，已显示 ${postings.length} 个` : ""}`
     : show === "saved"
-      ? plural(visible.length, "saved posting", "saved postings")
+      ? `${visible.length} 个已收藏职位`
       : show === "dismissed"
-        ? `${plural(visible.length, "dismissed posting", "dismissed postings")}, kept out of every search`
-        : `${plural(props.total, "posting", "postings")}${more ? `, showing ${postings.length}` : ""}`;
+        ? `${visible.length} 个已忽略职位，不会出现在任何搜索中`
+        : `${props.total} 个职位${more ? `，已显示 ${postings.length} 个` : ""}`;
 
   return (
     <div className={listingSplit}>
@@ -296,14 +294,14 @@ export function PostingResults(props: PostingResultsProps) {
           <p className="px-5 pb-1 text-meta text-muted">
             {leftOutLine(props.leftOutByEmployers ?? 0)} ·{" "}
             <Link href="/settings?section=jobs" className="underline underline-offset-2 hover:text-ink">
-              Change the list
+              修改名单
             </Link>
           </p>
         )}
         {archive && visible.length > 0 && (
           <div className="flex flex-wrap items-center gap-2 px-5 py-2">
             <Checkbox
-              label={chosenPostings.length > 0 ? `${chosenPostings.length} selected` : "Select all"}
+              label={chosenPostings.length > 0 ? `已选择 ${chosenPostings.length} 个` : "全选"}
               checked={chosenPostings.length > 0 && chosenPostings.length === visible.length}
               ref={(input) => {
                 if (input) input.indeterminate = chosenPostings.length > 0 && chosenPostings.length < visible.length;
@@ -314,22 +312,22 @@ export function PostingResults(props: PostingResultsProps) {
             {chosenPostings.length > 0 && (
               <>
                 <Button variant="secondary" size="sm" onClick={() => void moveBackFromArchive(chosenPostings)}>
-                  Move back
+                  移回
                 </Button>
                 <Button variant="secondary" size="sm" onClick={() => void removeFromArchive(chosenPostings)}>
-                  Remove
+                  移除
                 </Button>
               </>
             )}
             <Button variant="secondary" size="sm" className="ml-auto" onClick={() => setConfirmingRemoveAll(true)}>
-              Remove all
+              全部移除
             </Button>
             <ConfirmDialog
               open={confirmingRemoveAll}
               onOpenChange={setConfirmingRemoveAll}
-              title={props.total === 1 ? "Remove the posting in the Archive?" : `Remove all ${props.total} postings in the Archive?`}
-              description="They leave Dossier for good, and no search brings them back. Saved postings and applications aren't touched."
-              confirmLabel="Remove all"
+              title={props.total === 1 ? "移除档案库里的这个职位？" : `移除档案库里的全部 ${props.total} 个职位？`}
+              description="它们会从 Dossier 中永久删除，任何搜索都不会再带回来。已收藏的职位和申请不受影响。"
+              confirmLabel="全部移除"
               onConfirm={() => void removeAll()}
             />
           </div>
@@ -352,7 +350,7 @@ export function PostingResults(props: PostingResultsProps) {
 
         {more && (
           <Button variant="secondary" className="mx-5 my-3 self-start" onClick={() => void showMore()} aria-disabled={loadingMore || undefined}>
-            {loadingMore ? "Loading more…" : "Show more"}
+            {loadingMore ? "正在加载…" : "显示更多"}
           </Button>
         )}
       </div>
@@ -402,7 +400,7 @@ function ScoreWatcher({ jobId, onChange }: { jobId: string; onChange: (job: JobV
 function StartButton({ starting, onClick }: { starting: boolean; onClick: () => void }) {
   return (
     <Button size="sm" aria-disabled={starting || undefined} onClick={starting ? undefined : onClick}>
-      {starting ? "Starting…" : "Start application →"}
+      {starting ? "正在开始…" : "开始申请 →"}
     </Button>
   );
 }
@@ -450,17 +448,17 @@ function PostingList({
   };
 
   return (
-    <ul aria-label="Postings" className="flex flex-col border-t border-line" onKeyDown={move}>
+    <ul aria-label="职位列表" className="flex flex-col border-t border-line" onKeyDown={move}>
       {postings.map((posting) => {
         const key = postingKey(posting);
-        const title = posting.title || "Untitled posting";
+        const title = posting.title || "未命名职位";
         const fit = posting.state.score;
         return (
           <li key={key} className="relative flex items-start">
             {chosen && (
               <input
                 type="checkbox"
-                aria-label={`Select “${title}”`}
+                aria-label={`选择“${title}”`}
                 checked={chosen.has(key)}
                 onChange={() => onChoose(key)}
                 className="mt-5 ml-5 size-4 shrink-0 accent-primary"
@@ -485,17 +483,17 @@ function PostingList({
               }
               title={title}
               tag={<StateBadges state={posting.state} now={now} />}
-              sub={[posting.company, posting.place, posting.remote ? "Remote" : ""].filter(Boolean).join(" · ")}
+              sub={[posting.company, posting.place, posting.remote ? "远程" : ""].filter(Boolean).join(" · ")}
               meta={[
                 postedAgo(posting.postedAt, now),
                 // Where it was listed: every portal that found it, else the board its portal found it on.
                 posting.state.foundOn.length > 1 ? portalNames(posting.state.foundOn.map((entry) => entry.portal)) : posting.via || portalNames([posting.source]),
                 // Under the Salary filter (E37-5), one that stays without a salary as numbers says so.
-                salaryFilter && !posting.pay ? (posting.salary ? `${posting.salary} (not as numbers)` : "no salary given") : posting.salary,
+                salaryFilter && !posting.pay ? (posting.salary ? `${posting.salary}（非数字）` : "未提供薪资") : posting.salary,
                 foundByAgent(posting.state),
                 // Why it was dismissed (E38-4), on the Dismissed tab.
-                posting.state.dismissed && posting.state.dismissReason ? `Reason: ${posting.state.dismissReason}` : "",
-                fit ? (fit.profileName ? `fits ${fit.profileName} best` : "") : scoring[key] ? "scoring…" : "not scored yet",
+                posting.state.dismissed && posting.state.dismissReason ? `原因：${posting.state.dismissReason}` : "",
+                fit ? (fit.profileName ? `最匹配 ${fit.profileName}` : "") : scoring[key] ? "评分中…" : "尚未评分",
               ]
                 .filter(Boolean)
                 .join(" · ")}
@@ -516,10 +514,10 @@ function PostingList({
 function StateBadges({ state, now }: { state: PostingState; now: Date }) {
   const badges = [
     // In the Archive, nothing is new; one a search found again there is "Still listed" (E22-7).
-    state.archived ? state.stillListedAt && `Still listed · ${postedAgo(state.stillListedAt, now)}` : state.new && "New",
-    state.applicationId && "Applied",
-    state.saved && "Saved",
-    state.dismissed && "Dismissed",
+    state.archived ? state.stillListedAt && `仍在招聘 · ${postedAgo(state.stillListedAt, now)}` : state.new && "新",
+    state.applicationId && "已投递",
+    state.saved && "已收藏",
+    state.dismissed && "已忽略",
   ].filter(Boolean) as string[];
   if (badges.length === 0) return null;
   return (
@@ -553,13 +551,13 @@ function DismissReason({ posting, onSaved }: { posting: ShownPosting; onSaved: (
       <p className="flex flex-wrap items-baseline gap-x-2 text-meta text-muted">
         {reason ? (
           <span>
-            Reason: <span className="text-ink">{reason}</span>
+            原因：<span className="text-ink">{reason}</span>
           </span>
         ) : (
-          <span>No reason given.</span>
+          <span>未填写原因。</span>
         )}
         <Button variant="text" size="sm" onClick={() => setDraft(reason)}>
-          {reason ? "Change the reason" : "Add a reason"}
+          {reason ? "修改原因" : "添加原因"}
         </Button>
       </p>
     );
@@ -567,8 +565,8 @@ function DismissReason({ posting, onSaved }: { posting: ShownPosting; onSaved: (
   return (
     <form className="flex flex-wrap items-end gap-2" onSubmit={(event) => void save(event)}>
       <Input
-        label="Why you dismissed it"
-        hint="Shown here on the Dismissed tab. Leave it empty to take it away."
+        label="忽略的原因"
+        hint="会显示在“已忽略”标签里。留空可以删除原因。"
         className="min-w-60 flex-1"
         maxLength={DISMISS_REASON_MAX}
         autoFocus
@@ -576,10 +574,10 @@ function DismissReason({ posting, onSaved }: { posting: ShownPosting; onSaved: (
         onChange={(event) => setDraft(event.target.value)}
       />
       <Button type="submit" size="sm" aria-disabled={saving || undefined}>
-        {saving ? "Saving…" : "Save"}
+        {saving ? "保存中…" : "保存"}
       </Button>
       <Button variant="text" size="sm" onClick={() => setDraft(null)}>
-        Cancel
+        取消
       </Button>
     </form>
   );
@@ -650,26 +648,26 @@ function PostingDetail({
   const ago = postedAgo(posting.postedAt, now);
   const link = bestLink(posting);
   const portals = portalNames(state.foundOn.length > 0 ? state.foundOn.map((entry) => entry.portal) : [posting.source]);
-  const when = ago === "Today" || ago === "Yesterday" ? ago.toLowerCase() : ago;
+  const when = ago;
   const kicker = [
-    state.archived ? "In the Archive" : state.dismissed ? "Dismissed" : state.applicationId ? "Applied for" : state.saved ? "Saved" : state.new ? "New" : "",
-    when ? `posted ${when}` : "",
-    portals ? `on ${portals}` : "",
+    state.archived ? "在档案库" : state.dismissed ? "已忽略" : state.applicationId ? "已投递" : state.saved ? "已收藏" : state.new ? "新职位" : "",
+    when ? `发布于${when}` : "",
+    portals ? `来自${portals}` : "",
   ]
     .filter(Boolean)
     .join(" · ");
   // Only what the portal gave (U2): nothing is read into the posting for these.
   const facts = [
-    { label: "Posted", value: ago },
-    { label: "Where", value: [posting.place, posting.remote ? "Remote" : posting.remote === false ? "On-site or hybrid" : ""].filter(Boolean).join(" · ") },
-    { label: "Salary", value: posting.salary },
-    { label: "Via", value: posting.via },
-    { label: "Also on", value: state.foundOn.length > 1 ? portalNames(state.foundOn.slice(1).map((entry) => entry.portal)) : "" },
+    { label: "发布", value: ago },
+    { label: "地点", value: [posting.place, posting.remote ? "远程" : posting.remote === false ? "现场或混合" : ""].filter(Boolean).join(" · ") },
+    { label: "薪资", value: posting.salary },
+    { label: "来源", value: posting.via },
+    { label: "同时发布", value: state.foundOn.length > 1 ? portalNames(state.foundOn.slice(1).map((entry) => entry.portal)) : "" },
   ].filter((fact) => fact.value);
   const scoreButton = (
     <ScoreMenu profiles={profiles} disabled={Boolean(scoring)} onScore={onScore}>
       <Button variant="secondary" size="sm" aria-disabled={scoring ? true : undefined} onClick={scoring || profiles.length > 1 ? undefined : () => onScore()}>
-        {scoring ? "Scoring…" : state.score ? "Score again" : "Score"}
+        {scoring ? "评分中…" : state.score ? "重新评分" : "评分"}
       </Button>
     </ScoreMenu>
   );
@@ -683,41 +681,41 @@ function PostingDetail({
       <PreviewHeader
         id={headingId}
         kicker={kicker}
-        title={posting.title || "Untitled posting"}
-        sub={[posting.company, posting.place, posting.remote ? "Remote" : "", posting.salary].filter(Boolean).join(" · ")}
+        title={posting.title || "未命名职位"}
+        sub={[posting.company, posting.place, posting.remote ? "远程" : "", posting.salary].filter(Boolean).join(" · ")}
         actions={
           <>
             {children}
             {state.archived ? (
               <Button variant="secondary" size="sm" onClick={onMoveBack}>
-                Move back
+                移回
               </Button>
             ) : state.dismissed ? (
               <Button variant="secondary" size="sm" onClick={onRestore}>
-                Bring back
+                恢复
               </Button>
             ) : (
               <Button variant="secondary" size="sm" aria-pressed={state.saved} onClick={state.saved ? onUnsave : onSave}>
                 {state.saved ? (
                   <>
-                    Saved <span aria-hidden="true">✓</span>
+                    已收藏 <span aria-hidden="true">✓</span>
                   </>
                 ) : (
-                  "Save"
+                  "收藏"
                 )}
               </Button>
             )}
             {link && (
               <a href={link} target="_blank" rel="noopener noreferrer" className={buttonClassName("secondary", "sm")}>
-                Open posting<span aria-hidden>↗</span>
-                <span className="sr-only"> (opens in a new tab)</span>
+                打开职位<span aria-hidden>↗</span>
+                <span className="sr-only">（在新标签页打开）</span>
               </a>
             )}
             {/* A BA posting with a link of its own still links to its ad on arbeitsagentur.de (#223). */}
             {sourcePage && sourcePage !== link && (
               <a href={sourcePage} target="_blank" rel="noopener noreferrer" className={buttonClassName("secondary", "sm")}>
-                On arbeitsagentur.de<span aria-hidden>↗</span>
-                <span className="sr-only"> (opens in a new tab)</span>
+                在 arbeitsagentur.de 上<span aria-hidden>↗</span>
+                <span className="sr-only">（在新标签页打开）</span>
               </a>
             )}
             {state.score && scoreButton}
@@ -726,12 +724,12 @@ function PostingDetail({
         quiet={
           state.archived ? (
             <Button variant="text" size="sm" onClick={onRemove}>
-              Remove
+              移除
             </Button>
           ) : (
             !state.dismissed && (
               <Button variant="text" size="sm" onClick={onDismiss}>
-                Dismiss
+                忽略
               </Button>
             )
           )
@@ -741,81 +739,81 @@ function PostingDetail({
       {state.dismissed && !state.archived && <DismissReason posting={posting} onSaved={onReason} />}
       {state.applicationId && (
         <p role="note" className="rounded-card bg-track px-4 py-3 text-meta">
-          You&apos;ve applied for this.{" "}
+          你已经投递了这个职位。{" "}
           <Link href={`/applications/${state.applicationId}`} className="underline underline-offset-2">
-            Open the application
+            打开申请
           </Link>
         </p>
       )}
       {state.foundOn.length > 1 && (
         <p className="text-meta text-muted">
-          Found on{" "}
+          同时发布于{" "}
           {state.foundOn.map((entry, index) => (
             <span key={entry.portal}>
-              {index > 0 && (index === state.foundOn.length - 1 ? " and " : ", ")}
+              {index > 0 && (index === state.foundOn.length - 1 ? " 和 " : "、")}
               {entry.url ? (
                 <a href={entry.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-ink">
                   {sourceInfo(entry.portal).name}
-                  <span className="sr-only"> (opens in a new tab)</span>
+                  <span className="sr-only">（在新标签页打开）</span>
                 </a>
               ) : (
                 sourceInfo(entry.portal).name
               )}
             </span>
           ))}
-          , as the same job.{" "}
+          ，被视为同一个职位。{" "}
           <button type="button" onClick={onSplit} className="underline underline-offset-2 hover:text-ink">
-            Not the same job
+            不是同一个职位
           </button>
         </p>
       )}
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-        <PreviewCard label="How it fits">
+        <PreviewCard label="匹配情况">
           {scoring && state.scores.length > 0 ? (
             <p role="status" className="text-meta text-muted">
-              {scoring.step ?? "Starting…"}
+              {scoring.step ?? "正在开始…"}
             </p>
           ) : state.scores.length > 0 ? (
             // Every profile's (E25-5), each under its name when there are several.
             state.scores.map((fit) => (
-              <section key={fit.profileId} aria-label={fit.profileName ? `Score for “${fit.profileName}”` : undefined}>
-                <FitDetails fit={fit} older={fit.older} note={fit.profileName ? `For ${fit.profileName}` : undefined} />
+              <section key={fit.profileId} aria-label={fit.profileName ? `“${fit.profileName}”的评分` : undefined}>
+                <FitDetails fit={fit} older={fit.older} note={fit.profileName ? `适用于 ${fit.profileName}` : undefined} />
               </section>
             ))
           ) : (
             <div className="flex flex-col items-start gap-3">
               {scoring ? (
                 <p role="status" className="text-meta text-muted">
-                  {scoring.step ?? "Starting…"}
+                  {scoring.step ?? "正在开始…"}
                 </p>
               ) : (
-                <p className="text-sm text-muted">Not scored yet. Scoring checks each requirement against your profile.</p>
+                <p className="text-sm text-muted">尚未评分。评分会把每项要求与你的档案逐一对照。</p>
               )}
               {scoreButton}
             </div>
           )}
         </PreviewCard>
         {facts.length > 0 && (
-          <PreviewCard label="Facts">
+          <PreviewCard label="信息">
             <PreviewFacts facts={facts} />
           </PreviewCard>
         )}
       </div>
 
-      <div role="region" aria-label="Posting text" className="border-t border-line pt-5">
+      <div role="region" aria-label="职位原文" className="border-t border-line pt-5">
         {text.status === "loading" ? (
           <p role="status" className="text-sm text-muted">
-            Getting the whole posting…
+            正在获取完整职位…
           </p>
         ) : (
           <>
             {text.status === "partial" && (
               <p className="mb-3 rounded-card bg-warning-surface px-4 py-3 text-meta text-warning">
-                This is only the start of the posting. When you start an application, you can paste the rest from the posting&apos;s page.
+                这里只有职位的开头部分。开始申请时，你可以从职位页面粘贴剩余内容。
               </p>
             )}
-            <PreviewBody>{text.text || "The source didn't send a description."}</PreviewBody>
+            <PreviewBody>{text.text || "来源没有提供职位描述。"}</PreviewBody>
           </>
         )}
       </div>

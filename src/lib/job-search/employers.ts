@@ -57,4 +57,4 @@ export function excludedEmployer(company: string | null | undefined, list: reado
 }
 
 /** "3 left out by your employer list", for a line or a message; empty for none. */
-export const leftOutLine = (count: number): string => (count > 0 ? `${count} left out by your employer list` : "");
+export const leftOutLine = (count: number): string => (count > 0 ? `你的雇主名单隐藏了 ${count} 个职位` : "");

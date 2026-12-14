@@ -22,8 +22,8 @@ export function countryCoverage(sources: readonly JobSource[], query: SearchQuer
   const missing = query.country ? sources.filter((source) => !sourceCovers(source, query.country)) : [];
   if (missing.length === 0) return {};
   const name = countries.find((country) => country.code === query.country)?.name ?? query.country.toUpperCase();
-  if (missing.length === sources.length) return { error: sources.length === 1 ? `${portalNames(sources)} doesn't list jobs in ${name}.` : `None of your portals lists jobs in ${name}.` };
-  return { note: `${portalNames(missing)} ${missing.length === 1 ? "doesn't" : "don't"} list jobs in ${name}.` };
+  if (missing.length === sources.length) return { error: sources.length === 1 ? `${portalNames(sources)} 不提供 ${name} 的职位。` : `你启用的门户都不提供 ${name} 的职位。` };
+  return { note: `${portalNames(missing)} 不提供 ${name} 的职位。` };
 }
 
 /**
@@ -33,8 +33,8 @@ export function countryCoverage(sources: readonly JobSource[], query: SearchQuer
 function distanceSupport(sources: readonly JobSource[]): { off: boolean; note?: string } {
   const without = sources.filter((source) => !sourceInfo(source).radius);
   if (without.length === 0) return { off: false };
-  if (without.length === sources.length) return { off: true, note: sources.length === 1 ? `${portalNames(sources)} has no distance filter` : "None of your portals has a distance filter" };
-  return { off: false, note: `${portalNames(without)} ${without.length === 1 ? "ignores" : "ignore"} the distance` };
+  if (without.length === sources.length) return { off: true, note: sources.length === 1 ? `${portalNames(sources)} 没有距离筛选` : "你启用的门户都没有距离筛选" };
+  return { off: false, note: `${portalNames(without)} 会忽略距离` };
 }
 
 /** What, Where, Country, Within, Posted and Level, for a grid; Remote only is RemoteOnlyField. */
@@ -60,17 +60,17 @@ export function SearchFields({
   return (
     <>
       <Input
-        label="What"
+        label="职位关键词"
         className="sm:col-span-2 lg:col-span-1"
         value={value.keywords}
-        placeholder="Job title, skill or company"
+        placeholder="职位、技能或公司"
         error={errors.keywords}
         onChange={(event) => onChange({ keywords: event.target.value })}
         onBlur={onBlur}
       />
-      <Input label="Where" value={value.place} placeholder="City or region" onChange={(event) => onChange({ place: event.target.value })} onBlur={onBlur} />
-      <Select label="Country" value={value.country} hint={coverage.note} error={errors.country ?? coverage.error} onChange={(event) => onChange({ country: event.target.value })}>
-        <option value="">Choose a country</option>
+      <Input label="地点" value={value.place} placeholder="城市或地区" onChange={(event) => onChange({ place: event.target.value })} onBlur={onBlur} />
+      <Select label="国家" value={value.country} hint={coverage.note} error={errors.country ?? coverage.error} onChange={(event) => onChange({ country: event.target.value })}>
+        <option value="">选择国家</option>
         {countries.map((country) => (
           <option key={country.code} value={country.code}>
             {country.name}
@@ -78,10 +78,10 @@ export function SearchFields({
         ))}
       </Select>
       <Select
-        label="Within"
+        label="范围"
         value={value.radiusKm === null ? "any" : String(value.radiusKm)}
         disabled={distance.off || !value.place.trim()}
-        hint={distance.off ? distance.note : value.place.trim() ? distance.note : "Add a place first"}
+        hint={distance.off ? distance.note : value.place.trim() ? distance.note : "请先填写地点"}
         onChange={(event) => onChange({ radiusKm: event.target.value === "any" ? null : (Number(event.target.value) as RadiusKm) })}
       >
         {RADII_KM.map((km) => (
@@ -90,9 +90,9 @@ export function SearchFields({
           </option>
         ))}
         {/* No radius sent at all: for a portal where one breaks the search (public #138). */}
-        <option value="any">Any distance</option>
+        <option value="any">不限距离</option>
       </Select>
-      <Select label="Posted" value={value.postedWithin} onChange={(event) => onChange({ postedWithin: event.target.value as SearchQuery["postedWithin"] })}>
+      <Select label="发布时间" value={value.postedWithin} onChange={(event) => onChange({ postedWithin: event.target.value as SearchQuery["postedWithin"] })}>
         {POSTED_WITHIN.map((option) => (
           <option key={option.value} value={option.value}>
             {option.label}
@@ -100,8 +100,8 @@ export function SearchFields({
         ))}
       </Select>
       <Select
-        label="Level"
-        hint="Read from each posting's title and the years it asks for"
+        label="职级"
+        hint="根据每个职位的标题和要求的年限判断"
         value={value.experience ?? "any"}
         // A new lowest level starts as the only one; "Up to" widens it.
         onChange={(event) => onChange({ experience: event.target.value as SearchQuery["experience"], experienceTo: undefined })}
@@ -114,8 +114,8 @@ export function SearchFields({
       </Select>
       {value.experience && value.experience !== "any" && (
         <Select
-          label="Up to"
-          hint="For a range, such as Senior to Lead or director"
+          label="最高到"
+          hint="用于选择范围，例如“高级 至 负责人 / 总监”"
           value={value.experienceTo ?? value.experience}
           onChange={(event) => onChange({ experienceTo: event.target.value === value.experience ? undefined : (event.target.value as SearchQuery["experienceTo"]) })}
         >
@@ -148,32 +148,32 @@ function PayFields({ value, onChange, onBlur }: { value: SearchQuery; onChange: 
   return (
     <>
       <Input
-        label="Pays at least"
+        label="年薪至少"
         inputMode="numeric"
         value={value.payMin ? value.payMin.toLocaleString("en-US") : ""}
-        placeholder="Any"
-        hint={currency ? `A year, in ${currency}: the currency of the country you search in. Nothing is converted.` : "A year, in the currency of the country you choose."}
+        placeholder="不限"
+        hint={currency ? `年薪，单位为 ${currency}：即你搜索国家使用的货币，不做换算。` : "年薪，单位为你所选国家的货币。"}
         onChange={(event) => amount(event.target.value)}
         onBlur={onBlur}
       />
       {value.payMin !== undefined && (
         <fieldset className="flex flex-col gap-2 sm:col-span-2 lg:col-span-3">
-          <legend className="mb-1 text-label text-muted">When a posting…</legend>
+          <legend className="mb-1 text-label text-muted">当职位…</legend>
           <Checkbox
-            label="only reaches it at the top of its range, keep it"
-            hint="Otherwise the lower end has to reach it."
+            label="只有薪资上限达到这个数时，也保留"
+            hint="否则要求薪资下限也达到。"
             checked={value.payReach === true}
             onChange={(event) => onChange({ payReach: event.target.checked ? true : undefined })}
           />
           <Checkbox
-            label="says no salary, keep it"
-            hint="Most postings don't say."
+            label="没有写薪资，也保留"
+            hint="大多数职位都不写。"
             checked={value.payNeedsSalary !== true}
             onChange={(event) => onChange({ payNeedsSalary: event.target.checked ? undefined : true })}
           />
           <Checkbox
-            label="pays in another currency, keep it"
-            hint="It can't be compared, since nothing is converted."
+            label="用其他货币支付，也保留"
+            hint="因为不做换算，无法比较。"
             checked={value.payNeedsCurrency !== true}
             onChange={(event) => onChange({ payNeedsCurrency: event.target.checked ? undefined : true })}
           />
@@ -187,10 +187,10 @@ function PayFields({ value, onChange, onBlur }: { value: SearchQuery; onChange: 
 export function RemoteOnlyField({ value, onChange, sources }: { value: SearchQuery; onChange: (patch: Partial<SearchQuery>) => void; sources: readonly JobSource[] }) {
   return (
     <Checkbox
-      label="Remote only"
+      label="仅远程"
       checked={value.remoteOnly}
       onChange={(event) => onChange({ remoteOnly: event.target.checked })}
-      hint={sources.includes("ADZUNA") && value.remoteOnly ? "Adzuna has no remote filter, so this adds “remote” to your search." : undefined}
+      hint={sources.includes("ADZUNA") && value.remoteOnly ? "Adzuna 没有远程筛选，因此会在搜索词里加上“remote”。" : undefined}
     />
   );
 }

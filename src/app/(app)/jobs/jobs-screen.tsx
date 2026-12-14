@@ -132,26 +132,26 @@ export function JobsScreen({
   const searched = foundSearch?.query;
   const radius = foundSearch ? sourceInfo(foundSearch.source).radius && foundSearch.query.radiusKm !== null : false;
   const empty = missingSearch
-    ? "That search is no longer kept. Search again, or choose another under Found by."
+    ? "那次搜索已不再保留。请重新搜索，或在“发现自”里选择另一个。"
     : filters.tab === "archive"
       ? counts.archived === 0
-        ? `Nothing in the Archive. A posting you don't save, apply for or dismiss moves here ${archiveDays} days after a search last found it.`
-        : "No postings in the Archive fit these filters."
+        ? `档案库是空的。搜索最后一次发现后 ${archiveDays} 天，仍未收藏、投递或忽略的职位会移到这里。`
+        : "档案库里没有符合这些筛选条件的职位。"
     : searched && foundSearch.postings.length === 0
       ? radius
-        ? `No postings for “${searched.keywords}”${searched.place ? ` within ${searched.radiusKm} km of ${searched.place}` : ""}. Try a bigger radius or fewer words.`
-        : `No postings for “${searched.keywords}”${searched.place ? ` in ${searched.place}` : ""}. Try fewer words.`
+        ? `没有找到“${searched.keywords}”${searched.place ? `，范围是 ${searched.place} 周边 ${searched.radiusKm} 公里` : ""}。试试扩大范围，或减少关键词。`
+        : `没有找到“${searched.keywords}”${searched.place ? `（${searched.place}）` : ""}。试试减少关键词。`
     : filters.found === FOUND_BY_AGENT && filters.show === "open"
-      ? "Nothing from the job agent here yet. What its runs find lands here, best first."
+      ? "求职代理还没有发现任何职位。它每次运行找到的职位都会出现在这里，最匹配的在前。"
     : filters.show === "saved"
-      ? "Nothing saved yet. Save a posting to keep it here."
+      ? "还没有收藏。收藏一个职位，它就会留在这里。"
       : filters.show === "dismissed"
-        ? "Nothing dismissed. Postings you dismiss never come back, from any search, and wait here."
+        ? "没有已忽略的职位。忽略过的职位不会再从任何搜索中出现，会一直留在这里。"
         : filters.show === "new"
-          ? "Nothing new. Every posting here has been opened."
+          ? "没有新职位。这里的每个职位都已打开过。"
           : counts.open === 0
-            ? "Search for a role, a skill or a company. Every posting a search finds lands here, once, so you can come back to it without spending another search."
-            : "No postings fit these filters.";
+            ? "搜索职位、技能或公司。每次搜索找到的职位都会在这里列出一次，方便你随时回来，不必再次消耗搜索。"
+            : "没有符合这些筛选条件的职位。";
 
   const asked = foundSearch?.query ?? query;
   const countryName = countries.find((country) => country.code === asked.country)?.name ?? asked.country.toUpperCase();
@@ -160,15 +160,15 @@ export function JobsScreen({
   return (
     <div className={listingScreen}>
       <PageHeader
-        title="Positions"
-        description={`Postings from every portal you switched on, each listed once${profiles.length === 1 ? `, scored against ${profiles[0].name}` : ""}.`}
+        title="职位"
+        description={`来自你启用的所有门户，每个职位只列一次${profiles.length === 1 ? `，按 ${profiles[0].name} 的档案评分` : ""}。`}
         actions={
           <>
             {/* E40-2: one found where no portal reaches; it needs no portal switched on. */}
             <AddPosition />
             <Link href={SETTINGS_HREF} className="inline-flex items-center gap-1.5 text-[13px] text-muted hover:text-ink">
               <SlidersHorizontal size={14} aria-hidden="true" />
-              Portals and scoring
+              门户与评分
             </Link>
           </>
         }
@@ -177,18 +177,18 @@ export function JobsScreen({
       <div className="flex flex-col gap-3 px-10 pb-4">
         {sources.length > 0 ? (
           <SourceBar
-            label="Search"
+            label="搜索"
             icon={<Search size={16} />}
             chips={searchChips(asked, countryName, foundSearch?.source ?? sources[0])}
-            note={foundSearch ? `Searched ${foundSearch.ranAt}${portals > 1 ? ` · ${portals} portals` : ""} · ${foundSearch.postings.length} found` : searches.length > 0 ? null : "Not searched yet"}
+            note={foundSearch ? `搜索于 ${foundSearch.ranAt}${portals > 1 ? ` · ${portals} 个门户` : ""} · 找到 ${foundSearch.postings.length} 个` : searches.length > 0 ? null : "尚未搜索"}
             actions={
               <>
                 <Button variant="secondary" size="sm" aria-expanded={editing} onClick={() => setEditing(!editing)}>
-                  {editing ? "Close" : "Edit search"}
+                  {editing ? "收起" : "编辑搜索"}
                 </Button>
                 {!editing && (
                   <Button size="sm" aria-disabled={pending || !asked.keywords.trim() || undefined} onClick={() => !pending && asked.keywords.trim() && run(asked)}>
-                    {pending ? "Searching…" : foundSearch ? "Search again" : "Search"}
+                    {pending ? "搜索中…" : foundSearch ? "再次搜索" : "搜索"}
                   </Button>
                 )}
               </>
@@ -200,7 +200,7 @@ export function JobsScreen({
         )}
         {/* Announces each search's outcome; the list itself is replaced. */}
         <p role="status" className="sr-only">
-          {pending ? "Searching…" : failed ? failed.problem.message : foundSearch ? `${foundSearch.postings.length} postings found.` : ""}
+          {pending ? "搜索中…" : failed ? failed.problem.message : foundSearch ? `找到 ${foundSearch.postings.length} 个职位。` : ""}
         </p>
         {failed && <SearchProblem problem={failed.problem.problem} message={failed.problem.message} onRetry={() => run(failed.query)} />}
         {foundSearch && <FoundSearch search={foundSearch} />}
@@ -265,8 +265,8 @@ function SearchForm({
     event.preventDefault();
     if (pending) return;
     const problems = {
-      keywords: form.keywords.trim() ? undefined : "Type what you're looking for.",
-      country: form.country ? uncovered : "Choose a country.",
+      keywords: form.keywords.trim() ? undefined : "输入你想找的职位。",
+      country: form.country ? uncovered : "选择一个国家。",
     };
     setErrors(problems);
     if (problems.keywords || problems.country) return;
@@ -276,7 +276,7 @@ function SearchForm({
   return (
     <form
       role="search"
-      aria-label="Search postings"
+      aria-label="搜索职位"
       noValidate
       onSubmit={submit}
       className="grid grid-cols-1 items-start gap-x-4 gap-y-4 sm:grid-cols-2 lg:grid-cols-[2fr_1.5fr_1.3fr_1fr_1fr_1fr]"
@@ -285,7 +285,7 @@ function SearchForm({
       <div className="flex flex-wrap items-center justify-between gap-4 sm:col-span-2 lg:col-span-6">
         <RemoteOnlyField value={form} onChange={set} sources={sources} />
         <Button type="submit" aria-disabled={pending || undefined}>
-          {pending ? "Searching…" : "Search"}
+          {pending ? "搜索中…" : "搜索"}
         </Button>
       </div>
     </form>
@@ -324,65 +324,65 @@ function LibraryBar({
   };
   const countryName = (code: string) => countries.find((country) => country.code === code)?.name ?? code.toUpperCase();
   const tabs: ListingTab[] = [
-    ...LIBRARY_SHOWS.map((option) => ({ key: option.value, label: option.value === "open" ? "All open" : option.label, count: countOf[option.value], href: libraryHref({ ...filters, tab: "positions", show: option.value }) })),
+    ...LIBRARY_SHOWS.map((option) => ({ key: option.value, label: option.value === "open" ? "全部开放" : option.label, count: countOf[option.value], href: libraryHref({ ...filters, tab: "positions", show: option.value }) })),
     // The Archive (E22-7, PL2): the sixth tab, with the same filters on what was left untouched.
-    { key: "archive", label: "Archive", count: counts.archived, href: libraryHref({ ...filters, tab: "archive", show: "open" }) },
+    { key: "archive", label: "档案库", count: counts.archived, href: libraryHref({ ...filters, tab: "archive", show: "open" }) },
   ];
   const found = [
-    { value: "", label: "any" },
-    { value: FOUND_BY_AGENT, label: "the job agent" },
+    { value: "", label: "不限" },
+    { value: FOUND_BY_AGENT, label: "求职代理" },
     // A link from an agent run's notification (E26-4): its searches together.
-    ...(filters.found?.includes(",") ? [{ value: filters.found, label: "one of the agent's runs" }] : []),
+    ...(filters.found?.includes(",") ? [{ value: filters.found, label: "代理的某次运行" }] : []),
     ...searches.flatMap((day) => day.searches.map((search) => ({ value: search.id, label: `${describeSearch(search.query, countryName(search.query.country), search.source)} · ${day.day} ${search.time}` }))),
   ];
   return (
     <div className="flex flex-col gap-2 border-b border-line px-10">
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
-        <ListingTabs label="Where they stand" current={filters.tab === "archive" ? "archive" : filters.show} tabs={tabs} />
+        <ListingTabs label="职位状态" current={filters.tab === "archive" ? "archive" : filters.show} tabs={tabs} />
         <div className="flex flex-wrap items-center gap-3 pb-2">
           <FilterChips>
-            <FilterChip label="Found by" value={filters.found ?? ""} options={found} onChange={(value) => go({ found: value || null })} />
-            <FilterChip label="Portal" value={filters.portal ?? ""} options={[{ value: "", label: "any" }, ...knownPortals().map((portal) => ({ value: portal.id, label: portal.name }))]} onChange={(value) => go({ portal: value || null })} />
-            <FilterChip label="Posted within" value={filters.age} options={POSTED_WITHIN.map((option) => ({ value: option.value, label: option.value === "any" ? "any time" : option.label.toLowerCase() }))} onChange={(value) => go({ age: value })} />
+            <FilterChip label="发现自" value={filters.found ?? ""} options={found} onChange={(value) => go({ found: value || null })} />
+            <FilterChip label="门户" value={filters.portal ?? ""} options={[{ value: "", label: "不限" }, ...knownPortals().map((portal) => ({ value: portal.id, label: portal.name }))]} onChange={(value) => go({ portal: value || null })} />
+            <FilterChip label="发布时间" value={filters.age} options={POSTED_WITHIN.map((option) => ({ value: option.value, label: option.value === "any" ? "任何时间" : option.label }))} onChange={(value) => go({ age: value })} />
             {profiles.length > 1 && (
-              <FilterChip label="Fits" value={filters.fits ?? ""} options={[{ value: "", label: "any profile" }, ...profiles.map((profile) => ({ value: profile.id, label: profile.name }))]} onChange={(value) => go({ fits: value || null })} />
+              <FilterChip label="匹配档案" value={filters.fits ?? ""} options={[{ value: "", label: "任意档案" }, ...profiles.map((profile) => ({ value: profile.id, label: profile.name }))]} onChange={(value) => go({ fits: value || null })} />
             )}
-            <FilterChip label="Covers" value={filters.covers} options={COVERS.map((value) => ({ value, label: value === "any" ? "any" : COVERS_LABELS[value].toLowerCase() }))} onChange={(value) => go({ covers: value })} />
+            <FilterChip label="覆盖率" value={filters.covers} options={COVERS.map((value) => ({ value, label: value === "any" ? "不限" : COVERS_LABELS[value] }))} onChange={(value) => go({ covers: value })} />
             {/* Estimate (#530): the scoring model's fit estimate, at least an amount. A second reading: Covers and Best fit go by coverage. */}
             <FilterChip
-              label="Estimate"
+              label="估算"
               value={filters.estimate ? String(filters.estimate) : ""}
-              options={[{ value: "", label: "any" }, ...[...new Set([...ESTIMATE_STEPS, ...(filters.estimate ? [filters.estimate] : [])])].sort((a, b) => a - b).map((amount) => ({ value: String(amount), label: `at least ${amount}` }))]}
+              options={[{ value: "", label: "不限" }, ...[...new Set([...ESTIMATE_STEPS, ...(filters.estimate ? [filters.estimate] : [])])].sort((a, b) => a - b).map((amount) => ({ value: String(amount), label: `至少 ${amount}` }))]}
               onChange={(value) => go({ estimate: value ? Number(value) : null })}
             />
             {/* Salary (E37-5): hides what pays under an amount a year, in the currency of the country searched; nothing is removed. */}
             <FilterChip
-              label="Salary"
+              label="薪资"
               value={filters.pay ? String(filters.pay) : ""}
               options={[
-                { value: "", label: "any" },
+                { value: "", label: "不限" },
                 ...[...new Set([...SALARY_STEPS, ...(filters.pay ? [filters.pay] : [])])]
                   .sort((a, b) => a - b)
-                  .map((amount) => ({ value: String(amount), label: `at least ${[filters.pay === amount ? filters.payCurrency : salaryCurrency, amount.toLocaleString("en-US")].filter(Boolean).join(" ")}` })),
+                  .map((amount) => ({ value: String(amount), label: `至少 ${[filters.pay === amount ? filters.payCurrency : salaryCurrency, amount.toLocaleString("en-US")].filter(Boolean).join(" ")}` })),
               ]}
               onChange={(value) => go(value ? { pay: Number(value), payCurrency: salaryCurrency } : { pay: null, payCurrency: "" })}
             />
           </FilterChips>
-          <FilterChip label="Sort" value={filters.sort} options={[{ value: "fit", label: "Best fit" }, { value: "new", label: "Newest" }]} onChange={(value) => go({ sort: value })} />
+          <FilterChip label="排序" value={filters.sort} options={[{ value: "fit", label: "最佳匹配" }, { value: "new", label: "最新" }]} onChange={(value) => go({ sort: value })} />
         </div>
       </div>
       {(filters.tab === "archive" || (counts.new > 0 && filters.show !== "dismissed")) && (
         <p className="pb-2.5 text-meta text-muted">
           {filters.tab === "archive" ? (
             <>
-              Postings you didn&apos;t save, apply for or dismiss move here {archiveDays} days after a search last found them. Nothing here is removed unless you remove it.{" "}
+              搜索最后一次发现后 {archiveDays} 天，仍未收藏、投递或忽略的职位会移到这里。除非你手动移除，这里的职位不会被删除。{" "}
               <Link href={SETTINGS_HREF} className="underline underline-offset-2 hover:text-ink">
-                Change the days
+                修改天数
               </Link>
             </>
           ) : (
             <button type="button" onClick={() => void markAll()} className="underline underline-offset-3 hover:text-ink">
-              Mark all as seen
+              全部标为已读
             </button>
           )}
         </p>
@@ -437,11 +437,11 @@ function FoundSearch({ search }: { search: StoredSearch }) {
       <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-meta text-muted">
         {withMore.length > 0 && !searching && (
           <button type="button" onClick={() => void more()} aria-disabled={loading || undefined} className="underline underline-offset-3 hover:text-ink aria-disabled:text-faint">
-            {loading ? "Asking for more…" : withMore.length === 1 ? `More from ${sourceInfo(withMore[0].id).name}` : "Show more"}
+            {loading ? "正在请求更多…" : withMore.length === 1 ? `更多来自 ${sourceInfo(withMore[0].id).name}` : "显示更多"}
           </button>
         )}
         <button type="button" onClick={() => void remove()} className="underline underline-offset-3 hover:text-ink">
-          Remove this search
+          移除这次搜索
         </button>
       </p>
       {search.portals.length > 1 || searching || search.portals.some((portal) => portal.status !== "done" || portal.message) ? <PortalsProgress portals={search.portals} onRetry={(id) => void retry(id)} /> : null}
@@ -451,10 +451,10 @@ function FoundSearch({ search }: { search: StoredSearch }) {
 
 /** What a portal's status says, in words. */
 function portalStatus(portal: SearchPortal): string {
-  if (portal.status === "waiting") return "Waiting";
-  if (portal.status === "searching") return "Searching…";
-  if (portal.status === "done") return `${portal.found === 1 ? "1 posting" : `${portal.found} postings`}${portal.message ? ` · ${portal.message}` : ""}`;
-  return portal.message ?? (portal.status === "failed" ? "Didn't answer." : "Skipped.");
+  if (portal.status === "waiting") return "等待中";
+  if (portal.status === "searching") return "搜索中…";
+  if (portal.status === "done") return `${portal.found} 个职位${portal.message ? ` · ${portal.message}` : ""}`;
+  return portal.message ?? (portal.status === "failed" ? "未响应。" : "已跳过。");
 }
 
 /**
@@ -487,7 +487,7 @@ function PortalsProgress({ portals, onRetry }: { portals: SearchPortal[]; onRetr
         </span>
       </button>
       {open && (
-        <ul id={listId} aria-label="Each portal" className="absolute top-full left-0 z-20 mt-2 flex w-full flex-col gap-2 rounded-card border border-line-card bg-card p-3 shadow-lg">
+        <ul id={listId} aria-label="每个门户" className="absolute top-full left-0 z-20 mt-2 flex w-full flex-col gap-2 rounded-card border border-line-card bg-card p-3 shadow-lg">
           {portals.map((portal) => (
             <li key={portal.id} className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-meta">
               <span className="font-medium text-ink">{sourceInfo(portal.id).name}</span>
@@ -497,7 +497,7 @@ function PortalsProgress({ portals, onRetry }: { portals: SearchPortal[]; onRetr
                   <>
                     {" "}
                     <button type="button" onClick={() => onRetry(portal.id)} className="text-ink underline underline-offset-3">
-                      Try again <span className="sr-only">{sourceInfo(portal.id).name}</span>
+                      重试 <span className="sr-only">{sourceInfo(portal.id).name}</span>
                     </button>
                   </>
                 )}
@@ -514,13 +514,12 @@ function PortalsProgress({ portals, onRetry }: { portals: SearchPortal[]; onRetr
 function NoSource() {
   return (
     <div className="mx-10 mb-7 flex max-w-[640px] flex-col items-start gap-3 rounded-panel border border-line-card bg-card px-7 py-7">
-      <h2 className="font-serif text-section">Choose where to search</h2>
+      <h2 className="font-serif text-section">选择搜索来源</h2>
       <p className="text-sm text-muted">
-        Positions searches the job portals you switch on, such as JSearch (LinkedIn, Indeed and more), Adzuna or FreeHire. Switch them on in Settings. Until
-        then, nothing is sent anywhere.
+        “职位”会搜索你启用的招聘门户，例如 JSearch（LinkedIn、Indeed 等）、Adzuna 或 FreeHire。请在设置里启用它们。在此之前，不会向任何地方发送数据。
       </p>
       <Link href={SETTINGS_HREF} className={buttonClassName("primary", "md", "mt-1 hover:text-on-primary")}>
-        Set up job search
+        设置职位搜索
       </Link>
     </div>
   );
@@ -534,11 +533,11 @@ function SearchProblem({ problem, message, onRetry }: { problem: Problem["proble
       <p className="text-sm">{message}</p>
       {toSettings ? (
         <Link href={SETTINGS_HREF} className={buttonClassName("secondary", "sm")}>
-          Open Settings → Job search
+          打开设置 → 职位搜索
         </Link>
       ) : problem === "unavailable" ? (
         <Button variant="secondary" size="sm" onClick={onRetry}>
-          Try again
+          重试
         </Button>
       ) : null}
     </div>

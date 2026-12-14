@@ -39,11 +39,11 @@ export const DEFAULT_RADIUS_KM: RadiusKm = 25;
 
 /** How recent the postings must be, with the days each choice allows. */
 export const POSTED_WITHIN = [
-  { value: "any", label: "Any time", days: null },
-  { value: "day", label: "Past day", days: 1 },
-  { value: "3days", label: "Past 3 days", days: 3 },
-  { value: "week", label: "Past week", days: 7 },
-  { value: "month", label: "Past month", days: 30 },
+  { value: "any", label: "任何时间", days: null },
+  { value: "day", label: "过去 24 小时", days: 1 },
+  { value: "3days", label: "过去 3 天", days: 3 },
+  { value: "week", label: "过去一周", days: 7 },
+  { value: "month", label: "过去一个月", days: 30 },
 ] as const;
 export type PostedWithin = (typeof POSTED_WITHIN)[number]["value"];
 const POSTED_VALUES = POSTED_WITHIN.map((option) => option.value) as [PostedWithin, ...PostedWithin[]];
@@ -117,7 +117,7 @@ export function fitsPay(posting: { pay?: Pay | null; salary: string }, query: Pa
 /** "From EUR 60,000 a year", for a search's chips and its line; empty for any. */
 export function payAskedLabel(query: Pick<SearchQuery, "payMin" | "country">): string {
   if (!query.payMin) return "";
-  return ["From", currencyOfCountry(query.country), query.payMin.toLocaleString("en-US"), "a year"].filter(Boolean).join(" ");
+  return ["年薪", currencyOfCountry(query.country), query.payMin.toLocaleString("en-US"), "起"].filter(Boolean).join(" ");
 }
 
 /** The level a search asks for, the lowest of a range, or null for any. */
@@ -267,9 +267,9 @@ export function searchChips(query: SearchQuery, countryName: string, source?: st
     query.keywords,
     query.place ? (withoutKm ? query.place : `${query.place} + ${query.radiusKm} km`) : "",
     countryName,
-    query.remoteOnly ? "Remote only" : "",
-    levels.length > 1 ? `${levels[0]} to ${levels.at(-1)}` : (levels[0] ?? ""),
-    posted && posted.value !== "any" ? posted.label : "Any time",
+    query.remoteOnly ? "仅远程" : "",
+    levels.length > 1 ? `${levels[0]} 至 ${levels.at(-1)}` : (levels[0] ?? ""),
+    posted && posted.value !== "any" ? posted.label : "任何时间",
     payAskedLabel(query),
   ].filter(Boolean);
 }
@@ -279,8 +279,8 @@ export function describeSearch(query: SearchQuery, countryName: string, source?:
   const where = query.place ? (withoutKm ? query.place : `${query.place}, ${query.radiusKm} km`) : countryName;
   const posted = POSTED_WITHIN.find((option) => option.value === query.postedWithin);
   const levels = (experienceRangeAskedFor(query) ?? []).map((value) => EXPERIENCE_LEVELS.find((option) => option.value === value)!.label);
-  const level = levels.length > 1 ? `${levels[0]} to ${levels.at(-1)}` : (levels[0] ?? "");
-  return [query.keywords, where, query.remoteOnly ? "Remote only" : "", posted && posted.value !== "any" ? posted.label : "", level, payAskedLabel(query)].filter(Boolean).join(" · ");
+  const level = levels.length > 1 ? `${levels[0]} 至 ${levels.at(-1)}` : (levels[0] ?? "");
+  return [query.keywords, where, query.remoteOnly ? "仅远程" : "", posted && posted.value !== "any" ? posted.label : "", level, payAskedLabel(query)].filter(Boolean).join(" · ");
 }
 
 /** Identifies a posting across searches. */
@@ -384,10 +384,10 @@ export function portalsLine(portals: readonly SearchPortal[]): string {
   const asked = portals.filter((portal) => portal.status !== "skipped").length;
   const waiting = count("waiting") + count("searching");
   return [
-    `${count("done")} of ${asked} ${asked === 1 ? "portal" : "portals"} answered`,
-    count("failed") > 0 ? `${count("failed")} failed` : "",
-    waiting > 0 ? `${waiting} still searching` : "",
-    count("skipped") > 0 ? `${count("skipped")} skipped` : "",
+    `${count("done")} / ${asked} 个门户已返回`,
+    count("failed") > 0 ? `${count("failed")} 个失败` : "",
+    waiting > 0 ? `${waiting} 个仍在搜索` : "",
+    count("skipped") > 0 ? `${count("skipped")} 个已跳过` : "",
   ]
     .filter(Boolean)
     .join(" · ");
@@ -396,11 +396,11 @@ export function portalsLine(portals: readonly SearchPortal[]): string {
 
 /** Which postings the library shows: the open ones (not dismissed), only new ones, or one kind. */
 export const LIBRARY_SHOWS = [
-  { value: "open", label: "All open" },
-  { value: "new", label: "New" },
-  { value: "saved", label: "Saved" },
-  { value: "applied", label: "Applied for" },
-  { value: "dismissed", label: "Dismissed" },
+  { value: "open", label: "全部开放" },
+  { value: "new", label: "新职位" },
+  { value: "saved", label: "已收藏" },
+  { value: "applied", label: "已投递" },
+  { value: "dismissed", label: "已忽略" },
 ] as const;
 export type LibraryShow = (typeof LIBRARY_SHOWS)[number]["value"];
 const SHOW_VALUES = LIBRARY_SHOWS.map((option) => option.value) as readonly string[];
@@ -576,10 +576,10 @@ export function postedAgo(postedAt: string | null, now: Date): string {
   if (!postedAt) return "";
   const posted = new Date(postedAt);
   const days = daysBetween(posted, now, "UTC");
-  if (days <= 0) return "Today";
-  if (days === 1) return "Yesterday";
-  if (days < 7) return `${days} days ago`;
-  if (days < 31) return days < 14 ? "1 week ago" : `${Math.floor(days / 7)} weeks ago`;
+  if (days <= 0) return "今天";
+  if (days === 1) return "昨天";
+  if (days < 7) return `${days} 天前`;
+  if (days < 31) return days < 14 ? "1 周前" : `${Math.floor(days / 7)} 周前`;
   return formatShortCalendarDate(posted, now);
 }
 

@@ -38,7 +38,7 @@ export const betterCoverage = (a: Coverage, b: Coverage): Coverage => (byBestFit
 export const COVERS = ["any", "half", "two-thirds", "all"] as const;
 export type Covers = (typeof COVERS)[number];
 
-export const COVERS_LABELS: Record<Covers, string> = { any: "Any", half: "At least half", "two-thirds": "At least two thirds", all: "All of them" };
+export const COVERS_LABELS: Record<Covers, string> = { any: "不限", half: "至少一半", "two-thirds": "至少三分之二", all: "全部" };
 const MINIMUM: Record<Covers, number> = { any: 0, half: 0.5, "two-thirds": 2 / 3, all: 1 };
 
 /** Whether a coverage passes a cut-off; 0 of 0 passes only "any". */
@@ -55,7 +55,7 @@ export function coversFromScore(score: number): Covers {
 
 /** "Covers at least half" in a sentence, or null for any. */
 export const coversLine = (covers: Covers): string | null =>
-  covers === "any" ? null : covers === "all" ? "covers every requirement" : `covers at least ${covers === "half" ? "half" : "two thirds"} of the requirements`;
+  covers === "any" ? null : covers === "all" ? "覆盖全部要求" : `至少覆盖${covers === "half" ? "一半" : "三分之二"}的要求`;
 
 /** Words for a coverage, as the application's Fit column says them: "Strong fit". */
 export function fitWords({ hit, total, mustMissing }: Coverage): string {

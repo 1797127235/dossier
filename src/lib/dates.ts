@@ -1,10 +1,10 @@
 // Dates as the app shows them: "27 Sep 2026", or "3 Oct" within the current year.
 
-/** Day, short month ("Sep", as en-US has it; en-GB now says "Sept") and optionally the year. */
+/** Day, month and optionally the year, in Chinese: "2026年9月27日", or "10月3日". */
 function format(date: Date, { year, timeZone }: { year: boolean; timeZone?: string }): string {
-  const parts = new Intl.DateTimeFormat("en-US", { day: "numeric", month: "short", year: "numeric", timeZone }).formatToParts(date);
+  const parts = new Intl.DateTimeFormat("zh-CN", { day: "numeric", month: "numeric", year: "numeric", timeZone }).formatToParts(date);
   const part = (type: Intl.DateTimeFormatPartTypes) => parts.find((entry) => entry.type === type)?.value ?? "";
-  return [part("day"), part("month"), year ? part("year") : ""].filter(Boolean).join(" ");
+  return [year ? `${part("year")}年` : "", `${part("month")}月`, `${part("day")}日`].join("");
 }
 
 /**

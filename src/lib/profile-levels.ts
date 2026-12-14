@@ -29,7 +29,7 @@ const label = (level: ProfileLevel) => PROFILE_LEVELS.find((entry) => entry.valu
 
 /** "Senior to Lead or director", or "Senior" for one step. */
 export function levelRangeLabel(range: LevelRange): string {
-  return range.from === range.to ? label(range.from) : `${label(range.from)} to ${label(range.to)}`;
+  return range.from === range.to ? label(range.from) : `${label(range.from)} 至 ${label(range.to)}`;
 }
 
 /** Each step the range takes in, for a search's Level filter (E24-6). */

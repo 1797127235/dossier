@@ -17,6 +17,7 @@ import { cn } from "@/lib/cn";
 import type { RoleUsage } from "@/lib/role-usage-count";
 import type { Demand } from "@/lib/demand-count";
 import { Card } from "@/components/ui/card";
+import { t } from "@/lib/i18n";
 
 import { saveResumeSections } from "../resume/actions";
 
@@ -102,33 +103,33 @@ export function ProfileEditor({
 
   // Profile strength counts the summary with the basics; here it has its own row.
   // How each section stands, for the nav (E33-1): ✓, ! or ·, and a note line.
-  const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
+  const plural = (count: number, one: string) => `${count} ${one}`;
   const basicsAsked = REQUIRED_BASICS.filter((field) => field !== "summary" && field !== "headline");
   const basicsFilled = basicsAsked.filter((field) => profile.basics[field].trim()).length;
   const roles = paidRoles(profile.experience);
   const bareRoles = roles.filter((role) => !role.bullets.trim()).length;
   const words = profile.basics.summary.trim() ? profile.basics.summary.trim().split(/\s+/).length : 0;
-  const listed = (count: number, one: string, many: string, optional: boolean) =>
-    count > 0 ? { status: "done" as const, note: plural(count, one, many) } : { status: optional ? ("empty" as const) : ("warn" as const), note: optional ? "Optional · none yet" : "None yet" };
+  const listed = (count: number, one: string, optional: boolean) =>
+    count > 0 ? { status: "done" as const, note: plural(count, one) } : { status: optional ? ("empty" as const) : ("warn" as const), note: optional ? "可选 · 暂无" : "暂无" };
   const standing: Record<SectionId, { status: SectionStatus; note: string }> = {
-    basics: { status: basicsFilled === basicsAsked.length ? "done" : "warn", note: `${basicsFilled} of ${basicsAsked.length} filled in` },
+    basics: { status: basicsFilled === basicsAsked.length ? "done" : "warn", note: `已填写 ${basicsFilled}/${basicsAsked.length}` },
     summary:
       profile.basics.headline.trim() && words > 0
-        ? { status: "done", note: `Written · ${plural(words, "word", "words")}` }
-        : { status: "warn", note: !profile.basics.headline.trim() ? "No headline yet" : "No summary yet" },
+        ? { status: "done", note: `已撰写 · ${words} 词` }
+        : { status: "warn", note: !profile.basics.headline.trim() ? "还没有标题" : "还没有简介" },
     experience:
       roles.length === 0
-        ? { status: "warn", note: "No roles yet" }
-        : { status: bareRoles > 0 ? "warn" : "done", note: `${plural(roles.length, "role", "roles")}${bareRoles > 0 ? ` · ${bareRoles} without lines` : ""}` },
-    volunteering: listed(profile.experience.length - roles.length, "role", "roles", true),
-    projects: listed(profile.projects.length, "project", "projects", true),
-    education: listed(profile.education.length, "entry", "entries", false),
-    certifications: listed(profile.certifications.length, "certification", "certifications", true),
-    publications: listed(profile.publications.length, "publication", "publications", true),
-    references: listed(profile.references.length, "reference", "references", true),
-    skills: listed(profile.skills.length, "skill", "skills", false),
-    languages: listed(profile.languages.length, "language", "languages", true),
-    facts: { ...listed(factTexts(profile.facts).length, "fact for the AI", "facts for the AI", true) },
+        ? { status: "warn", note: "还没有工作经历" }
+        : { status: bareRoles > 0 ? "warn" : "done", note: `${roles.length} 段经历${bareRoles > 0 ? ` · ${bareRoles} 段缺少描述` : ""}` },
+    volunteering: listed(profile.experience.length - roles.length, "段经历", true),
+    projects: listed(profile.projects.length, "个项目", true),
+    education: listed(profile.education.length, "条教育经历", false),
+    certifications: listed(profile.certifications.length, "项证书", true),
+    publications: listed(profile.publications.length, "篇作品", true),
+    references: listed(profile.references.length, "位推荐人", true),
+    skills: listed(profile.skills.length, "项技能", false),
+    languages: listed(profile.languages.length, "门语言", true),
+    facts: { ...listed(factTexts(profile.facts).length, "条给 AI 的信息", true) },
   };
 
   const body: Record<SectionId, ReactNode> = {
@@ -171,17 +172,17 @@ export function ProfileEditor({
       <AskedEntryProvider value={entry}>
     <TrackSaveContext value={saves.track}>
       <PageHeader
-        title="Your profile"
-        description="Everything here feeds your resumes and cover letters. Fill in what you like. You can always come back to it."
+        title={t("Your profile")}
+        description={t("Everything here feeds your resumes and cover letters. Fill in what you like. You can always come back to it.")}
         actions={
           <>
             <SavedIndicator status={saves.status} savedAt={saves.savedAt} />
             <ProfileSwitcher profiles={profiles} current={profiles.find((entry) => entry.id === profileId) ?? { id: profileId, name: "" }} path="/profile" />
             <Link href={`/profile/import?profile=${profileId}`} className={buttonClassName("secondary")}>
-              Import from a resume
+              {t("Import from a resume")}
             </Link>
             <Link href={`/resume?profile=${profileId}`} className={buttonClassName("primary", "md", "hover:text-on-primary")}>
-              See base resume →
+              {t("See base resume →")}
             </Link>
           </>
         }
@@ -200,23 +201,23 @@ export function ProfileEditor({
               section === "target" && "border-muted font-medium",
             )}
           >
-            Jobs it&apos;s for
+            {t("Jobs it's for")}
             <span className={cn("text-xs font-normal", !levels ? "text-warning" : "text-muted")}>
-              {levels ? levelRangeLabel(levels) : "Choose the levels this profile is for: scoring postings against it waits until you do"}
-              {levels && !workplaceSeen && " · check where it wants to work"}
+              {levels ? levelRangeLabel(levels) : t("Choose the levels this profile is for: scoring postings against it waits until you do")}
+              {levels && !workplaceSeen && t(" · check where it wants to work")}
             </span>
           </Link>
           <SectionNav
             rows={nav.map((entry) => {
               const own = customOf(entry.id);
-              const stands = own ? listed(own.items.length, "item", "items", true) : standing[entry.id as SectionId];
-              return { ...entry, ...stands, tag: SHARED_SECTIONS.has(entry.id) ? "All profiles" : undefined };
+              const stands = own ? listed(own.items.length, "项内容", true) : standing[entry.id as SectionId];
+              return { ...entry, ...stands, tag: SHARED_SECTIONS.has(entry.id) ? t("All profiles") : undefined };
             })}
             current={section}
             onMove={(rows) => void moveRows(rows)}
           />
           <p className="text-label text-pretty text-muted">
-            Drag to reorder. Resumes use this order unless one has its own, and two-column themes keep some sections in the sidebar.
+            {t("Drag to reorder. Resumes use this order unless one has its own, and two-column themes keep some sections in the sidebar.")}
           </p>
           <AskedForCard state={asked} profile={profile} profileName={profiles.length > 1 ? (profiles.find((entry) => entry.id === profileId)?.name ?? "") : ""} />
         </div>
@@ -225,8 +226,8 @@ export function ProfileEditor({
           {section === "target" ? (
             <>
               <div className="flex flex-col gap-1.5">
-                <h2 className="font-serif text-section">Jobs it&apos;s for</h2>
-                <p className="text-sm text-pretty text-muted">What this profile is looking for. Scoring a posting against it weighs these, and an agent search for it starts from them.</p>
+                <h2 className="font-serif text-section">{t("Jobs it's for")}</h2>
+                <p className="text-sm text-pretty text-muted">{t("What this profile is looking for. Scoring a posting against it weighs these, and an agent search for it starts from them.")}</p>
               </div>
               <Card>
                 <LevelsField profileId={profileId} initial={levels} onSaved={setLevels} />
@@ -246,8 +247,8 @@ export function ProfileEditor({
           ) : section === "new" ? (
             <>
               <div className="flex flex-col gap-1.5">
-                <h2 className="font-serif text-section">Add a section</h2>
-                <p className="text-sm text-pretty text-muted">Awards, talks, memberships: anything the other sections don&apos;t cover. It goes on resumes as you write it.</p>
+                <h2 className="font-serif text-section">{t("Add a section")}</h2>
+                <p className="text-sm text-pretty text-muted">{t("Awards, talks, memberships: anything the other sections don't cover. It goes on resumes as you write it.")}</p>
               </div>
               <AddSectionForm
                 onAdded={(added) => {
@@ -263,7 +264,7 @@ export function ProfileEditor({
             <div className="flex flex-col gap-1.5">
               <h2 className="font-serif text-section">{current.title}</h2>
               <p className="text-sm text-pretty text-muted">
-                {current.optional && "Optional. "}
+                {current.optional && t("Optional. ")}
                 {current.hint}
               </p>
             </div>
@@ -280,11 +281,11 @@ export function ProfileEditor({
               )}
               {next ? (
                 <Link href={sectionHref(next.id, profileId)} className={buttonClassName("secondary", "md", "bg-card")}>
-                  Next: {next.label} →
+                  {t("Next:")} {next.label} →
                 </Link>
               ) : (
                 <Link href="/resume" className={buttonClassName("primary", "md", "hover:text-on-primary")}>
-                  Looks good. See my resume →
+                  {t("Looks good. See my resume →")}
                 </Link>
               )}
             </div>

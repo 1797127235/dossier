@@ -50,12 +50,12 @@ const POSTED_VALUES = POSTED_WITHIN.map((option) => option.value) as [PostedWith
 
 /** The experience level a search asks for (public issue 59); "any" or none leaves it open. */
 export const EXPERIENCE_LEVELS = [
-  { value: "any", label: "Any level" },
-  { value: "intern", label: "Internship" },
-  { value: "junior", label: "Entry level" },
-  { value: "mid", label: "Mid level" },
-  { value: "senior", label: "Senior" },
-  { value: "lead", label: "Lead or director" },
+  { value: "any", label: "不限职级" },
+  { value: "intern", label: "实习" },
+  { value: "junior", label: "初级" },
+  { value: "mid", label: "中级" },
+  { value: "senior", label: "高级" },
+  { value: "lead", label: "负责人 / 总监" },
 ] as const;
 export type ExperienceLevel = (typeof EXPERIENCE_LEVELS)[number]["value"];
 const LEVEL_VALUES = EXPERIENCE_LEVELS.map((option) => option.value) as [ExperienceLevel, ...ExperienceLevel[]];

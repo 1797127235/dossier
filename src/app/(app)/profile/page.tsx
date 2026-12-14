@@ -9,7 +9,7 @@ import { listProfiles, loadProfileLevels, loadProfileSettings, loadProfileWorkpl
 import { ProfileEditor } from "./profile-editor";
 import { sectionFromParam } from "./sections";
 
-export const metadata: Metadata = { title: "Profile" };
+export const metadata: Metadata = { title: "个人资料" };
 
 /**
  * The profile editor; the current section is in `?section=` (E4-1), and the

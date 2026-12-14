@@ -411,4 +411,20 @@ export const zh: Record<string, string> = {
   "New application didn't load": "新建申请加载失败",
   "A posting you pasted is still kept in this tab, so it'll be there when this works again.": "你粘贴的职位仍保留在此标签页中，恢复后会重新出现。",
   "Loading…": "加载中…",
+
+  // Profile
+  "Everything here feeds your resumes and cover letters. Fill in what you like. You can always come back to it.": "这里的内容会用于生成简历和求职信。想填什么就填什么，随时可以回来修改。",
+  "Import from a resume": "从简历导入",
+  "See base resume →": "查看基础简历 →",
+  "Jobs it's for": "适用职位",
+  "Choose the levels this profile is for: scoring postings against it waits until you do": "选择这份资料适用的职级：选择后才会用它给职位评分",
+  " · check where it wants to work": " · 检查期望工作地点",
+  "All profiles": "所有资料",
+  "Drag to reorder. Resumes use this order unless one has its own, and two-column themes keep some sections in the sidebar.": "拖动可调整顺序。简历默认沿用此顺序；双栏主题会把部分板块放在侧边栏。",
+  "What this profile is looking for. Scoring a posting against it weighs these, and an agent search for it starts from them.": "这份资料在找什么样的工作。给职位评分时会参考这些条件，代理搜索也会从这里开始。",
+  "Add a section": "添加板块",
+  "Awards, talks, memberships: anything the other sections don't cover. It goes on resumes as you write it.": "奖项、演讲、会员资格：其他板块没覆盖的内容都可以放这里，会按你写的原样出现在简历上。",
+  "Optional. ": "可选。",
+  "Next:": "下一步：",
+  "Looks good. See my resume →": "看起来不错，查看我的简历 →",
 };

@@ -6,25 +6,25 @@ import { SCORER_USAGE } from "@/lib/scoring/scorers";
 
 /** Everything that asks the AI model, or Jev, for an answer, in the order the screen lists them at rest. */
 export const USAGE_TASKS = [
-  { task: "extract-profile", label: "Importing a profile", hint: "A resume read into your profile" },
-  { task: "guess-levels", label: "Guessing levels", hint: "Guess with AI on a profile's levels" },
-  { task: "translate-profile", label: "Translating profiles", hint: "A copy of a profile, in another language" },
+  { task: "extract-profile", label: "导入档案", hint: "把简历读入你的档案" },
+  { task: "guess-levels", label: "推测职级", hint: "用 AI 推测档案的职级" },
+  { task: "translate-profile", label: "翻译档案", hint: "把档案复制成另一种语言" },
   // One row per scoring model (E25-2).
   ...SCORER_USAGE,
-  { task: "extract-posting", label: "Reading postings", hint: "What a posting asks for, when you start an application" },
-  { task: "match-requirements", label: "Matching requirements", hint: "Your profile against what a posting asks for" },
-  { task: "tailor-resume", label: "Writing resumes", hint: "Each application's tailored resume" },
-  { task: "write-cover-letter", label: "Writing cover letters", hint: "Each application's cover letter" },
-  { task: "write-email", label: "Writing emails", hint: "The email to send with an application" },
-  { task: "regenerate-unit", label: "Rewriting parts", hint: "One part of a resume or letter, written again" },
-  { task: "refine-chat", label: "Refining in chat", hint: "Changes you ask for in an application's chat" },
-  { task: "answer-question", label: "Answering questions", hint: "Questions you ask about an application (Ask)" },
-  { task: "prepare-interview", label: "Getting ready", hint: "The checklist Prepare writes for an interview" },
-  { task: "write-message", label: "Drafting messages", hint: "Follow-ups, and answers to an offer" },
-  { task: "classify-reply", label: "Reading replies", hint: "Employers' mail from Gmail, read in the background" },
-  { task: "draft-reply", label: "Drafting answers", hint: "Your answers to employers' replies" },
-  { task: "daily-note", label: "Daily notes", hint: "The dashboard's note, once a day" },
-  { task: "connection-check", label: "Connection checks", hint: "Test connection in Settings" },
+  { task: "extract-posting", label: "读取职位", hint: "开始申请时，解析职位的要求" },
+  { task: "match-requirements", label: "匹配要求", hint: "把你的档案与职位要求对照" },
+  { task: "tailor-resume", label: "撰写简历", hint: "每份申请的定制简历" },
+  { task: "write-cover-letter", label: "撰写求职信", hint: "每份申请的求职信" },
+  { task: "write-email", label: "撰写邮件", hint: "随申请发送的邮件" },
+  { task: "regenerate-unit", label: "重写片段", hint: "重新撰写简历或求职信中的一部分" },
+  { task: "refine-chat", label: "对话中修改", hint: "在申请对话中要求的修改" },
+  { task: "answer-question", label: "回答问题", hint: "你就某份申请提出的问题（提问）" },
+  { task: "prepare-interview", label: "面试准备", hint: "“准备”为面试生成的清单" },
+  { task: "write-message", label: "起草消息", hint: "跟进消息，以及对 Offer 的回复" },
+  { task: "classify-reply", label: "读取回复", hint: "后台读取 Gmail 中雇主的邮件" },
+  { task: "draft-reply", label: "起草答复", hint: "你对雇主回复的答复" },
+  { task: "daily-note", label: "每日笔记", hint: "仪表盘每天一条笔记" },
+  { task: "connection-check", label: "连接检查", hint: "在设置中测试连接" },
 ] as const;
 
 export type UsageTask = (typeof USAGE_TASKS)[number]["task"];

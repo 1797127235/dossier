@@ -6,7 +6,7 @@ import type { TokenSum, UsageFigures, UsageTotals } from "@/lib/usage";
 
 import { PeriodFilter, PeriodScoped } from "../period-filter";
 
-const number = (value: number) => value.toLocaleString("en-US");
+const number = (value: number) => value.toLocaleString("zh-CN");
 const head = "py-3 pr-5 text-label font-normal text-muted";
 
 /** The Usage screen (#290): the tokens each kind of AI request used, as the servers counted them. */
@@ -27,20 +27,20 @@ export function UsageScreen({
   return (
     <>
       <PageHeader
-        title="Usage"
-        description="The tokens each kind of AI request used, as your AI provider and Jev counted them. Input is what Dossier sent, output what came back, thinking included."
+        title="用量"
+        description="每类 AI 请求消耗的 token 数，按你的 AI 提供商和 Jev 的统计。输入是 Dossier 发送的内容，输出是返回的内容（包含思考过程）。"
       />
       <PeriodFilter period={period} path="/usage" remember={false}>
         <PeriodScoped className="flex max-w-[960px] flex-col gap-3 px-10 pb-[72px]">
           <div className="relative overflow-x-auto rounded-panel border border-line-card bg-card">
             <table className="w-full min-w-[640px] border-collapse text-left">
-              <caption className="sr-only">Tokens by task, {within}</caption>
+              <caption className="sr-only">各任务的 token 用量，{within}</caption>
               <thead>
                 <tr className="border-b border-line">
                   <th scope="col" className={cn(head, "pl-5")}>
-                    Task
+                    任务
                   </th>
-                  {["Requests", "Input", "Output", "Total"].map((label) => (
+                  {["请求数", "输入", "输出", "总计"].map((label) => (
                     <th key={label} scope="col" className={cn(head, "w-[124px] text-right")}>
                       {label}
                     </th>
@@ -61,7 +61,7 @@ export function UsageScreen({
               <tfoot>
                 <tr>
                   <th scope="row" className="py-3 pr-5 pl-5 text-left align-top text-field font-medium">
-                    All tasks
+                    全部任务
                   </th>
                   <Figures totals={figures.total} strong />
                 </tr>
@@ -69,8 +69,8 @@ export function UsageScreen({
             </table>
           </div>
           <p className="text-meta text-muted">
-            {countingSince ? `Counting since ${formatDay(countingSince, timeZone)}.` : "Nothing counted yet. Every AI request counts from now on."}
-            {unreported && " “Not reported” means the server didn't say how many tokens a request used."}
+            {countingSince ? `自 ${formatDay(countingSince, timeZone)} 起统计。` : "尚未开始统计。从现在起每次 AI 请求都会计入。"}
+            {unreported && " “未报告”表示服务器没有说明某次请求用了多少 token。"}
           </p>
         </PeriodScoped>
       </PeriodFilter>
@@ -102,7 +102,7 @@ function Tokens({ sum }: { sum: TokenSum }) {
       {number(sum.tokens)}
       {sum.unreported > 0 && (
         <span className="block text-meta font-normal text-muted">
-          {number(sum.unreported)} {sum.unreported === 1 ? "request" : "requests"} not reported
+          {number(sum.unreported)} {sum.unreported === 1 ? "个请求" : "个请求"}未报告
         </span>
       )}
     </>
@@ -110,5 +110,5 @@ function Tokens({ sum }: { sum: TokenSum }) {
 }
 
 function NotReported() {
-  return <span className="font-normal text-muted">Not reported</span>;
+  return <span className="font-normal text-muted">未报告</span>;
 }

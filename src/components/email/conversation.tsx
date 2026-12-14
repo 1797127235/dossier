@@ -33,16 +33,16 @@ import { statusInfo } from "@/lib/status";
 // with free times from the calendar, and agreed interviews.
 
 export const KIND_LABELS: Record<ReplyKind, string> = {
-  REJECTION: "Rejection",
-  INTERVIEW: "Interview invite",
-  QUESTION: "Question",
+  REJECTION: "拒绝",
+  INTERVIEW: "面试邀请",
+  QUESTION: "提问",
   OFFER: "Offer",
-  ACKNOWLEDGEMENT: "Acknowledgement",
-  OTHER: "Other",
+  ACKNOWLEDGEMENT: "已收到",
+  OTHER: "其他",
 };
 
 export function formatWhen(date: Date, timeZone?: string): string {
-  return new Intl.DateTimeFormat("en-GB", { timeZone, day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(date);
+  return new Intl.DateTimeFormat("zh-CN", { timeZone, day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(date);
 }
 
 type Choice = { id: string; label: string };
@@ -104,7 +104,7 @@ function Message({ email, moveTo, aiReady, timeZone, initiallyOpen }: { email: E
       {open && (
         <div className="flex flex-col gap-4 px-6 pb-5">
           {email.subject && <p className="text-meta text-muted">{email.subject}</p>}
-          <div className="text-field leading-[1.6] break-words whitespace-pre-wrap">{email.body || <span className="text-muted">No text.</span>}</div>
+          <div className="text-field leading-[1.6] break-words whitespace-pre-wrap">{email.body || <span className="text-muted">没有正文。</span>}</div>
           {!outgoing && <Reading email={email} aiReady={aiReady} timeZone={timeZone} />}
           {!outgoing && moveTo && <MoveEmail email={email} moveTo={moveTo} />}
         </div>

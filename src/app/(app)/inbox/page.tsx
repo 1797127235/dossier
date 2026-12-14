@@ -8,7 +8,7 @@ import { userTimeZone } from "@/lib/time-zone";
 
 import { InboxScreen } from "./inbox-screen";
 
-export const metadata: Metadata = { title: "Inbox" };
+export const metadata: Metadata = { title: "收件箱" };
 
 /**
  * Employers' replies from Gmail (E15-3): the ones waiting for an answer,

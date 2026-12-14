@@ -16,7 +16,7 @@ export function ApplicationMenu({ id, archived, onNotes }: { id: string; archive
       <DropdownMenu>
         <DropdownMenuTrigger
           ref={trigger}
-          aria-label="More actions"
+          aria-label="更多操作"
           className="grid size-[38px] place-items-center rounded-control border border-line-control text-muted hover:border-line-strong hover:text-ink data-[state=open]:border-primary data-[state=open]:text-ink"
         >
           <span aria-hidden="true" className="text-base leading-none">
@@ -30,7 +30,7 @@ export function ApplicationMenu({ id, archived, onNotes }: { id: string; archive
               Notes
             </DropdownMenuItem>
           )}
-          <DropdownMenuItem onSelect={() => void archiveApplication(id, !archived)}>{archived ? "Unarchive" : "Archive"}</DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => void archiveApplication(id, !archived)}>{archived ? "取消归档" : "归档"}</DropdownMenuItem>
           <DropdownMenuItem onSelect={() => setDeleting(true)} className="text-danger data-highlighted:text-error-strong">
             Delete…
           </DropdownMenuItem>

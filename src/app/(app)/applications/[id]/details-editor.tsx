@@ -43,7 +43,7 @@ export function DetailsPopover({ children, align = "start" }: { children: ReactN
 /** What every such form has around its fields: what it changes, that it's for this resume alone, and Cancel and Save. */
 function EditorForm({
   title,
-  note = "For this resume only. Your profile stays as it is.",
+  note = "仅用于这份简历，个人资料保持不变。",
   saving,
   save = "Save",
   canSave = true,
@@ -84,10 +84,10 @@ function EditorForm({
       <div className="sticky -bottom-4 -mx-4 -mb-4 flex flex-wrap items-center justify-end gap-1.5 border-t border-line-card bg-card px-4 py-3">
         {more && <span className="mr-auto flex items-center gap-3">{more}</span>}
         <Button type="button" variant="secondary" size="sm" onClick={onCancel} disabled={saving}>
-          Cancel
+          取消
         </Button>
         <Button type="submit" size="sm" disabled={saving || !canSave}>
-          {saving ? "Saving…" : save}
+          {saving ? "保存中…" : save}
         </Button>
       </div>
     </form>
@@ -100,7 +100,7 @@ type Span = Pick<Extract<TitleLine, { kind: "experience" }>, "startYear" | "star
 function SpanFields({ value, onChange, ended, ongoing }: { value: Span; onChange: (span: Partial<Span>) => void; ended: string; ongoing: string }) {
   return (
     <>
-      <MonthYearField label="Started" value={{ month: value.startMonth, year: value.startYear }} onChange={({ month, year }) => onChange({ startMonth: month, startYear: year })} />
+      <MonthYearField label="开始时间" value={{ month: value.startMonth, year: value.startYear }} onChange={({ month, year }) => onChange({ startMonth: month, startYear: year })} />
       <div className="flex flex-col gap-2.5">
         <MonthYearField label={ended} value={{ month: value.endMonth, year: value.endYear }} onChange={({ month, year }) => onChange({ endMonth: month, endYear: year })} disabled={value.current} />
         <Checkbox label={ongoing} checked={value.current} onChange={(event) => onChange({ current: event.target.checked })} />
@@ -114,14 +114,14 @@ export function HeaderEditor({ value, saving, onSave, onCancel }: { value: Heade
   const [header, setHeader] = useState(value);
   const set = (change: Partial<HeaderEdit>) => setHeader((now) => ({ ...now, ...change }));
   return (
-    <EditorForm title="Name and contact details" saving={saving} onSubmit={() => onSave(header)} onCancel={onCancel}>
-      <Input className="col-span-2" label="Name" autoComplete="off" maxLength={200} value={header.name} onChange={(event) => set({ name: event.target.value })} autoFocus />
-      <Input className="col-span-2" label="Headline" maxLength={300} value={header.headline} onChange={(event) => set({ headline: event.target.value })} />
-      <Input label="Email" type="email" autoComplete="off" maxLength={320} value={header.email} onChange={(event) => set({ email: event.target.value })} />
-      <Input label="Phone" autoComplete="off" maxLength={60} value={header.phone} onChange={(event) => set({ phone: event.target.value })} />
-      <Input label="City" autoComplete="off" maxLength={120} value={header.city} onChange={(event) => set({ city: event.target.value })} />
-      <Input label="Country" autoComplete="off" maxLength={120} value={header.country} onChange={(event) => set({ country: event.target.value })} />
-      <LinksField links={header.links} onChange={(links) => set({ links })} onLeave={() => {}} note="Each shows with what you call it here, or as its address: this resume's Sections say which." />
+    <EditorForm title="姓名与联系方式" saving={saving} onSubmit={() => onSave(header)} onCancel={onCancel}>
+      <Input className="col-span-2" label="姓名" autoComplete="off" maxLength={200} value={header.name} onChange={(event) => set({ name: event.target.value })} autoFocus />
+      <Input className="col-span-2" label="职位标题" maxLength={300} value={header.headline} onChange={(event) => set({ headline: event.target.value })} />
+      <Input label="邮箱" type="email" autoComplete="off" maxLength={320} value={header.email} onChange={(event) => set({ email: event.target.value })} />
+      <Input label="电话" autoComplete="off" maxLength={60} value={header.phone} onChange={(event) => set({ phone: event.target.value })} />
+      <Input label="城市" autoComplete="off" maxLength={120} value={header.city} onChange={(event) => set({ city: event.target.value })} />
+      <Input label="国家" autoComplete="off" maxLength={120} value={header.country} onChange={(event) => set({ country: event.target.value })} />
+      <LinksField links={header.links} onChange={(links) => set({ links })} onLeave={() => {}} note="每个链接会显示你在此设置的名称或地址：由这份简历的“分区”决定。" />
     </EditorForm>
   );
 }
@@ -141,74 +141,74 @@ function SkillsShown({ skills, onChange }: { skills: EntrySkill[]; onChange: (sk
   };
   return (
     <fieldset className="col-span-2 flex min-w-0 flex-col gap-1.5">
-      <legend className="mb-1.5 text-label text-muted">Skills on its line</legend>
+      <legend className="mb-1.5 text-label text-muted">此行显示的技能</legend>
       <ul className="flex flex-col gap-1">
         {skills.map((skill, index) => (
           <li key={skill.id} className="flex items-center gap-1 rounded-control border border-line-card py-1 pr-1.5 pl-2.5">
             <Checkbox className="min-w-0 flex-1" label={skill.name} checked={skill.shown} onChange={(event) => onChange(skills.map((entry) => (entry.id === skill.id ? { ...entry, shown: event.target.checked } : entry)))} />
-            <MoveButton label={`Move “${skill.name}” up`} disabled={index === 0} onClick={() => move(index, index - 1)}>
+            <MoveButton label={`上移“${skill.name}”`} disabled={index === 0} onClick={() => move(index, index - 1)}>
               ↑
             </MoveButton>
-            <MoveButton label={`Move “${skill.name}” down`} disabled={index === skills.length - 1} onClick={() => move(index, index + 1)}>
+            <MoveButton label={`下移“${skill.name}”`} disabled={index === skills.length - 1} onClick={() => move(index, index + 1)}>
               ↓
             </MoveButton>
           </li>
         ))}
       </ul>
-      <p className="text-label text-pretty text-muted">Your profile keeps every one of them with this entry.</p>
+      <p className="text-label text-pretty text-muted">个人资料仍会保留这条经历的所有技能。</p>
     </fieldset>
   );
 }
 
 /** A title line's fields, for the kind of entry it heads: in an entry's Details, and in a new entry's form. */
 function TitleLineFields({ line, set, focus = true }: { line: TitleLine; set: (change: object) => void; focus?: boolean }) {
-  const link = (label = "Link", placeholder = "example.org", first = false) => (
+  const link = (label = "链接", placeholder = "example.org", first = false) => (
     <Input className="col-span-2" label={label} placeholder={placeholder} maxLength={500} value={"link" in line ? line.link : ""} onChange={(event) => set({ link: event.target.value })} autoFocus={focus && first} />
   );
   switch (line.kind) {
     case "experience":
       return (
         <>
-          <Input className="col-span-2" label="Role" maxLength={200} value={line.role} onChange={(event) => set({ role: event.target.value })} autoFocus={focus} />
-          <Input className="col-span-2" label="Company or organisation" maxLength={200} value={line.company} onChange={(event) => set({ company: event.target.value })} />
-          <Input className="col-span-2" label="About the company or role" hint="One line, in italics under the role." maxLength={300} value={line.descriptor} onChange={(event) => set({ descriptor: event.target.value })} />
-          <SpanFields value={line} onChange={set} ended="Ended" ongoing="Still there" />
+          <Input className="col-span-2" label="职位" maxLength={200} value={line.role} onChange={(event) => set({ role: event.target.value })} autoFocus={focus} />
+          <Input className="col-span-2" label="公司或组织" maxLength={200} value={line.company} onChange={(event) => set({ company: event.target.value })} />
+          <Input className="col-span-2" label="关于公司或职位" hint="一行，以斜体显示在职位下方。" maxLength={300} value={line.descriptor} onChange={(event) => set({ descriptor: event.target.value })} />
+          <SpanFields value={line} onChange={set} ended="结束时间" ongoing="仍在职" />
         </>
       );
     case "project":
       return (
         <>
-          <Input className="col-span-2" label="Project" maxLength={200} value={line.name} onChange={(event) => set({ name: event.target.value })} autoFocus={focus} />
+          <Input className="col-span-2" label="项目" maxLength={200} value={line.name} onChange={(event) => set({ name: event.target.value })} autoFocus={focus} />
           {link("Link", "github.com/you/project")}
-          <SpanFields value={line} onChange={set} ended="Finished" ongoing="Still working on it" />
+          <SpanFields value={line} onChange={set} ended="结束时间" ongoing="仍在进行" />
         </>
       );
     case "education":
       return (
         <>
-          <Input className="col-span-2" label="Degree or course" maxLength={200} value={line.degree} onChange={(event) => set({ degree: event.target.value })} autoFocus={focus} />
-          <Input className="col-span-2" label="School" maxLength={200} value={line.school} onChange={(event) => set({ school: event.target.value })} />
-          <SpanFields value={line} onChange={set} ended="Finished" ongoing="Still studying" />
+          <Input className="col-span-2" label="学位或课程" maxLength={200} value={line.degree} onChange={(event) => set({ degree: event.target.value })} autoFocus={focus} />
+          <Input className="col-span-2" label="学校" maxLength={200} value={line.school} onChange={(event) => set({ school: event.target.value })} />
+          <SpanFields value={line} onChange={set} ended="结束时间" ongoing="仍在就读" />
         </>
       );
     case "certification":
       return (
         <>
-          <Input className="col-span-2" label="Issued by" maxLength={200} value={line.issuer} onChange={(event) => set({ issuer: event.target.value })} autoFocus={focus} />
-          <MonthYearField label="Obtained" value={{ month: line.month, year: line.year }} onChange={({ month, year }) => set({ month, year })} />
-          <MonthYearField label="Expires" value={{ month: line.expiryMonth, year: line.expiryYear }} onChange={({ month, year }) => set({ expiryMonth: month, expiryYear: year })} />
-          <Input className="col-span-2" label="Credential ID" maxLength={200} value={line.credentialId} onChange={(event) => set({ credentialId: event.target.value })} />
+          <Input className="col-span-2" label="颁发机构" maxLength={200} value={line.issuer} onChange={(event) => set({ issuer: event.target.value })} autoFocus={focus} />
+          <MonthYearField label="获得时间" value={{ month: line.month, year: line.year }} onChange={({ month, year }) => set({ month, year })} />
+          <MonthYearField label="有效期至" value={{ month: line.expiryMonth, year: line.expiryYear }} onChange={({ month, year }) => set({ expiryMonth: month, expiryYear: year })} />
+          <Input className="col-span-2" label="证书编号" maxLength={200} value={line.credentialId} onChange={(event) => set({ credentialId: event.target.value })} />
           {link("Link", "verify.example.org/IDI-20481")}
         </>
       );
     case "publication":
-      return link("Link", "doi.org/10.1000/xyz123, or just the DOI", true);
+      return link("链接", "doi.org/10.1000/xyz123，或只填 DOI", true);
     case "custom-entry":
       return (
         <>
-          <Input className="col-span-2" label="Title" maxLength={3000} value={line.title} onChange={(event) => set({ title: event.target.value })} autoFocus={focus} />
-          <Input className="col-span-2" label="Where or with whom" maxLength={300} value={line.subtitle} onChange={(event) => set({ subtitle: event.target.value })} />
-          <SpanFields value={line} onChange={set} ended="Finished" ongoing="Still going" />
+          <Input className="col-span-2" label="标题" maxLength={3000} value={line.title} onChange={(event) => set({ title: event.target.value })} autoFocus={focus} />
+          <Input className="col-span-2" label="何处或与谁" maxLength={300} value={line.subtitle} onChange={(event) => set({ subtitle: event.target.value })} />
+          <SpanFields value={line} onChange={set} ended="结束时间" ongoing="仍在进行" />
           {link()}
         </>
       );
@@ -240,7 +240,7 @@ export function TitleLineEditor({
   /** `skills` are the ids its line shows, in order, when there's a line to choose for. */
   onSave: (line: TitleLine, skills?: string[]) => void;
   onCancel: () => void;
-  /** "Add to my profile too", for a part that's this resume's alone. */
+  /** "同时添加到个人资料", for a part that's this resume's alone. */
   onAddToProfile?: () => void;
 }) {
   const [line, setLine] = useState(value);
@@ -249,12 +249,12 @@ export function TitleLineEditor({
   return (
     <EditorForm
       title={name}
-      note={onAddToProfile ? "Only this resume has it. Your profile stays as it is, unless you add it there too." : undefined}
+      note={onAddToProfile ? "只有这份简历包含它。个人资料保持不变，除非你也添加过去。" : undefined}
       saving={saving}
       more={
         onAddToProfile && (
           <Button type="button" variant="text" size="sm" onClick={onAddToProfile} disabled={saving}>
-            Add to my profile too
+            同时添加到个人资料
           </Button>
         )
       }
@@ -269,14 +269,14 @@ export function TitleLineEditor({
 
 /** What a new entry's own text is called and how it's typed, by the kind of entry: a name or a citation comes first, what was done comes after the title line. */
 const ENTRY_TEXT: Record<EntryKind, { label: string; hint?: string; placeholder?: string; first: boolean; lines: number }> = {
-  experience: { label: "What you did there", hint: "One point per line.", first: false, lines: 4 },
-  project: { label: "What you built", hint: "One point per line.", first: false, lines: 4 },
-  education: { label: "Notes", placeholder: "Thesis, honours, anything worth mentioning", first: false, lines: 2 },
-  certification: { label: "Certification", placeholder: "Certified Accessibility Specialist", first: true, lines: 1 },
+  experience: { label: "你在这里做了什么", hint: "每行一个要点。", first: false, lines: 4 },
+  project: { label: "你构建了什么", hint: "每行一个要点。", first: false, lines: 4 },
+  education: { label: "备注", placeholder: "论文、荣誉或任何值得一提的内容", first: false, lines: 2 },
+  certification: { label: "证书", placeholder: "认证无障碍专家", first: true, lines: 1 },
   publication: { label: "Citation", placeholder: "Doe, J., & Roe, R. (2025). A study of things. *Journal of Studies*, 12(3), 45–67.", first: true, lines: 3 },
-  "custom-entry": { label: "Details", hint: "One point per line.", first: false, lines: 3 },
-  "custom-line": { label: "Text", placeholder: "Best Paper Award, CHI 2023", first: true, lines: 2 },
-  "custom-inline": { label: "Item", placeholder: "Climbing", first: true, lines: 1 },
+  "custom-entry": { label: "详情", hint: "每行一个要点。", first: false, lines: 3 },
+  "custom-line": { label: "文字", placeholder: "最佳论文奖，CHI 2023", first: true, lines: 2 },
+  "custom-inline": { label: "条目", placeholder: "攀岩", first: true, lines: 1 },
 };
 /** The kinds whose text the AI writes on a resume: the others stay word for word, as in the profile. */
 const WRITTEN_KINDS: readonly EntryKind[] = ["experience", "project", "education"];
@@ -338,20 +338,20 @@ export function AddEntryForm({
   const ready = hasSomethingToShow(entry);
   return (
     <EditorForm
-      title={`Add to ${sectionName}`}
-      note="Only this resume gets it. You can add it to your profile too, afterwards."
+      title={`添加到${sectionName}`}
+      note="只有这份简历会包含它。之后也可以添加到个人资料。"
       saving={saving}
-      save="Add"
+      save="添加"
       canSave={ready}
       more={
         canWrite(kind, aiReady) ? (
-          <Button type="button" variant="secondary" size="sm" disabled={saving || !ready || !entry.text.trim()} title="Say what it was about, or paste rough notes: the AI writes it from that alone." onClick={() => onAdd(entry, true)}>
-            Write it
+          <Button type="button" variant="secondary" size="sm" disabled={saving || !ready || !entry.text.trim()} title="说说它的大致内容，或粘贴粗略笔记：AI 会据此撰写。" onClick={() => onAdd(entry, true)}>
+            让 AI 撰写
           </Button>
         ) : (
           onSectionToProfile && (
             <Button type="button" variant="text" size="sm" disabled={saving} onClick={onSectionToProfile}>
-              Add this section to my profile too
+              同时将此分区添加到个人资料
             </Button>
           )
         )
@@ -361,22 +361,22 @@ export function AddEntryForm({
     >
       {fromProfile.length > 0 && (
         <div className="col-span-2 flex flex-col gap-1.5">
-          <p className="text-label text-muted">From your profile</p>
+          <p className="text-label text-muted">来自你的个人资料</p>
           <ul className="flex flex-col gap-1.5">
             {fromProfile.map((part) => (
               <li key={part.unitId} className="flex items-center gap-2 rounded-control border border-dashed border-line-card px-3 py-1.5">
                 <span className="min-w-0 flex-1 truncate text-sm">{part.label}</span>
                 <Button type="button" variant="text" size="sm" onClick={() => onAddFromProfile(part.unitId)}>
-                  Add <span className="sr-only">{part.label}</span>
+                  添加 <span className="sr-only">{part.label}</span>
                 </Button>
               </li>
             ))}
           </ul>
-          <p className="mt-1 text-label text-muted">Or something your profile doesn&apos;t have</p>
+          <p className="mt-1 text-label text-muted">或者添加个人资料中没有的内容</p>
         </div>
       )}
       <NewEntryFields kind={kind} entry={entry} onChange={setEntry} focus={fromProfile.length === 0} />
-      {canWrite(kind, aiReady) && <p className="col-span-2 -mt-2 text-label text-pretty text-muted">Or say what it was about in a line or rough notes, and Write it turns that into its text.</p>}
+      {canWrite(kind, aiReady) && <p className="col-span-2 -mt-2 text-label text-pretty text-muted">或者用一行文字或粗略笔记说明内容，点击“让 AI 撰写”即可生成正文。</p>}
     </EditorForm>
   );
 }
@@ -395,21 +395,21 @@ export function NewSectionForm({ saving, onAdd, onCancel }: { saving: boolean; o
   };
   return (
     <EditorForm
-      title="A section of its own"
-      note="Only this resume gets it. You can add it to your profile too, afterwards."
+      title="自定义分区"
+      note="只有这份简历会包含它。之后也可以添加到个人资料。"
       saving={saving}
-      save="Add section"
+      save="添加分区"
       canSave={title.trim() !== "" && hasSomethingToShow(entry)}
       onSubmit={() => onAdd({ title, format, entry })}
       onCancel={onCancel}
     >
-      <Input className="col-span-2" label="Section name" placeholder="Awards" maxLength={100} value={title} onChange={(event) => setTitle(event.target.value)} autoFocus />
+      <Input className="col-span-2" label="分区名称" placeholder="奖项" maxLength={100} value={title} onChange={(event) => setTitle(event.target.value)} autoFocus />
       <fieldset className="col-span-2 flex min-w-0 flex-col gap-1.5">
-        <legend className="mb-1.5 text-label text-muted">Format</legend>
+        <legend className="mb-1.5 text-label text-muted">格式</legend>
         <SegmentedControl aria-label="Format" value={format} onValueChange={choose} options={CUSTOM_SECTION_FORMATS.map(({ value, label }) => ({ value, label }))} />
         <p className="text-label text-pretty text-muted">{CUSTOM_SECTION_FORMATS.find((option) => option.value === format)?.hint}</p>
       </fieldset>
-      <p className="col-span-2 -mb-1 text-label text-ink">Its first item</p>
+      <p className="col-span-2 -mb-1 text-label text-ink">它的第一个条目</p>
       <NewEntryFields key={format} kind={FORMAT_KINDS[format]} entry={entry} onChange={setEntry} focus={false} />
     </EditorForm>
   );
@@ -424,22 +424,22 @@ export function ParagraphForm({ aiReady, saving, onAdd, onCancel }: { aiReady: b
   const ready = text.trim() !== "";
   return (
     <EditorForm
-      title="A new paragraph"
-      note={aiReady ? "Write it yourself, or say in a line what it's for and Write it does the rest." : "It goes right below this part."}
+      title="新段落"
+      note={aiReady ? "自己写，或用一行说明用途，让 AI 完成其余内容。" : "它会紧接在这一部分下方。"}
       saving={saving}
-      save="Add"
+      save="添加"
       canSave={ready}
       more={
         aiReady && (
-          <Button type="button" variant="secondary" size="sm" disabled={saving || !ready} title="The AI writes the paragraph from your line, in the letter's tone and language." onClick={() => onAdd(text, true)}>
-            Write it
+          <Button type="button" variant="secondary" size="sm" disabled={saving || !ready} title="AI 会根据你的一行说明，以信件的语气和语言撰写段落。" onClick={() => onAdd(text, true)}>
+            让 AI 撰写
           </Button>
         )
       }
       onSubmit={() => onAdd(text, false)}
       onCancel={onCancel}
     >
-      <Textarea className="col-span-2" label="Paragraph" placeholder="Why this company, in your own words. Or: “why I want to move into payments”" rows={5} maxLength={5000} value={text} onChange={(event) => setText(event.target.value)} autoFocus />
+      <Textarea className="col-span-2" label="段落" placeholder="用你自己的话说明为什么选择这家公司。或者：“为什么我想转入支付领域”" rows={5} maxLength={5000} value={text} onChange={(event) => setText(event.target.value)} autoFocus />
     </EditorForm>
   );
 }

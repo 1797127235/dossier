@@ -18,24 +18,24 @@ export type ComposerMode = "change" | "ask";
 export type ComposerTarget = { label: string; name: string };
 
 const CHANGE_PLACEHOLDERS: Partial<Record<Tab, string>> = {
-  resume: "Ask for a change to the resume, e.g. “sound more confident”",
-  letter: "Ask for a change to the letter, e.g. “more direct”",
-  email: "Ask for a change to the email, e.g. “shorter”",
+  resume: "要求修改简历，例如「语气更自信一些」",
+  letter: "要求修改求职信，例如「更直接一些」",
+  email: "要求修改邮件，例如「更短一些」",
 };
 
 /** Questions to start from in Ask, by status. */
 function askSuggestions(status: ApplicationStatus): string[] {
-  if (status === "INTERVIEW") return ["What might they ask me?", "Which of my projects fit best?", "What should I ask them?"];
-  if (status === "OFFER") return ["What should I check in the offer?", "How does this fit what I asked for?"];
-  return ["What matters most to them?", "Which gaps should I address?", "What should I ask them?"];
+  if (status === "INTERVIEW") return ["他们可能会问什么？", "我的哪个项目最合适？", "我应该问他们什么？"];
+  if (status === "OFFER") return ["Offer 里我应该注意什么？", "这份 Offer 符合我的要求吗？"];
+  return ["他们最看重什么？", "哪些差距我应该主动说明？", "我应该问他们什么？"];
 }
 
 /** The box's placeholder, by mode, tab and status. */
 function composerPlaceholder(mode: ComposerMode, tab: Tab, status: ApplicationStatus, target: ComposerTarget | null): string {
-  if (mode === "change") return target ? `What should change in the ${target.name}?` : (CHANGE_PLACEHOLDERS[tab] ?? "Ask for a change");
-  if (status === "INTERVIEW") return "Ask for help getting ready…";
-  if (status === "OFFER") return "Ask about the offer…";
-  return "Ask about this job, or how you fit it";
+  if (mode === "change") return target ? `What should change in the ${target.name}?` : (CHANGE_PLACEHOLDERS[tab] ?? "要求修改");
+  if (status === "INTERVIEW") return "请帮我准备面试…";
+  if (status === "OFFER") return "询问 Offer 相关的问题…";
+  return "询问这份工作，或你与它的匹配度";
 }
 
 /**
@@ -97,7 +97,7 @@ export function Composer({
     <div className="pointer-events-none absolute inset-x-0 bottom-5 z-20 flex justify-center px-4 @max-[780px]/page:fixed @max-[780px]/page:bottom-3">
       <div className="pointer-events-auto flex w-full max-w-[760px] flex-col gap-2.5">
         {above}
-        <section aria-label="Composer" className="flex flex-col gap-2.5 rounded-[16px] border border-line-strong bg-card py-3 pr-3 pl-4 shadow-menu">
+        <section aria-label="输入框" className="flex flex-col gap-2.5 rounded-[16px] border border-line-strong bg-card py-3 pr-3 pl-4 shadow-menu">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div className="flex min-w-0 flex-1 flex-wrap gap-1.5">
               {!aiReady ? (
@@ -123,12 +123,12 @@ export function Composer({
             </div>
             <SegmentedControl
               size="sm"
-              aria-label="What the box does"
+              aria-label="输入框的用途"
               value={shown}
               onValueChange={onModeChange}
               options={[
-                { value: "change", label: "Change", disabled: !canChange },
-                { value: "ask", label: "Ask" },
+                { value: "change", label: "修改", disabled: !canChange },
+                { value: "ask", label: "提问" },
               ]}
             />
           </div>
@@ -146,7 +146,7 @@ export function Composer({
             <Sparkles size={16} aria-hidden="true" className="mb-2.5 flex-none text-muted" />
             <textarea
               ref={input}
-              aria-label={shown === "ask" ? "Ask a question" : "Ask for a change"}
+              aria-label={shown === "ask" ? "提问" : "要求修改"}
               rows={1}
               value={draft}
               placeholder={composerPlaceholder(shown, tab, status, target)}

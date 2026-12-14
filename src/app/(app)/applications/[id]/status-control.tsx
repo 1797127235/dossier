@@ -19,12 +19,12 @@ import { STATUSES, statusInfo } from "@/lib/status";
 
 import { InterviewDate } from "./interview-date";
 
-/** Mark as sent's choices (E29-7). Gmail sets its own when it sends. */
+/** 标记为已发送's choices (E29-7). Gmail sets its own when it sends. */
 const SENT_WAYS: { value?: SentVia; label: string }[] = [
-  { value: SentVia.EMAIL, label: "By email" },
-  { value: SentVia.PORTAL, label: "On their site or a job portal" },
-  { value: SentVia.OTHER, label: "Another way" },
-  { label: "Just mark it as sent" },
+  { value: SentVia.EMAIL, label: "通过邮件" },
+  { value: SentVia.PORTAL, label: "在他们的网站或招聘平台" },
+  { value: SentVia.OTHER, label: "其他方式" },
+  { label: "只标记为已发送" },
 ];
 
 /**
@@ -83,7 +83,7 @@ export function StatusControl({
             setInterview("ask");
           }}
         >
-          <DropdownMenuLabel>Move this application to</DropdownMenuLabel>
+          <DropdownMenuLabel>把这份申请移至</DropdownMenuLabel>
           <DropdownMenuRadioGroup value={shown} onValueChange={(value) => move(value as ApplicationStatus)}>
             {STATUSES.map((entry) => (
               <DropdownMenuRadioItem key={entry.value} value={entry.value}>
@@ -109,7 +109,7 @@ export function StatusControl({
 }
 
 /**
- * "Mark as sent" while the application is a draft (E29-7), asking how it
+ * "标记为已发送" while the application is a draft (E29-7), asking how it
  * went out, which is optional: the last item just marks it. With the email
  * since E30-2, where sending finishes.
  */
@@ -118,10 +118,10 @@ export function MarkAsSent({ id, variant = "secondary" }: { id: string; variant?
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant={variant}>Mark as sent</Button>
+        <Button variant={variant}>标记为已发送</Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        <DropdownMenuLabel>How did you send it?</DropdownMenuLabel>
+        <DropdownMenuLabel>你是怎么发送的？</DropdownMenuLabel>
         {SENT_WAYS.map(({ value, label }) => (
           <DropdownMenuItem
             key={label}

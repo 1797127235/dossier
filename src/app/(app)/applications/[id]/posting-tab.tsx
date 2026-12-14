@@ -94,11 +94,11 @@ export function PostingTab({
       </div>
       <div className="flex w-full max-w-[640px] flex-col gap-[22px] rounded-panel border border-line-card bg-card px-[30px] py-7">
         <div className="flex flex-col gap-2.5">
-          <h2 className="text-[15px] font-medium">Original posting</h2>
+          <h2 className="text-[15px] font-medium">原始职位描述</h2>
           {posting.text.trim() ? (
             <p className="text-sm leading-[1.65] whitespace-pre-wrap text-document">{posting.text}</p>
           ) : (
-            <p className="text-sm text-muted">No posting was saved with this application.</p>
+            <p className="text-sm text-muted">这份申请没有保存职位描述。</p>
           )}
         </div>
       </div>

@@ -40,14 +40,14 @@ export function ApplicationHeader({
   /** After the title: ✎ to edit it (E31-3). */
   edit?: ReactNode;
 }) {
-  const what = role.trim() || title.trim() || "Untitled application";
+  const what = role.trim() || title.trim() || "未命名申请";
   const at = company.trim() && company.trim() !== what ? company.trim() : "";
   return (
     <PageBar compact>
       <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-0.5">
         <Breadcrumb
           items={[
-            { label: "Applications", href: "/applications" },
+            { label: "申请", href: "/applications" },
             {
               ...(crumb ?? { label: statusInfo(status).label, href: statusHref(status) }),
               extra: flag && (
@@ -67,7 +67,7 @@ export function ApplicationHeader({
             {at && (
               <>
                 {" "}
-                <span className="text-muted">at</span> {at}
+                <span className="text-muted">@</span> {at}
               </>
             )}
           </h1>

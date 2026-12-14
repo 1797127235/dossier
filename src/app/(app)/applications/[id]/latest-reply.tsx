@@ -87,9 +87,9 @@ export function LatestReply({
 }) {
   const [expanded, setExpanded] = useState(false);
   return (
-    <div role="log" aria-label="Conversation" className="flex flex-col items-start gap-2">
+    <div role="log" aria-label="对话" className="flex flex-col items-start gap-2">
       {thinking ? (
-        <p className={`${card} px-3.5 py-2.5 text-[13.5px] text-muted`}>Thinking…</p>
+        <p className={`${card} px-3.5 py-2.5 text-[13.5px] text-muted`}>思考中…</p>
       ) : change ? (
         <div className={`${card} flex max-w-full flex-wrap items-center gap-x-3 gap-y-1 px-3.5 py-2.5 text-[13.5px]`}>
           <span aria-hidden="true" className="text-success">
@@ -98,7 +98,7 @@ export function LatestReply({
           <span className="min-w-0">{change.text}</span>
           {change.canUndo && (
             <button type="button" aria-disabled={undoing || undefined} onClick={() => !undoing && onUndo()} className="text-[12.5px] text-muted underline-offset-2 hover:text-ink hover:underline aria-disabled:no-underline">
-              {undoing ? "Undoing…" : "Undo"}
+              {undoing ? "正在撤销…" : "撤销"}
             </button>
           )}
           {earlier}
@@ -116,7 +116,7 @@ export function LatestReply({
         <div className={`${card} relative flex max-h-56 w-full flex-col gap-2 overflow-auto py-3 pr-10 pl-4 text-[13.5px] leading-[1.55] text-pretty`}>
           <MessageText text={message.text} />
           {earlier && <div className="flex">{earlier}</div>}
-          <button type="button" aria-label="Hide this answer" onClick={onHide} className="absolute top-2 right-2 grid size-7 place-items-center rounded-control text-muted hover:bg-hover hover:text-ink">
+          <button type="button" aria-label="隐藏这条回复" onClick={onHide} className="absolute top-2 right-2 grid size-7 place-items-center rounded-control text-muted hover:bg-hover hover:text-ink">
             <X size={14} aria-hidden="true" />
           </button>
         </div>

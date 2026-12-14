@@ -123,12 +123,12 @@ const keyOf = (kind: DocumentKind, unitId: string) => `${kind} ${unitId}`;
 
 /** What a new entry is called in the Sections menu (E36-7), by the built-in section it goes in. */
 const NEW_ENTRY_NAMES: Record<string, string> = {
-  experience: "A role",
-  volunteering: "A volunteering role",
-  projects: "A project",
-  education: "A degree or course",
-  certifications: "A certificate",
-  publications: "A publication",
+  experience: "一段工作经历",
+  volunteering: "一段志愿经历",
+  projects: "一个项目",
+  education: "一段教育经历",
+  certifications: "一个证书",
+  publications: "一份出版物",
 };
 /** The Sections menu's "A section of its own", among the keys of what can be added. */
 const OWN_SECTION = "section";
@@ -151,17 +151,17 @@ const TAB_OF: Record<DocumentKind, Tab> = { RESUME: "resume", COVER_LETTER: "let
 type Target = { document: DocumentKind; unitId: string; label: string; name: string };
 
 
-const NO_AI = "That needs an AI provider. Choose one in Settings → AI provider.";
+const NO_AI = "这需要 AI 提供商。请在「设置 → AI 提供商」中选择。";
 
 const NOTHING_SAVING: Readonly<Record<string, string>> = {};
 
 /** The header's next step's icon (E30-2), by its label. */
 const NEXT_ICONS: Readonly<Record<string, LucideIcon>> = {
-  "Review and send": Send,
-  "Answer reply": Reply,
-  "Draft a follow-up": Send,
-  Prepare: NotebookPen,
-  "Review offer": FileCheck,
+  "检查并发送": Send,
+  "回复消息": Reply,
+  "起草跟进邮件": Send,
+  "准备面试": NotebookPen,
+  "查看 Offer": FileCheck,
 };
 
 /**
@@ -176,8 +176,8 @@ export function letterPlaces(match: Match, units: readonly Unit[]): Record<strin
   return Object.fromEntries(
     match.items.flatMap((item) => {
       const at = numbers(item.requirement);
-      if (item.result === "gap") return at.length > 0 ? [[item.requirement, `Addressed in paragraph ${list(at)}`]] : [];
-      return [[item.requirement, at.length === 0 ? "Not in the letter, resume only" : `Paragraph${at.length > 1 ? "s" : ""} ${list(at)}`]];
+      if (item.result === "gap") return at.length > 0 ? [[item.requirement, `写在第 ${list(at)} 段`]] : [];
+      return [[item.requirement, at.length === 0 ? "不在求职信中，仅在简历中" : `第 ${list(at)} 段`]];
     }),
   );
 }
@@ -446,8 +446,8 @@ export function ApplicationView({
     if (job.status === "DONE" || job.status === "FAILED") {
       setWritingApp(null);
       setStopping(false);
-      if (job.status === "DONE") toast("Your application is ready. Nothing gets sent until you say so.");
-      else toast(job.error === "Cancelled." ? "Stopped. What's written stays." : `${job.error ?? "Writing it didn't work."} What's written stays: write the rest from here.`);
+      if (job.status === "DONE") toast("你的申请已准备好。在你确认之前，什么都不会发送。");
+      else toast(job.error === "Cancelled." ? "已停止。已写好的内容会保留。" : `${job.error ?? "撰写没有成功。"} 已写好的内容会保留：其余部分可以在这里继续写。`);
       router.refresh();
       return;
     }
@@ -519,10 +519,10 @@ export function ApplicationView({
     startTransition(async () => {
       const result = toastResult(await updateFromProfile({ id: application.id, take }));
       if (!result.ok) return;
-      if (!result.data) return void toast(editedParts.length > 0 ? "Kept what you changed here. Nothing else in your profile was new." : "This resume already matches your profile.");
+      if (!result.data) return void toast(editedParts.length > 0 ? "保留了你在这里的修改。个人资料里没有其他新内容。" : "这份简历已经和个人资料一致。");
       const { undo } = result.data;
       // Undo goes back to the version before (E36-9), with what was edited here as it was.
-      toast("Updated from your profile.", undo ? { action: { label: "Undo", onClick: () => void goBack([undo], "Put the resume back as it was.") } } : undefined);
+      toast("已从个人资料更新。", undo ? { action: { label: "撤销", onClick: () => void goBack([undo], "已把简历恢复原样。") } } : undefined);
     });
   const followBase = () =>
     startTransition(async () => {
@@ -555,7 +555,7 @@ export function ApplicationView({
   };
 
   const needsAi = () => {
-    toast(NO_AI, { action: { label: "Open Settings", onClick: () => router.push("/settings?section=ai") } });
+    toast(NO_AI, { action: { label: "打开设置", onClick: () => router.push("/settings?section=ai") } });
   };
 
   const stopRewriting = (key: string) =>
@@ -583,9 +583,9 @@ export function ApplicationView({
       // Nothing was changed, so the unit is as it was.
       stopRewriting(key);
       const { jobId, revision } = rewrites[key] ?? { jobId: job.id, revision: 0 };
-      toast(job.error ?? "That didn't work. Try again.", {
+      toast(job.error ?? "没有成功。请再试一次。", {
         action: {
-          label: "Retry",
+          label: "重试",
           onClick: () =>
             void retry({ id: jobId }).then((retried) => {
               if (retried.ok) setRewrites((current) => ({ ...current, [key]: { jobId, revision: revision + 1 } }));
@@ -607,7 +607,7 @@ export function ApplicationView({
     land(kind, unitId, result.previous.text);
     toast(`Rewrote the ${name}.`, {
       action: {
-        label: "Undo",
+        label: "撤销",
         onClick: () =>
           startTransition(async () => {
             const undone = await restoreUnit({
@@ -665,9 +665,9 @@ export function ApplicationView({
   const replyChanged = (job: JobView<RefineResult>) => {
     if (job.status === "FAILED") {
       setReply(null);
-      toast(job.error ?? "That didn't work. Try again.", {
+      toast(job.error ?? "没有成功。请再试一次。", {
         action: {
-          label: "Retry",
+          label: "重试",
           onClick: () =>
             void retry({ id: job.id }).then((retried) => {
               if (retried.ok) setReply((current) => ({ jobId: job.id, revision: (current?.revision ?? 0) + 1 }));
@@ -710,9 +710,9 @@ export function ApplicationView({
   const prepareChanged = (job: JobView) => {
     if (job.status === "FAILED") {
       setPrepareJob(null);
-      toast(job.error ?? "That didn't work. Try again.", {
+      toast(job.error ?? "没有成功。请再试一次。", {
         action: {
-          label: "Retry",
+          label: "重试",
           onClick: () =>
             void retry({ id: job.id }).then((retried) => {
               if (retried.ok) setPrepareJob((current) => ({ jobId: job.id, revision: (current?.revision ?? 0) + 1 }));
@@ -725,7 +725,7 @@ export function ApplicationView({
     if (job.status !== "DONE") return;
     setPrepareJob(null);
     startTransition(() => router.refresh());
-    toast("Your checklist for the interview is ready.");
+    toast("面试准备清单已就绪。");
   };
 
   /** Where a drafted message shows: in the conversation when it can go out in the Gmail thread, else with the email. */
@@ -752,9 +752,9 @@ export function ApplicationView({
   const messageChanged = (job: JobView) => {
     if (job.status === "FAILED") {
       setMessageJob(null);
-      toast(job.error ?? "That didn't work. Try again.", {
+      toast(job.error ?? "没有成功。请再试一次。", {
         action: {
-          label: "Retry",
+          label: "重试",
           onClick: () =>
             void retry({ id: job.id }).then((retried) => {
               if (retried.ok) setMessageJob((current) => ({ jobId: job.id, revision: (current?.revision ?? 0) + 1 }));
@@ -767,7 +767,7 @@ export function ApplicationView({
     if (job.status !== "DONE") return;
     setMessageJob(null);
     startTransition(() => router.refresh());
-    toast("Drafted. Read it through before it goes.");
+    toast("草稿已写好。发送前请通读一遍。");
   };
 
   const messageCard =
@@ -836,9 +836,9 @@ export function ApplicationView({
     if (job.status === "FAILED") {
       setLetterJob(null);
       setRewritingIn(null);
-      toast(job.error ?? "That didn't work. Try again.", {
+      toast(job.error ?? "没有成功。请再试一次。", {
         action: {
-          label: "Retry",
+          label: "重试",
           onClick: () =>
             void retry({ id: job.id }).then((retried) => {
               if (retried.ok) setLetterJob((current) => ({ jobId: job.id, revision: (current?.revision ?? 0) + 1 }));
@@ -853,7 +853,7 @@ export function ApplicationView({
     setRewritingIn(null);
     startTransition(() => router.refresh());
     flashing.start((letter?.units ?? []).map((unit) => keyOf(DocumentKind.COVER_LETTER, unit.id)));
-    toast("Wrote the letter again. The one before is in its history.");
+    toast("求职信已重写。之前的版本在历史记录里。");
   };
 
   /** "Write the email" and "Rewrite" on the Email tab: written in the background. */
@@ -872,9 +872,9 @@ export function ApplicationView({
   const emailChanged = (job: JobView<WriteEmailResult>) => {
     if (job.status === "FAILED") {
       setEmailJob(null);
-      toast(job.error ?? "That didn't work. Try again.", {
+      toast(job.error ?? "没有成功。请再试一次。", {
         action: {
-          label: "Retry",
+          label: "重试",
           onClick: () =>
             void retry({ id: job.id }).then((retried) => {
               if (retried.ok) setEmailJob((current) => ({ jobId: job.id, revision: (current?.revision ?? 0) + 1 }));
@@ -891,15 +891,15 @@ export function ApplicationView({
     flashing.start(keys);
     // The first email just appears; a rewrite can be undone.
     if (!job.result.previous) return;
-    toast("Rewrote the email.", {
+    toast("邮件已重写。", {
       action: {
-        label: "Undo",
+        label: "撤销",
         onClick: () =>
           startTransition(async () => {
             const undone = await undoEmailRewrite({ id: application.id, jobId: job.id });
             if (!undone.ok) return toast(undone.error);
             flashing.start(keys);
-            toast("Put the email back.");
+            toast("已恢复原来的邮件。");
           }),
       },
     });
@@ -921,7 +921,7 @@ export function ApplicationView({
     else if (!unit) toast(`Added “${name}” to your profile, at ${where}.`);
     else
       toast(`Added “${name}” to your profile, at ${where}. Rewrite that role on the resume?`, {
-        action: { label: "Rewrite it", onClick: () => void regenerate(DocumentKind.RESUME, unit) },
+        action: { label: "重写这句话", onClick: () => void regenerate(DocumentKind.RESUME, unit) },
       });
     return true;
   };
@@ -930,8 +930,8 @@ export function ApplicationView({
   const knownGap = (requirement: string) =>
     startTransition(async () => {
       if (!toastResult(await markKnownGap({ id: application.id, requirement })).ok) return;
-      toast("Noted. It won't come up again for this application.", {
-        action: { label: "Undo", onClick: () => void forgetKnownGap({ id: application.id, requirement }).then(toastResult) },
+      toast("已记下。这份申请不会再提示这一项。", {
+        action: { label: "撤销", onClick: () => void forgetKnownGap({ id: application.id, requirement }).then(toastResult) },
       });
     });
 
@@ -946,7 +946,7 @@ export function ApplicationView({
     startTransition(async () => {
       const result = await putBackTrimmed({ id: application.id, index, document });
       if (!result.ok) return toast(result.error);
-      toast("Put back.");
+      toast("已放回。");
     });
 
   /**
@@ -957,7 +957,7 @@ export function ApplicationView({
     startTransition(async () => {
       const result = await leaveOutUnit({ id: application.id, unitId: unit.id, document, ...(stored ? {} : { shown: unit.text }) });
       if (!result.ok) return toast(result.error);
-      toast(`Left out: ${unit.label}.`, { action: { label: "Undo", onClick: () => putBack(result.data.index, document) } });
+      toast(`已移出：${unit.label}。`, { action: { label: "撤销", onClick: () => putBack(result.data.index, document) } });
     });
 
   /**
@@ -967,7 +967,7 @@ export function ApplicationView({
    */
   const undoLatest = () => {
     const ids = undoIds(latestChange ?? undefined);
-    if (ids) return void goBack(ids, "Undone. It's in the history if you want it back.");
+    if (ids) return void goBack(ids, "已撤销。想找回的话，历史记录里还在。");
     const messageId = latestChange?.kind === "change" ? latestChange.messageId : undefined;
     if (!messageId) return;
     setGoingBack(true);
@@ -976,7 +976,7 @@ export function ApplicationView({
       setGoingBack(false);
       if (!result.ok) return void toast(result.error);
       flashing.start(result.data.edited.map(({ document, unitId }) => keyOf(document, unitId)));
-      toast("Undone. It's in the history if you want it back.");
+      toast("已撤销。想找回的话，历史记录里还在。");
     });
   };
 
@@ -1008,7 +1008,7 @@ export function ApplicationView({
     const undo = result.data?.undo;
     if (!result.data) return;
     // Undo goes back to the version before this change (E36-9), which the history has too.
-    toast("Changed on this resume. Your profile stays as it is.", undo ? { action: { label: "Undo", onClick: () => void goBack([undo], "Undone. It's in the history if you want it back.") } } : undefined);
+    toast("只改了这份简历，你的个人资料保持不变。", undo ? { action: { label: "撤销", onClick: () => void goBack([undo], "已撤销。想找回的话，历史记录里还在。") } } : undefined);
   };
   const saveHeader = (header: HeaderEdit) => void saveDetails(() => editResumeHeader({ id: application.id, ...header }));
   const saveEntryDetails = (unitId: string, line: TitleLine, skills?: string[]) => void saveDetails(() => editEntryDetails({ id: application.id, unitId, line, skills }));
@@ -1021,7 +1021,7 @@ export function ApplicationView({
     setSavingDetails(false);
     if (!result.ok) return void toast(result.error);
     setDetailsOf(null);
-    toast("Added to your profile too.");
+    toast("也已添加到你的个人资料。");
   };
   // A part that was just added (E36-7): the page scrolls to it once it's drawn, and it glows for a moment.
   const added = useRef<string | null>(null);
@@ -1037,7 +1037,7 @@ export function ApplicationView({
   };
   /** What a new part's toast says, with the way to the profile for one that has a part of its own. */
   const addedToast = (unitId: string | null) =>
-    toast("Added to this resume. Your profile doesn't have it.", unitId ? { action: { label: "Add to my profile too", onClick: () => void addToProfile(unitId) } } : undefined);
+    toast("已添加到这份简历。个人资料里还没有。", unitId ? { action: { label: "也添加到个人资料", onClick: () => void addToProfile(unitId) } } : undefined);
 
   /**
    * "Add" on a section (E36-7): an entry the profile doesn't have, for this resume alone. With
@@ -1069,7 +1069,7 @@ export function ApplicationView({
     if (!result.ok) return void toast(result.error);
     setDetailsOf(null);
     reveal(unitId);
-    toast("Added from your profile.");
+    toast("已从个人资料添加。");
   };
   /** The form for a new entry in a section, with the profile's entries the resume doesn't hold. */
   const addEntryForm = (key: string, name: string, onCancel: () => void) => {
@@ -1108,7 +1108,7 @@ export function ApplicationView({
     <PartFrame
       element={id === "header" ? "header" : "div"}
       part={id}
-      label={id === "header" ? "Name and headline" : "Contact details"}
+      label={id === "header" ? "姓名和头衔" : "联系方式"}
       className={className}
       {...detailsOpen(id)}
       editor={detailsOf === id && <HeaderEditor value={headerOf(profile)} saving={savingDetails} onSave={saveHeader} onCancel={() => setDetailsOf(null)} />}
@@ -1136,7 +1136,7 @@ export function ApplicationView({
     const next = unitMoved(units, unitId, before, inSectionOf(unitId));
     if (!next) return;
     const inSection = next.units.filter(inSectionOf(unitId));
-    setMoveNews(`“${units.find((unit) => unit.id === unitId)?.label ?? ""}” moved to position ${inSection.findIndex((unit) => unit.id === unitId) + 1} of ${inSection.length}.`);
+    setMoveNews(`“${units.find((unit) => unit.id === unitId)?.label ?? ""}”已移到第 ${inSection.findIndex((unit) => unit.id === unitId) + 1} / ${inSection.length} 位。`);
     startTransition(async () => {
       (document === DocumentKind.COVER_LETTER ? showMovedLetter : showMoved)(next.units);
       const result = await moveUnit({ id: application.id, document, unitId, before });
@@ -1178,7 +1178,7 @@ export function ApplicationView({
     if (unit.id !== "greeting" && !isParagraph(unit)) return null;
     const open = `below:${unit.id}`;
     return {
-      label: "Add below",
+      label: "在下方添加",
       ...detailsOpen(open),
       editor: detailsOf === open && <ParagraphForm aiReady={aiReady} saving={savingDetails} onAdd={(text, write) => void addParagraph(unit.id, text, write)} onCancel={() => setDetailsOf(null)} />,
     };
@@ -1220,7 +1220,7 @@ export function ApplicationView({
     const line = titleLineOf(profile, unit.id);
     if (!line) return null;
     return {
-      label: "Details",
+      label: "详情",
       ...detailsOpen(unit.id),
       editor: detailsOf === unit.id && (
         <TitleLineEditor
@@ -1306,7 +1306,7 @@ export function ApplicationView({
   const screenUnits = tab === "resume" ? resumeUnits : tab === "letter" ? letterUnits : tab === "email" ? emailUnits : null;
   const served = new Set((screenUnits ?? []).flatMap((unit) => (unit.serves ?? []).flatMap((entry) => entry.requirements)));
   const places = tab === "letter" && served.size > 0 && match ? letterPlaces(match, letterUnits ?? []) : undefined;
-  // While New application writes (E31-5): each requirement "Used in the resume" as the resume lands.
+  // While New application writes (E31-5): each requirement "已用于简历" as the resume lands.
   const usedInResume = new Set((resumeUnits ?? []).flatMap((unit) => (unit.serves ?? []).flatMap((entry) => entry.requirements)));
   // A model that doesn't say which lines serve what (older prompts, some providers) leaves the rows as they were.
   const resumeMapped = !resume || (resumeUnits ?? []).some((unit) => unit.serves !== undefined);
@@ -1315,14 +1315,14 @@ export function ApplicationView({
       ? Object.fromEntries(
           match.items.flatMap((item) => {
             const place = usedInResume.has(item.requirement)
-              ? "Used in the resume"
+              ? "已用于简历"
               : item.result === "gap"
                 ? writingApp.write !== "resume" && !letter
-                  ? "For the letter, next"
+                  ? "接下来写给求职信"
                   : null
                 : resume
-                  ? "Not in the resume"
-                  : "Not used yet";
+                  ? "未写进简历"
+                  : "尚未使用";
             return place ? [[item.requirement, place]] : [];
           }),
         )
@@ -1333,21 +1333,21 @@ export function ApplicationView({
   const copyLetter = async () => {
     const units = letterUnits ?? [];
     const text = letterText(units, letterLeftOut.includes(SIGN_OFF_UNIT) ? "" : TONES[application.tone].signOff);
-    toast((await copyText(text)) ? "Copied the letter, from the greeting to your name." : "That didn't copy. Select the text and copy it yourself.");
+    toast((await copyText(text)) ? "已复制整封求职信。" : "复制没有成功。请手动选中文字复制。");
   };
   /** The document's PDF (E30-2), in its toolbar rather than the header. */
   const pdfButton = (doc: "resume" | "letter") => {
-    const what = doc === "letter" ? "cover letter" : "tailored resume";
+    const what = doc === "letter" ? "求职信" : "定制简历";
     return (
-      <DownloadPdfButton variant="secondary" size="sm" href={`/api/pdf?doc=${doc}&application=${application.id}`} progress={`Rendering your ${what} as a PDF…`}>
+      <DownloadPdfButton variant="secondary" size="sm" href={`/api/pdf?doc=${doc}&application=${application.id}`} progress={`正在把${what}渲染为 PDF…`}>
         <Download size={14} aria-hidden="true" />
-        <span className="sr-only">Download the {what} as a</span> PDF
+        <span className="sr-only">下载{what}，格式为</span> PDF
       </DownloadPdfButton>
     );
   };
   const historyButton = (document: DocumentKind) => (
     <Button variant="text" size="sm" aria-expanded={historyOpen} onClick={() => setHistoryOpen(true)}>
-      History{versions[document] ? ` · v${versions[document]}` : ""}
+      历史{versions[document] ? ` · v${versions[document]}` : ""}
     </Button>
   );
   // Above the composer, only the latest (E30-10, E30-11): the newest change, or a newer reply that changed nothing.
@@ -1404,30 +1404,30 @@ export function ApplicationView({
         status={application.status}
         flag={flag}
         tabs={
-          <TabsList variant="pills" aria-label="Application">
-            <TabsTrigger value="resume">Resume{dot(null)}</TabsTrigger>
-            <TabsTrigger value="letter">Cover letter{dot(null)}</TabsTrigger>
-            <TabsTrigger value="email">Email{dot(application.status === "DRAFT" && email ? "ready" : null)}</TabsTrigger>
-            {gmail && (gmail.reading || gmail.emails.length > 0) && <TabsTrigger value="conversation">Conversation{dot(waiting > 0 ? `${waiting} new` : null)}</TabsTrigger>}
-            <TabsTrigger value="posting">Job posting{dot(null)}</TabsTrigger>
+          <TabsList variant="pills" aria-label="申请">
+            <TabsTrigger value="resume">简历{dot(null)}</TabsTrigger>
+            <TabsTrigger value="letter">求职信{dot(null)}</TabsTrigger>
+            <TabsTrigger value="email">邮件{dot(application.status === "DRAFT" && email ? "ready" : null)}</TabsTrigger>
+            {gmail && (gmail.reading || gmail.emails.length > 0) && <TabsTrigger value="conversation">往来邮件{dot(waiting > 0 ? `${waiting} 封新邮件` : null)}</TabsTrigger>}
+            <TabsTrigger value="posting">职位描述{dot(null)}</TabsTrigger>
             {/* In the ⋯ menu on narrow windows (E30-3). */}
             <TabsTrigger value="notes" className="max-[1500px]:hidden">
-              Notes{dot(null)}
+              备注{dot(null)}
             </TabsTrigger>
           </TabsList>
         }
         actions={
           <>
-            {application.archived && <span className="rounded-full bg-track px-3 py-1.5 text-meta text-muted">Archived</span>}
+            {application.archived && <span className="rounded-full bg-track px-3 py-1.5 text-meta text-muted">已归档</span>}
             {application.awaitingReview && (
               <Link href="/agent" className="rounded-full bg-warning-surface px-3 py-1.5 text-meta text-warning hover:text-warning">
-                From the job agent · waiting for review
+                来自求职代理 · 等待审核
               </Link>
             )}
             <StatusControl id={application.id} status={application.status} interviewAt={application.nextInterviewAt} timeZone={timeZone} />
             {writingApp ? (
               <Button variant="secondary" aria-disabled="true">
-                Writing…
+                正在撰写…
               </Button>
             ) : next?.start === "mark-sent" ? (
               // Only tracked (E40-1): what's next is to send it, however it's sent.
@@ -1439,7 +1439,7 @@ export function ApplicationView({
                     ? prepare()
                     : next.start === "follow-up"
                       ? draftMessage("follow-up")
-                      : next.label === "Review offer"
+                      : next.label === "查看 Offer"
                         ? (setShowFit(false), setFitOpen(true))
                         : selectTab(next.tab)
                 }
@@ -1463,7 +1463,7 @@ export function ApplicationView({
             drafting={messageJob !== null}
             aiReady={aiReady}
             onDraft={draftMessage}
-            fitLine={match && match.items.length > 0 ? `${matchScore(match).hit} of ${matchScore(match).total} requirements covered` : "No requirements checked yet"}
+            fitLine={match && match.items.length > 0 ? `已覆盖 ${matchScore(match).hit} / ${matchScore(match).total} 项要求` : "还没有检查要求"}
             onShowFit={() => setShowFit(true)}
           />
         ) : application.status === "INTERVIEW" && !showFit ? (
@@ -1475,14 +1475,14 @@ export function ApplicationView({
             preparing={prepareJob !== null}
             aiReady={aiReady}
             onPrepare={prepare}
-            fitLine={match && match.items.length > 0 ? `${matchScore(match).hit} of ${matchScore(match).total} requirements covered` : "No requirements checked yet"}
+            fitLine={match && match.items.length > 0 ? `已覆盖 ${matchScore(match).hit} / ${matchScore(match).total} 项要求` : "还没有检查要求"}
             onShowFit={() => setShowFit(true)}
           />
         ) : (
         <>
         {(application.status === "INTERVIEW" || application.status === "OFFER") && (
           <button type="button" className="mb-4 text-meta text-link underline-offset-2 hover:underline" onClick={() => setShowFit(false)}>
-            {application.status === "OFFER" ? "← Back to the offer" : "← Back to the interview"}
+            {application.status === "OFFER" ? "← 返回 Offer" : "← 返回面试"}
           </button>
         )}
         <FitPanel
@@ -1529,10 +1529,10 @@ export function ApplicationView({
               notice={writingStrip || (resume.trimmed?.length ? <TrimmedNotice items={resume.trimmed} onPutBack={putBack} /> : undefined)}
               label={
                 <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
-                  <span className="text-[13.5px] font-medium text-ink">Tailored resume</span>
+                  <span className="text-[13.5px] font-medium text-ink">定制简历</span>
                   {themeMenu(resumeTheme, [
-                    ...(hasSidebar(resumeTheme.layout) ? [{ label: "Sidebar layout", checked: followLayout, onChange: changeLayout }] : []),
-                    ...(profile.photo ? [{ label: "Photo", checked: showPhoto, onChange: changePhoto }] : []),
+                    ...(hasSidebar(resumeTheme.layout) ? [{ label: "侧栏版式", checked: followLayout, onChange: changeLayout }] : []),
+                    ...(profile.photo ? [{ label: "照片", checked: showPhoto, onChange: changePhoto }] : []),
                   ])}
                   <SectionsMenu
                     sections={sectionsChoice}
@@ -1542,7 +1542,7 @@ export function ApplicationView({
                     isSidebar={(key) => inSidebar(key, profile.customSections)}
                     sidebar={followLayout && hasSidebar(resumeTheme.layout)}
                     hasLinks={profile.basics.links.length > 0}
-                    newParts={[...ENTRY_SECTIONS.map((key) => ({ key, label: NEW_ENTRY_NAMES[key] })), { key: OWN_SECTION, label: "A section of its own" }]}
+                    newParts={[...ENTRY_SECTIONS.map((key) => ({ key, label: NEW_ENTRY_NAMES[key] })), { key: OWN_SECTION, label: "独立分区" }]}
                     renderNew={(key, close) =>
                       key === OWN_SECTION ? <NewSectionForm saving={savingDetails} onAdd={(section) => void addOwnSection(section)} onCancel={close} /> : addEntryForm(key, sectionName(key, profile.customSections), close)
                     }
@@ -1579,7 +1579,7 @@ export function ApplicationView({
               />
             </DocumentPreview>
           ) : writingApp && writingApp.write !== "letter" ? (
-            <WritingPage strip={writingStrip} name={profile.basics.name} waiting="Your tailored resume is being written." />
+            <WritingPage strip={writingStrip} name={profile.basics.name} waiting="正在撰写你的定制简历。" />
           ) : (
             <WriteMissingDocument applicationId={application.id} kind={DocumentKind.RESUME} aiReady={aiReady} writing={writingDocuments.resume} />
           )}
@@ -1591,7 +1591,7 @@ export function ApplicationView({
               maxWidth={820}
               label={
                 <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
-                  <span className="text-[13.5px] font-medium text-ink">Cover letter</span>
+                  <span className="text-[13.5px] font-medium text-ink">求职信</span>
                   <ToneMenu tone={tone} disabled={letterJob !== null || rewritingIn !== null} onChange={(next) => rewriteInLetter({ tone: next })} />
                   <LanguageMenu language={language} disabled={letterJob !== null || rewritingIn !== null} onChange={(next) => rewriteInLetter({ language: next })} />
                   {historyButton(DocumentKind.COVER_LETTER)}
@@ -1610,7 +1610,7 @@ export function ApplicationView({
                   writingStrip
                 ) : rewritingIn || letterJob ? (
                   <p role="status" className="rounded-card bg-track px-4 py-2.5 text-meta text-muted">
-                    Writing the letter again, in {language || "English"} and a {TONES[tone].label.toLowerCase()} tone…
+                    正在重写求职信，语言：{language || "英语"}，语气：{TONES[tone].label}…
                   </p>
                 ) : letter.trimmed?.length ? (
                   <TrimmedNotice of="letter" items={letter.trimmed} onPutBack={(index) => putBack(index, DocumentKind.COVER_LETTER)} />
@@ -1634,7 +1634,7 @@ export function ApplicationView({
             <WritingPage
               strip={writingStrip}
               name={profile.basics.name}
-              waiting={writingApp.write === "both" && !resume ? "The cover letter is written once the resume is done." : "Your cover letter is being written."}
+              waiting={writingApp.write === "both" && !resume ? "简历完成后会开始写求职信。" : "正在撰写你的求职信。"}
             />
           ) : (
             <WriteMissingDocument applicationId={application.id} kind={DocumentKind.COVER_LETTER} aiReady={aiReady} writing={writingDocuments.letter} />
@@ -1647,7 +1647,7 @@ export function ApplicationView({
             units={emailUnits}
             renderUnit={!emailUnits ? plainUnit : unitsOf(DocumentKind.EMAIL, emailUnits)}
             history={historyButton(DocumentKind.EMAIL)}
-            hint="Hover a part to edit or regenerate it"
+            hint="把鼠标移到某一部分上，即可编辑或重新生成"
             writing={emailJob !== null}
             onWrite={() => void writeEmail()}
             aiReady={aiReady}

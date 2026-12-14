@@ -69,7 +69,7 @@ export function InterviewPanel({
         <NextRound applicationId={applicationId} round={upcoming} timeZone={timeZone} inCalendar={inCalendar} />
       ) : (
         <div className="flex flex-col items-start gap-2.5 rounded-card border border-line-card bg-card px-4 py-4">
-          <p className="text-sm text-muted">{rounds.length > 0 ? "No round to come yet." : "No interview date yet. Set it next to the status."}</p>
+          <p className="text-sm text-muted">{rounds.length > 0 ? "还没有后续轮次。" : "还没有面试日期。可以在状态旁边设置。"}</p>
           {rounds.length > 0 && (
             <Button
               variant="secondary"
@@ -125,7 +125,7 @@ function NextRound({ applicationId, round, timeZone, inCalendar }: { application
         <span aria-hidden="true" className="size-1.5 rounded-full bg-status-interview" />
         Next interview · round {round.round}
       </p>
-      <p className="font-serif text-[26px] leading-tight">{round.at ? formatDateTime(round.at, timeZone) : "No date yet"}</p>
+      <p className="font-serif text-[26px] leading-tight">{round.at ? formatDateTime(round.at, timeZone) : "还没有日期"}</p>
       {(round.minutes || round.place) && <p className="text-[13.5px]">{[round.minutes && `${round.minutes} min`, round.place].filter(Boolean).join(" · ")}</p>}
       {round.people.trim() && (
         <ul className="text-[13.5px]">
@@ -138,7 +138,7 @@ function NextRound({ applicationId, round, timeZone, inCalendar }: { application
         <RoundForm applicationId={applicationId} round={round} onDone={() => setEditing(false)} />
       ) : (
         <p className="text-[12.5px] text-muted">
-          {inCalendar && "In Google Calendar · "}
+          {inCalendar && "已加入 Google 日历 · "}
           <button type="button" className="text-link underline-offset-2 hover:underline" onClick={() => setEditing(true)}>
             Edit details
           </button>
@@ -165,10 +165,10 @@ function RoundForm({ applicationId, round, onDone }: { applicationId: string; ro
     });
   return (
     <div role="group" aria-label={`Round ${round.round}`} className="flex flex-col gap-3 border-t border-line pt-3">
-      <Input label="Length in minutes" inputMode="numeric" value={minutes} onChange={(event) => setMinutes(event.target.value.replace(/\D/g, ""))} />
-      <Input label="Where" value={place} placeholder="e.g. Google Meet, or their office" onChange={(event) => setPlace(event.target.value)} />
-      <Textarea label="With" hint="One person per line" rows={2} value={people} onChange={(event) => setPeople(event.target.value)} />
-      <Textarea label="Notes" rows={3} value={notes} placeholder="How it went, or anything to remember" onChange={(event) => setNotes(event.target.value)} />
+      <Input label="时长（分钟）" inputMode="numeric" value={minutes} onChange={(event) => setMinutes(event.target.value.replace(/\D/g, ""))} />
+      <Input label="地点" value={place} placeholder="例如：Google Meet，或对方办公室" onChange={(event) => setPlace(event.target.value)} />
+      <Textarea label="面试官" hint="每行一个人" rows={2} value={people} onChange={(event) => setPeople(event.target.value)} />
+      <Textarea label="备注" rows={3} value={notes} placeholder="面试情况，或任何要记住的事" onChange={(event) => setNotes(event.target.value)} />
       <div className="flex gap-2">
         <Button size="sm" aria-disabled={saving || undefined} onClick={() => !saving && save()}>
           Save
@@ -226,14 +226,14 @@ function GettingReady({
             ))}
           </ul>
           <button type="button" className="self-start text-meta text-muted underline-offset-2 hover:text-ink hover:underline" aria-disabled={preparing || undefined} onClick={() => !preparing && onPrepare()}>
-            {preparing ? "Writing it again…" : "Write it again"}
+            {preparing ? "正在重写…" : "重写"}
           </button>
         </>
       ) : (
         <>
           <p className="text-meta text-muted">A short checklist from the posting and this interview, written when you ask.</p>
           <Button variant="secondary" size="sm" className="self-start" aria-disabled={preparing || !aiReady || undefined} onClick={() => !preparing && onPrepare()}>
-            {preparing ? "Getting you ready…" : "Prepare"}
+            {preparing ? "正在准备…" : "准备面试"}
           </Button>
         </>
       )}

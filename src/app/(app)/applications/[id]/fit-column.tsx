@@ -11,9 +11,9 @@ import { cn } from "@/lib/cn";
 
 /** A requirement's 20 px mark: ✓ filled when covered, – outlined when not (design 3b). */
 const MARKS: Record<MatchResult, { mark: string; label: string; className: string }> = {
-  covered: { mark: "✓", label: "Covered", className: "border-primary bg-primary text-on-primary" },
-  partial: { mark: "~", label: "Partly covered", className: "border-warning-line bg-warning-surface text-warning" },
-  gap: { mark: "–", label: "Not covered", className: "border-line-strong text-muted" },
+  covered: { mark: "✓", label: "已覆盖", className: "border-primary bg-primary text-on-primary" },
+  partial: { mark: "~", label: "部分覆盖", className: "border-warning-line bg-warning-surface text-warning" },
+  gap: { mark: "–", label: "未覆盖", className: "border-line-strong text-muted" },
 };
 
 function Mark({ result }: { result: MatchResult }) {
@@ -110,7 +110,7 @@ function RequirementList({
                     <button
                       type="button"
                       aria-pressed={picked}
-                      title={picked ? "Stop showing where it's covered" : "Show where it's covered"}
+                      title={picked ? "不再显示覆盖位置" : "显示覆盖位置"}
                       onClick={() => coverage!.onSelect(picked ? null : item.requirement)}
                       className="text-left text-sm font-medium text-ink hover:underline hover:underline-offset-2"
                     >
@@ -125,12 +125,12 @@ function RequirementList({
                     ) : place && !open ? (
                       place
                     ) : known ? (
-                      "You don't have this"
+                      "我没有这项"
                     ) : open ? (
-                      "Adding to your profile"
+                      "正在添加到个人资料"
                     ) : (
                       <>
-                        {skill ? "Not in your profile" : "Gap"}
+                        {skill ? "个人资料里没有" : "差距"}
                         {item.mustHave && " · must-have"}
                         {skill && (
                           <>
@@ -200,13 +200,13 @@ export function FitColumn({
   const { hit, total } = match ? matchScore(match) : { hit: 0, total: 0 };
   return (
     <>
-      <aside aria-label="How you fit" className="hidden w-[380px] flex-none overflow-y-auto border-r border-line px-6 py-[22px] min-[1500px]:block">
+      <aside aria-label="匹配度" className="hidden w-[380px] flex-none overflow-y-auto border-r border-line px-6 py-[22px] min-[1500px]:block">
         {children}
       </aside>
       <div className="relative flex w-[68px] flex-none border-r border-line min-[1500px]:hidden">
         <Dialog.Root modal={false} open={open} onOpenChange={setOpen}>
           <Dialog.Trigger className="flex w-full flex-col items-center gap-2.5 overflow-y-auto py-[22px] hover:bg-hover">
-            <span className="sr-only">Show how you fit:</span> <ScoreRing hit={hit} total={total} size="lg" />
+            <span className="sr-only">显示匹配度：</span> <ScoreRing hit={hit} total={total} size="lg" />
             <span aria-hidden="true" className="flex flex-col items-center gap-2 pt-1">
               {match?.items.map((item, index) => <Mark key={index} result={item.result} />)}
             </span>
@@ -215,8 +215,8 @@ export function FitColumn({
             aria-describedby={undefined}
             className="absolute inset-y-0 left-0 z-30 w-[380px] max-w-[calc(100vw-80px)] overflow-y-auto border-r border-line-card bg-surface px-6 py-[22px] shadow-menu focus:outline-none"
           >
-            <Dialog.Title className="sr-only">How you fit</Dialog.Title>
-            <Dialog.Close aria-label="Close" className="absolute top-3 right-3 grid size-8 place-items-center rounded-control text-muted hover:bg-hover hover:text-ink">
+            <Dialog.Title className="sr-only">匹配度</Dialog.Title>
+            <Dialog.Close aria-label="关闭" className="absolute top-3 right-3 grid size-8 place-items-center rounded-control text-muted hover:bg-hover hover:text-ink">
               <PanelLeftClose size={16} aria-hidden="true" />
             </Dialog.Close>
             {children}
@@ -256,7 +256,7 @@ export function FitPanel({
         {match && match.items.length > 0 ? (
           <RequirementList match={match} requirements={requirements} knownGaps={knownGaps} roles={roles} coverage={coverage} numbered={numbered} {...actions} />
         ) : (
-          <p className="text-meta text-muted">No requirements from the posting yet.</p>
+          <p className="text-meta text-muted">职位描述里还没有提取出要求。</p>
         )}
       </div>
     </div>

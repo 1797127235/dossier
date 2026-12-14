@@ -107,29 +107,29 @@ export function SectionsMenu({
   function sectionsList() {
     return (
       <>
-          <p className="text-label text-muted">Sections on this resume</p>
+          <p className="text-label text-muted">这份简历的分区</p>
           {ownCopy && (
             <p className="text-label text-pretty text-muted">
-              {ownCopy === "sent" ? "This resume was sent" : "You changed this resume by hand"}, so changes to your profile don&apos;t reach it. Anything you change here does.
+              {ownCopy === "sent" ? "这份简历已经发送" : "你手动改过这份简历"}, 所以个人资料的改动不会影响它；你在这里的改动会。
             </p>
           )}
           {canUpdate && (
             <div className="flex flex-col items-start gap-1.5 rounded-control bg-paper p-3">
               <p className="text-label text-pretty text-muted">
                 {ownCopy
-                  ? "Your profile has changed since. Updating brings in titles, dates, contact details and new items in these sections. The text on this resume stays, nothing leaves it, and what you changed here by hand stays as it is."
-                  : "Your profile has new items for these sections. Updating adds them in your profile's own words."}
+                  ? "此后个人资料有更新。更新会带入这些分区里的头衔、日期、联系方式和新增条目。这份简历上的文字保持不变，不会删掉任何内容，你手动改过的地方也维持原样。"
+                  : "你的个人资料在这些分区里有新条目。更新会按个人资料中的原文添加。"}
               </p>
               {editedParts.length > 0 && (
                 <div className="flex w-full flex-col gap-3">
-                  <p className="text-label text-pretty text-ink">You changed {editedParts.length === 1 ? "this part" : "these parts"} here, and your profile has {editedParts.length === 1 ? "it" : "them"} differently. Which one does this resume keep?</p>
+                  <p className="text-label text-pretty text-ink">你在这里改过{editedParts.length === 1 ? "这一部分" : "这些部分"}，个人资料里的版本不同。这份简历保留哪一个？</p>
                   {editedParts.map((part) => (
                     <fieldset key={part.part} className="flex min-w-0 flex-col gap-1.5">
                       <legend className="mb-1 text-label font-medium text-ink">{part.name}</legend>
                       {(
                         [
-                          { value: "here", label: "This resume's", text: part.here },
-                          { value: "profile", label: "Your profile's", text: part.inProfile },
+                          { value: "here", label: "以这份简历为准", text: part.here },
+                          { value: "profile", label: "以个人资料为准", text: part.inProfile },
                         ] as const
                       ).map((choice) => (
                         <label key={choice.value} className="flex cursor-pointer items-start gap-2.5 rounded-control border border-line-card bg-card px-3 py-2 text-sm has-checked:border-primary">
@@ -142,7 +142,7 @@ export function SectionsMenu({
                           />
                           <span className="flex min-w-0 flex-col">
                             <span className="text-label text-muted">{choice.label}</span>
-                            <span className="break-words">{choice.text || "Nothing"}</span>
+                            <span className="break-words">{choice.text || "无"}</span>
                           </span>
                         </label>
                       ))}
@@ -151,7 +151,7 @@ export function SectionsMenu({
                 </div>
               )}
               <Button variant="secondary" size="sm" onClick={() => onUpdate(take.filter((part) => editedParts.some((entry) => entry.part === part)))}>
-                Update from profile
+                从个人资料更新
               </Button>
             </div>
           )}
@@ -169,16 +169,16 @@ export function SectionsMenu({
           />
           {(fresh.length > 0 || removed.length > 0) && (
             <div className="flex flex-col gap-1.5">
-              <p className="text-label text-muted">Add from your profile</p>
+              <p className="text-label text-muted">从个人资料添加</p>
               <ul className="flex flex-col gap-1.5">
                 {[...fresh, ...removed].map((key) => (
                   <li key={key} className="flex items-center justify-between gap-2 rounded-control border border-dashed border-line-card py-1 pr-1.5 pl-3">
                     <span className="flex min-w-0 flex-col">
                       <span className="truncate text-sm">{nameOf(key)}</span>
-                      <span className="text-xs text-muted">{fresh.includes(key) ? "Not on this resume yet" : "Removed from this resume"}</span>
+                      <span className="text-xs text-muted">{fresh.includes(key) ? "还不在简历上" : "已从简历移除"}</span>
                     </span>
                     <Button variant="text" size="sm" onClick={() => onAdd(key)}>
-                      Add <span className="sr-only">{nameOf(key)}</span>
+                      添加 <span className="sr-only">{nameOf(key)}</span>
                     </Button>
                   </li>
                 ))}
@@ -187,7 +187,7 @@ export function SectionsMenu({
           )}
           {newParts.length > 0 && onNewOpen && (
             <div className="flex flex-col gap-1.5">
-              <p className="text-label text-muted">Add something your profile doesn&apos;t have</p>
+              <p className="text-label text-muted">添加个人资料里没有的内容</p>
               <ul className="flex flex-wrap gap-1.5">
                 {newParts.map((part) => (
                   <li key={part.key}>

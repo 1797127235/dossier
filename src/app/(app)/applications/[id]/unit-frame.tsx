@@ -185,7 +185,7 @@ export function UnitFrame({
       {flagged && <CheckThis facts={unit.unverified!} />}
       {landed && !busy ? (
         <div role="status" className={cn(styles.status, "flex items-center gap-0.5 rounded-control bg-inverse p-[3px] pl-2.5 font-sans text-xs leading-[1.2] font-medium whitespace-nowrap text-on-inverse shadow-toolbar")}>
-          <span className="pr-1.5">Changed just now</span>
+          <span className="pr-1.5">刚刚更改</span>
           <button type="button" className={toolButton} onClick={landing!.onKeep}>
             Keep
           </button>
@@ -202,7 +202,7 @@ export function UnitFrame({
           <div className={cn(styles.toolbar, toolbarClassName)}>
             {move && (
               // For the pointer; the arrows at the other end are the keyboard's way.
-              <span aria-hidden="true" title="Drag to move" className={cn(toolButton, "cursor-grab touch-none px-[6px] select-none active:cursor-grabbing")} onPointerDown={move.onDragStart}>
+              <span aria-hidden="true" title="拖动以移动" className={cn(toolButton, "cursor-grab touch-none px-[6px] select-none active:cursor-grabbing")} onPointerDown={move.onDragStart}>
                 ⠿
               </span>
             )}
@@ -299,7 +299,7 @@ function UnitEditor({
           Cancel
         </Button>
         <Button size="sm" className="min-h-[calc(var(--px)*30)]" onClick={() => onSave(value)} disabled={saving}>
-          {saving ? "Saving…" : "Save"}
+          {saving ? "保存中…" : "保存"}
         </Button>
       </div>
     </div>
@@ -313,7 +313,7 @@ function CheckThis({ facts }: { facts: string[] }) {
     <Popover.Root>
       <Popover.Trigger
         aria-label={`Check this: ${quoted}`}
-        title="Check this"
+        title="检查一下"
         className={cn(
           styles.check,
           "grid size-4 place-items-center rounded-full border border-warning-line bg-warning-surface font-sans text-[11px] leading-none font-bold text-warning",
@@ -329,7 +329,7 @@ function CheckThis({ facts }: { facts: string[] }) {
           collisionPadding={16}
           className="z-30 flex max-w-[280px] flex-col gap-1 rounded-card border border-line-popover bg-card px-3.5 py-3 text-meta shadow-menu"
         >
-          <p className="font-medium">Check this</p>
+          <p className="font-medium">检查一下</p>
           <p className="text-muted">
             I couldn&apos;t find {quoted} in your profile or the posting. If {facts.length === 1 ? "it isn't" : "they aren't"}{" "}
             right, edit this part before you send it.

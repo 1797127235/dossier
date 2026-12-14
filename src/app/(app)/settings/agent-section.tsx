@@ -81,7 +81,7 @@ export function AgentSection({
 
   return (
     <>
-      <SettingsSectionIntro title="Job agent">
+      <SettingsSectionIntro title="求职代理">
         Once a day it runs all enabled searches, scores the new postings against your profile, and keeps the best on the Agent screen. It never sends or applies.
       </SettingsSectionIntro>
 
@@ -95,22 +95,22 @@ export function AgentSection({
           for it. Manual Find jobs searches are unaffected.
         </p>
       ) : !source ? (
-        <SetupNote before="The agent searches the source you choose in " section="jobs" after=", which is off. Choose one first." />
+        <SetupNote before="代理会搜索你在「" section="jobs" after="」中选择的来源，但该功能未开启。请先选择一个来源。" />
       ) : scoring.ready ? null : scoring.scorer === "JEV" ? (
-        <SetupNote before="The agent scores postings with Jev, which needs your TypeSafe key in " section="scoring" after="." />
+        <SetupNote before="代理使用 Jev 给职位评分，需要先在「" section="scoring" after="」中填写 TypeSafe 密钥。" />
       ) : (
-        <SetupNote before="The agent scores postings with the AI provider in " section="ai" after=", which isn't set up yet. Choose one first." />
+        <SetupNote before="代理使用「" section="ai" after="」中的 AI 提供商评分，但尚未配置。请先选择一个。" />
       )}
 
       <Card padding="none" className="px-7 py-4">
         <Toggle
-          label="Run the job agent"
+          label="运行求职代理"
           description={
             settings.enabled
               ? `On. It runs once a day after ${clock(settings.hour)} your time (${timeZone}), and you can run it now and then on the Agent screen.${
                   onlyWhileOpen ? " On this computer, only while Dossier is open: when it's closed at that hour, the run starts once you open it, the same day." : ""
                 }`
-              : "Off. Nothing is searched or scored until it's on."
+              : "已关闭。开启前不会搜索或评分任何职位。"
           }
           checked={settings.enabled}
           onCheckedChange={(enabled) => change({ enabled })}
@@ -120,7 +120,7 @@ export function AgentSection({
       <RecurringSearches initial={searches} suggestedQuery={suggestedQuery} sources={sources} countries={countries} profiles={profiles} />
 
       <Card padding="none" className="grid gap-x-[18px] gap-y-5 px-7 py-[26px] sm:grid-cols-2">
-        <Select label="Runs after" hint={`Your time (${timeZone})`} value={String(settings.hour)} onChange={(event) => change({ hour: Number(event.target.value) })}>
+        <Select label="运行时间" hint={`你的时区（${timeZone}）`} value={String(settings.hour)} onChange={(event) => change({ hour: Number(event.target.value) })}>
           {HOURS.map((hour) => (
             <option key={hour} value={hour}>
               {clock(hour)}
@@ -128,18 +128,18 @@ export function AgentSection({
           ))}
         </Select>
         <Select
-          label="Keep postings that cover"
-          hint="How much of what a posting asks for the profile must cover to wait in the queue. One that lists no requirements is never drafted on its own."
+          label="保留匹配度达到"
+          hint="职位要求中需被个人资料覆盖的比例，达到后才会进入队列。没有列出要求的职位不会自动起草。"
           value={settings.covers}
           onChange={(event) => change({ covers: event.target.value as Covers })}
         >
           {COVERS.map((value) => (
             <option key={value} value={value}>
-              {value === "any" ? "Any amount" : `${COVERS_LABELS[value]} of the requirements`.replace("All of them of the requirements", "All of the requirements")}
+              {value === "any" ? "任意比例" : `要求的 ${COVERS_LABELS[value]}`.replace("All of them of the requirements", "All of the requirements")}
             </option>
           ))}
         </Select>
-        <Select label="Postings scored per run" value={String(settings.maxScores)} onChange={(event) => change({ maxScores: Number(event.target.value) })}>
+        <Select label="每次评分的职位数" value={String(settings.maxScores)} onChange={(event) => change({ maxScores: Number(event.target.value) })}>
           {SCORE_COUNTS.map((count) => (
             <option key={count} value={count}>
               {count}
@@ -147,10 +147,10 @@ export function AgentSection({
           ))}
         </Select>
         <Select
-          label="Drafts per run, at most"
+          label="每次最多起草数"
           value={String(settings.maxDrafts)}
           disabled={!settings.autoDraft}
-          hint={settings.autoDraft ? undefined : "Turn on Prepare drafts on its own first"}
+          hint={settings.autoDraft ? undefined : "请先开启「自动准备草稿」"}
           onChange={(event) => change({ maxDrafts: Number(event.target.value) })}
         >
           {DRAFT_COUNTS.map((count) => (
@@ -161,11 +161,11 @@ export function AgentSection({
         </Select>
         <Toggle
           className="sm:col-span-2"
-          label="Prepare drafts on its own"
+          label="自动准备草稿"
           description={
             settings.autoDraft
               ? `For the best new postings of each run, up to ${plural(settings.maxDrafts, "draft", "drafts")}: a tailored resume and cover letter, waiting for your review.`
-              : "Off. You choose which postings get a draft with Prepare draft."
+              : "已关闭。你可以用「准备草稿」自行选择哪些职位要起草。"
           }
           checked={settings.autoDraft}
           onCheckedChange={(autoDraft) => change({ autoDraft })}

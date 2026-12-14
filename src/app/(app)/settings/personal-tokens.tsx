@@ -16,8 +16,8 @@ import { copyText } from "@/lib/copy-text";
 import { makePersonalToken, revokeToken } from "./actions";
 
 const ACCESS = [
-  { value: "write", label: "Read and write" },
-  { value: "read", label: "Read only" },
+  { value: "write", label: "读写" },
+  { value: "read", label: "只读" },
 ] as const;
 
 const expiryValue = (days: TokenExpiry) => (days === null ? "none" : String(days));
@@ -57,7 +57,7 @@ export function PersonalTokens({ initial }: { initial: PersonalTokenView[] }) {
     setName("");
   };
 
-  const copy = async (token: string) => toast((await copyText(token)) ? "Token copied." : "Couldn't copy it. Select the token and copy it instead.");
+  const copy = async (token: string) => toast((await copyText(token)) ? "令牌已复制。" : "无法复制。请手动选中令牌复制。");
 
   const revoke = async (token: PersonalTokenView) => {
     const result = toastResult(await track(revokeToken({ id: token.id })));
@@ -67,7 +67,7 @@ export function PersonalTokens({ initial }: { initial: PersonalTokenView[] }) {
   return (
     <Card className="flex flex-col gap-4">
       <div className="flex flex-col gap-1.5">
-        <h3 className="text-control font-medium">Personal tokens</h3>
+        <h3 className="text-control font-medium">个人令牌</h3>
         <p className="text-sm text-pretty text-muted">
           For a script, or an app that can&apos;t sign in the way Claude does. It sends the token to the address above with each request, as{" "}
           <code className="font-mono text-label">Authorization: Bearer</code> and the token. A read-only token can use only the tools that read. Each token is
@@ -80,7 +80,7 @@ export function PersonalTokens({ initial }: { initial: PersonalTokenView[] }) {
           <p className="text-sm font-medium">Copy the token for {made.name} now. It isn&apos;t shown again.</p>
           <div className="flex flex-wrap items-center gap-3">
             <code
-              aria-label="The new token"
+              aria-label="新令牌"
               className="min-w-0 flex-1 rounded-control border border-line-input bg-input px-3 py-2 font-mono text-[13px] select-all [overflow-wrap:anywhere]"
             >
               {made.token}
@@ -96,12 +96,12 @@ export function PersonalTokens({ initial }: { initial: PersonalTokenView[] }) {
       )}
 
       {tokens.length > 0 && (
-        <ul aria-label="Personal tokens" className="flex flex-col divide-y divide-line border-y border-line">
+        <ul aria-label="个人令牌" className="flex flex-col divide-y divide-line border-y border-line">
           {tokens.map((token) => (
             <li key={token.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5">
               <div className="flex min-w-0 flex-1 flex-col">
                 <span className="text-sm font-medium [overflow-wrap:anywhere]">{token.name}</span>
-                <span className="text-meta text-muted">{[token.readOnly ? "Read only" : "Read and write", token.expires, token.lastUsed].join(" · ")}</span>
+                <span className="text-meta text-muted">{[token.readOnly ? "只读" : "读写", token.expires, token.lastUsed].join(" · ")}</span>
               </div>
               <Button variant="text" size="sm" onClick={() => setRevoking(token)}>
                 Revoke <span className="sr-only">{token.name}</span>
@@ -113,9 +113,9 @@ export function PersonalTokens({ initial }: { initial: PersonalTokenView[] }) {
 
       <form className="flex flex-col gap-3" onSubmit={(event) => void make(event)}>
         <Input
-          label="Name"
-          hint="What it's for, such as the script's name."
-          placeholder="Morning script"
+          label="名称"
+          hint="用途说明，例如脚本名称。"
+          placeholder="例如：每日脚本"
           autoComplete="off"
           maxLength={TOKEN_NAME_MAX}
           value={name}
@@ -128,7 +128,7 @@ export function PersonalTokens({ initial }: { initial: PersonalTokenView[] }) {
             </span>
             <SegmentedControl aria-labelledby={accessId} options={ACCESS} value={access} onValueChange={setAccess} />
           </div>
-          <Select label="Expires after" value={expiryValue(expiry)} onChange={(event) => setExpiry(expiryOf(event.target.value))}>
+          <Select label="有效期" value={expiryValue(expiry)} onChange={(event) => setExpiry(expiryOf(event.target.value))}>
             {TOKEN_EXPIRIES.map((option) => (
               <option key={expiryValue(option.days)} value={expiryValue(option.days)}>
                 {option.label}
@@ -136,7 +136,7 @@ export function PersonalTokens({ initial }: { initial: PersonalTokenView[] }) {
             ))}
           </Select>
           <Button type="submit" variant="secondary" aria-disabled={making || undefined}>
-            {making ? "Making…" : "Make a token"}
+            {making ? "生成中…" : "生成令牌"}
           </Button>
         </div>
       </form>
@@ -147,8 +147,8 @@ export function PersonalTokens({ initial }: { initial: PersonalTokenView[] }) {
           if (!open) setRevoking(null);
         }}
         title={`Revoke “${revoking?.name ?? ""}”?`}
-        description="Whatever uses it can't connect to Dossier with it any more. A revoked token can't be brought back: make a new one instead."
-        confirmLabel="Revoke token"
+        description="使用它的程序将无法再连接 Dossier。已撤销的令牌无法恢复，请重新生成一个。"
+        confirmLabel="撤销令牌"
         onConfirm={() => {
           if (revoking) void revoke(revoking);
         }}

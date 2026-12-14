@@ -78,7 +78,7 @@ export function RecurringSearches({ initial, suggestedQuery, sources, countries,
           <Toggle
             label={<span className="[overflow-wrap:anywhere]">{search.name}</span>}
             aria-label={controlName(search, index)}
-            description={search.enabled ? "Enabled" : "Disabled"}
+            description={search.enabled ? "已启用" : "已停用"}
             checked={search.enabled}
             disabled={pending || editing !== null}
             onCheckedChange={(enabled) => toggle(search, enabled)}
@@ -87,8 +87,8 @@ export function RecurringSearches({ initial, suggestedQuery, sources, countries,
             Preview {controlName(search, index)} in Find jobs
           </Link>
           <p className="text-meta text-muted break-words">
-            {search.query.keywords}{search.query.place ? ` · ${search.query.place}` : ""} · {search.query.country.toUpperCase() || "Choose a country"}
-            {profiles.length > 1 && ` · ${search.allProfiles ? "All profiles" : (profiles.find((profile) => profile.id === search.profileId) ?? profiles[0]).name}`}
+            {search.query.keywords}{search.query.place ? ` · ${search.query.place}` : ""} · {search.query.country.toUpperCase() || "选择国家"}
+            {profiles.length > 1 && ` · ${search.allProfiles ? "所有档案" : (profiles.find((profile) => profile.id === search.profileId) ?? profiles[0]).name}`}
           </p>
           <div className="flex flex-wrap gap-2">
             <Button variant="secondary" size="sm" aria-label={`Edit ${controlName(search, index)}`} disabled={pending || editing !== null} onClick={() => setEditing(search)}>
@@ -137,8 +137,8 @@ export function RecurringSearches({ initial, suggestedQuery, sources, countries,
       open={deleting !== null}
       onOpenChange={(open) => !open && setDeleting(null)}
       title={`Delete “${deleting?.name ?? "search"}”?`}
-      description="Existing candidates and their historical search labels stay in the review queue. This does not delete saved postings or applications."
-      confirmLabel="Delete search"
+      description="已有候选职位及其历史搜索标签会留在审核队列中。这不会删除已收藏的职位或申请。"
+      confirmLabel="删除搜索"
       onConfirm={() => {
         if (!deleting) return;
         const id = deleting.id;
@@ -178,7 +178,7 @@ function SearchEditor({ search, suggestedQuery, sort, sources, countries, profil
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const patch = (change: Partial<SearchQuery>) => setQuery((current) => ({ ...current, ...change }));
-  return <form aria-label={search ? `Edit ${search.name}` : "New recurring search"} className="flex flex-col gap-4 border-t border-line pt-4" onSubmit={(event) => {
+  return <form aria-label={search ? `编辑 ${search.name}` : "新建定期搜索"} className="flex flex-col gap-4 border-t border-line pt-4" onSubmit={(event) => {
     event.preventDefault();
     const input = { name, query, enabled, sort: search?.sort ?? sort, profileId, allProfiles };
     const parsed = agentSearchInputSchema.safeParse(input);
@@ -187,7 +187,7 @@ function SearchEditor({ search, suggestedQuery, sort, sources, countries, profil
       return;
     }
     if (enabled && !query.country) {
-      setError("Choose a country for an enabled search.");
+      setError("请为已启用的搜索选择国家。");
       return;
     }
     setError(null);
@@ -198,15 +198,15 @@ function SearchEditor({ search, suggestedQuery, sort, sources, countries, profil
     });
   }}>
     <fieldset disabled={pending} className="flex min-w-0 flex-col gap-4">
-      <legend className="mb-3 text-field font-medium">{search ? "Edit search" : "Add recurring search"}</legend>
-       <Input label="Search name" value={name} maxLength={100} autoFocus onChange={(event) => setName(event.target.value)} />
+      <legend className="mb-3 text-field font-medium">{search ? "编辑搜索" : "添加定期搜索"}</legend>
+       <Input label="搜索名称" value={name} maxLength={100} autoFocus onChange={(event) => setName(event.target.value)} />
        {profiles.length > 1 && (
          <Select
-           label="Profile"
+           label="档案"
            hint={
              allProfiles
-               ? "Scores each posting once per profile, so 3 profiles cost 3 times as much. Drafts use the profile that scored best."
-               : "It scores and drafts with this profile. Choosing one fills in its levels and where it wants to work; change them as you like."
+               ? "每个职位会按每个档案各评分一次，因此 3 个档案的成本是 3 倍。草稿使用评分最高的档案。"
+               : "使用这个档案进行评分和起草。选择后会自动填入职级和工作地点，可以随意修改。"
            }
            value={allProfiles ? "all" : (profileId ?? "")}
            onChange={(event) => {
@@ -221,18 +221,18 @@ function SearchEditor({ search, suggestedQuery, sort, sources, countries, profil
                {profile.name}
              </option>
            ))}
-           <option value="all">All profiles</option>
+           <option value="all">所有档案</option>
          </Select>
        )}
        <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
          <SearchFields value={query} onChange={patch} sources={sources} countries={countries} />
        </div>
       <RemoteOnlyField value={query} onChange={patch} sources={sources} />
-      <Toggle label="Enable this search" checked={enabled} onCheckedChange={setEnabled} />
+      <Toggle label="启用此搜索" checked={enabled} onCheckedChange={setEnabled} />
        {error && <p role="alert" className="text-meta text-error">{error}</p>}
        <div className="flex flex-wrap gap-2">
-         <Button type="submit">{pending ? "Saving…" : "Save search"}</Button>
-         <Button type="button" variant="secondary" onClick={onCancel}>Cancel</Button>
+         <Button type="submit">{pending ? "保存中…" : "保存搜索"}</Button>
+         <Button type="button" variant="secondary" onClick={onCancel}>取消</Button>
        </div>
     </fieldset>
   </form>;

@@ -56,11 +56,11 @@ async function send(file: File, preview: boolean): Promise<{ ok: true; data: Rec
       body: file,
     });
     const body = (await response.json().catch(() => null)) as Record<string, unknown> | null;
-    if (response.status === 413) return { ok: false, error: typeof body?.error === "string" ? body.error : "That file is too big for this server to accept." };
-    if (!response.ok || !body) return { ok: false, error: typeof body?.error === "string" ? body.error : "The import didn't work. Try again." };
+    if (response.status === 413) return { ok: false, error: typeof body?.error === "string" ? body.error : "这个文件太大，服务器无法接受。" };
+    if (!response.ok || !body) return { ok: false, error: typeof body?.error === "string" ? body.error : "导入没有成功，请重试。" };
     return { ok: true, data: body };
   } catch {
-    return { ok: false, error: "You seem to be offline. Try again when you're connected." };
+    return { ok: false, error: "你似乎离线了。请联网后重试。" };
   }
 }
 
@@ -93,10 +93,10 @@ export function DataSection({
 
   // E10-5: follow the zip; when it's ready, offer it.
   const zip = useJob<ZipResult>(zipJob, 0, (job: JobView<ZipResult>) => {
-    if (job.status === "FAILED") toast(job.error ?? "The zip couldn't be made. Try again.");
+    if (job.status === "FAILED") toast(job.error ?? "无法生成压缩包，请重试。");
     if (job.status === "DONE" && job.result) {
       toast(`${job.result.fileName} is ready.`, {
-        action: { label: "Download", onClick: () => downloadFrom(`/api/downloads/${job.id}`) },
+        action: { label: "下载", onClick: () => downloadFrom(`/api/downloads/${job.id}`) },
       });
     }
   });
@@ -116,7 +116,7 @@ export function DataSection({
 
   const runImport = async (file: File) => {
     setImporting(true);
-    toast("Backing up your data, then importing…");
+    toast("正在备份你的数据，然后导入…");
     const result = await send(file, false);
     setImporting(false);
     if (!result.ok) return toast(result.error);
@@ -156,14 +156,14 @@ export function DataSection({
 
   return (
     <>
-      <SettingsSectionIntro title="Data and backups">
+      <SettingsSectionIntro title="数据与备份">
         Everything you enter lives in one database on your server, and nothing is sold: there&apos;s no one to sell it to. What leaves it goes to
         the AI provider and job source you choose, Google if you connect Gmail, and the daily usage ping and update check (see About).
       </SettingsSectionIntro>
       <Card padding="none" className="flex flex-col px-7 pt-1.5 pb-2.5">
         <DataRow
-          title="Export everything"
-          description="Profile, applications, documents and themes in one JSON file. Handy for backups or moving servers."
+          title="导出全部数据"
+          description="把个人资料、申请、文档和主题导出为一个 JSON 文件，方便备份或迁移服务器。"
           action={
             <DownloadPdfButton
               variant="secondary"
@@ -179,23 +179,23 @@ export function DataSection({
           {hasApiKey && (
             <Checkbox
               className="pt-1"
-              label="Include my API keys"
+              label="包含我的 API 密钥"
               checked={includeKey}
               onChange={(event) => setIncludeKey(event.target.checked)}
               hint={
                 includeKey
-                  ? "Your API keys (AI provider and job search) go into the file in plain text, so anyone with the file can use them. Keep it somewhere safe."
-                  : "Left out by default: another server couldn't read the encrypted copy anyway."
+                  ? "你的 API 密钥（AI 提供商和职位搜索）会以明文写入文件，任何拿到文件的人都能使用。请妥善保管。"
+                  : "默认不包含：其他服务器也无法读取加密副本。"
               }
             />
           )}
         </DataRow>
         <DataRow
-          title="Download all PDFs"
-          description="Every tailored resume and cover letter, zipped and sorted by company."
+          title="下载所有 PDF"
+          description="将所有定制简历和求职信打包下载，按公司分类。"
           action={
             <Button variant="secondary" size="sm" aria-disabled={zipping || undefined} onClick={() => !zipping && void zipAll()}>
-              {zipping ? "Zipping…" : "Download"}
+              {zipping ? "正在打包…" : "下载"}
             </Button>
           }
         >
@@ -213,8 +213,8 @@ export function DataSection({
           )}
         </DataRow>
         <DataRow
-          title="Import"
-          description="Restore from an export file. Your current data is backed up first."
+          title="导入"
+          description="从导出文件恢复。当前数据会先备份。"
           action={
             <>
               <input
@@ -227,17 +227,17 @@ export function DataSection({
                 onChange={(event) => void chooseFile(event.target.files?.[0])}
               />
               <Button variant="secondary" size="sm" aria-disabled={importing || undefined} onClick={() => !importing && fileInput.current?.click()}>
-                {importing ? "Importing…" : "Choose file"}
+                {importing ? "正在导入…" : "选择文件"}
               </Button>
             </>
           }
         />
         <DataRow
-          title="Keep task data for"
-          description="What the AI was given and wrote for a task: a posting, your resume's text, drafts you didn't turn into an application. It's kept for reloads and Undo, then deleted. Applications keep their own documents until you delete them."
+          title="任务数据保留时长"
+          description="AI 在任务中收到的内容和写出的内容：职位描述、简历文本、未转成申请的草稿。保留用于刷新和撤销，之后删除。申请会保留自己的文档，直到你删除。"
           action={
             <Select
-              aria-label="Keep task data for"
+              aria-label="任务数据保留时长"
               value={retention}
               onChange={(event) => changeRetention(Number(event.target.value))}
             >
@@ -251,13 +251,13 @@ export function DataSection({
         />
         <div className="flex flex-col gap-2 border-t border-line py-4">
           <Toggle
-            label="Nightly backups"
+            label="夜间自动备份"
             description={
               nightly
                 ? `Kept for ${backups.retentionDays} days in ${backups.dir}. ${
-                    backups.lastRun ? `Last one ran ${backups.lastRun}.` : "The first one runs tonight at 03:00."
+                    backups.lastRun ? `上次运行：${backups.lastRun}。` : "第一次将在今晚 03:00 运行。"
                   }${backups.onlyWhileOpen ? " On this computer, they only run while Dossier is open: a night it was closed is made up soon after you open it." : ""}`
-                : "Off. You'll only have what you export yourself."
+                : "已关闭。你只能保留自己导出的数据。"
             }
             checked={nightly}
             onCheckedChange={switchBackups}
@@ -274,7 +274,7 @@ export function DataSection({
         <ConfirmDialog
           open
           onOpenChange={(open) => !open && setPreview(null)}
-          title="Replace everything with this export?"
+          title="用这个导出文件替换全部数据？"
           description={
             <>
               The file, exported {new Date(preview.exportedAt).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}, has{" "}
@@ -282,7 +282,7 @@ export function DataSection({
               backed up first.
             </>
           }
-          confirmLabel="Import and replace"
+          confirmLabel="导入并替换"
           onConfirm={() => void runImport(preview.file)}
         />
       )}
@@ -326,7 +326,7 @@ function DangerZone() {
   const ready = typed === CONFIRMATION;
 
   const deleteAll = async () => {
-    if (!ready) return toast("Type DELETE in capitals to confirm.");
+    if (!ready) return toast("请输入大写的 DELETE 以确认。");
     setDeleting(true);
     // On success the action takes you to the empty dashboard.
     const result = await deleteEverything({ confirm: CONFIRMATION });
@@ -351,8 +351,8 @@ function DangerZone() {
       {confirming ? (
         <div className="flex flex-wrap items-center gap-2">
           <input
-            aria-label="Type DELETE to confirm"
-            placeholder="Type DELETE to confirm"
+            aria-label="输入 DELETE 以确认"
+            placeholder="输入 DELETE 以确认"
             // Opened on request, so the box takes focus.
             autoFocus
             autoComplete="off"

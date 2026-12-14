@@ -53,12 +53,12 @@ const OTHER_MODEL = "__other";
 const looksLikeUrl = (value: string) => /^https?:\/\/\S+$/i.test(value.trim());
 
 /** Under each provider's name (E34-4, ST3): where it runs. */
-const WHERE_WORDS = { computer: "On your hardware", network: "On your hardware", hosted: "Hosted" } as const;
+const WHERE_WORDS = { computer: "在你的机器上", network: "在你的机器上", hosted: "托管" } as const;
 
 function whereLine(provider: AiProvider, baseUrl: string, chosen: boolean): string {
-  if (provider === "MISTRAL") return "Hosted, in the EU";
+  if (provider === "MISTRAL") return "托管，位于欧盟";
   // An OpenAI-compatible server is either, by its address; until it's chosen, it could be.
-  if (provider === "OPENAI" && !chosen) return "Hosted or yours, by its address";
+  if (provider === "OPENAI" && !chosen) return "托管或自建，取决于地址";
   return WHERE_WORDS[whereItRuns(provider, baseUrl)];
 }
 
@@ -68,7 +68,7 @@ const savedConnection = (initial: AiSettingsView): Connection =>
     ? { status: "untested" }
     : initial.test.ok
       ? { status: "connected", model: initial.model, seconds: initial.test.seconds ?? 0, at: initial.test.at }
-      : { status: "failed", message: initial.test.error ?? "The connection test failed.", at: initial.test.at };
+      : { status: "failed", message: initial.test.error ?? "连接测试失败。", at: initial.test.at };
 
 /**
  * Settings → AI provider (E6-3, SET-1, SET-2, E34-4). Each field saves on
@@ -131,7 +131,7 @@ export function AiProviderSection({ initial, scoring }: { initial: AiSettingsVie
     if (result.ok) {
       setKeyState(result.data.keyState);
       setKeyEnding(result.data.keyEnding);
-      if (result.data.keyRemoved) toast("The saved key was for another server, so it's removed. Enter the key for this one.");
+      if (result.data.keyRemoved) toast("已保存的密钥属于另一个服务器，因此已移除。请输入这个服务器的密钥。");
       // A different server may offer different models.
       const server = `${value.provider} ${value.baseUrl}`;
       if (server !== savedServer.current) {
@@ -211,13 +211,13 @@ export function AiProviderSection({ initial, scoring }: { initial: AiSettingsVie
   return (
     <>
       {!scoring && (
-        <SettingsSectionIntro title="AI provider">
+        <SettingsSectionIntro title="AI 提供商">
           The model that reads postings and writes your documents. A local one keeps everything on your hardware.
         </SettingsSectionIntro>
       )}
 
       <RadioGroup.Root
-        aria-label={scoring ? "Scoring provider" : "Provider"}
+        aria-label={scoring ? "评分提供商" : "提供商"}
         value={provider}
         onValueChange={(value) => chooseProvider(value as AiProvider)}
         className="grid grid-cols-1 gap-3 @md:grid-cols-2 @3xl:grid-cols-3"
@@ -251,7 +251,7 @@ export function AiProviderSection({ initial, scoring }: { initial: AiSettingsVie
       <Card className="grid grid-cols-1 gap-x-[18px] gap-y-5 sm:grid-cols-2">
         <Input
           className="sm:col-span-2"
-          label="Server address"
+          label="服务器地址"
           inputClassName="font-mono text-[13.5px]"
           value={baseUrl}
           placeholder={option.urlPlaceholder}
@@ -267,14 +267,14 @@ export function AiProviderSection({ initial, scoring }: { initial: AiSettingsVie
           }}
           hint={
             urlLeft && baseUrl.trim() && !looksLikeUrl(baseUrl)
-              ? "Start the address with http:// or https://."
+              ? "地址请以 http:// 或 https:// 开头。"
               : option.urlHint
           }
         />
 
         <div className="flex flex-col gap-2.5">
           <Select
-            label="Model"
+            label="模型"
             value={otherModel ? OTHER_MODEL : model}
             onChange={(event) => {
               if (event.target.value === OTHER_MODEL) {
@@ -288,17 +288,17 @@ export function AiProviderSection({ initial, scoring }: { initial: AiSettingsVie
             }}
             hint={!modelList.loading && modelList.problem ? `Couldn't list the models: ${modelList.problem}` : undefined}
           >
-            {!model && !otherModel && <option value="">{modelList.loading ? "Loading models…" : "Choose a model"}</option>}
+            {!model && !otherModel && <option value="">{modelList.loading ? "正在加载模型…" : "选择模型"}</option>}
             {models.map((name) => (
               <option key={name} value={name}>
                 {name}
               </option>
             ))}
-            <option value={OTHER_MODEL}>Other model…</option>
+            <option value={OTHER_MODEL}>其他模型…</option>
           </Select>
           {otherModel && (
             <Input
-              label="Model name"
+              label="模型名称"
               value={model}
               placeholder="e.g. llama3.1:8b"
               spellCheck={false}
@@ -321,7 +321,7 @@ export function AiProviderSection({ initial, scoring }: { initial: AiSettingsVie
               </span>
               <div className="flex items-center gap-2 rounded-control border border-line-input bg-input py-1 pr-1 pl-3">
                 <span className="min-w-0 flex-1 truncate font-mono text-[13.5px]">
-                  {keyState === "env" ? "From DOSSIER_AI_KEY" : keyEnding ? <><span aria-hidden="true">••••••••</span><span className="sr-only">Saved, ending in </span>{keyEnding}</> : "Saved"}
+                  {keyState === "env" ? "来自 DOSSIER_AI_KEY" : keyEnding ? <><span aria-hidden="true">••••••••</span><span className="sr-only">已保存，末尾为 </span>{keyEnding}</> : "已保存"}
                 </span>
                 <Button variant="text" size="sm" onClick={() => setReplacingKey(true)}>
                   Replace
@@ -342,7 +342,7 @@ export function AiProviderSection({ initial, scoring }: { initial: AiSettingsVie
                 autoComplete="off"
                 autoFocus={replacingKey}
                 value={keyInput}
-                placeholder={replacingKey ? "Type the new key" : "Stored encrypted on your server"}
+                placeholder={replacingKey ? "输入新密钥" : "已加密存储在你的服务器上"}
                 error={keyState === "unreadable" ? API_KEY_UNREADABLE : undefined}
                 onChange={(event) => setKeyInput(event.target.value)}
                 onBlur={() => {
@@ -383,31 +383,31 @@ export function AiProviderSection({ initial, scoring }: { initial: AiSettingsVie
         ) : (
           <div className="flex flex-col gap-[7px]">
             <span className="text-label text-muted">API key</span>
-            <p className="py-[11px] text-sm text-muted">Not needed for a local model</p>
+            <p className="py-[11px] text-sm text-muted">本地模型不需要</p>
           </div>
         )}
 
         {/* Thinking (E37-7, public issue 181), where Dossier can't tell the server's own way of switching it off. Shared, like the timeout. */}
         {!scoring && takesThinking(provider) && (
           <Select
-            label="Thinking"
+            label="思考"
             value={thinking}
             hint={
               thinking === "off"
-                ? "The model is asked to answer without thinking first. An instruction the server refuses is left out."
-                : "As the server decides. Choose Off when a thinking model's answers get cut off, or take too long."
+                ? "要求模型先思考再回答。服务器拒绝的指令会被省略。"
+                : "由服务器决定。如果思考模型的回答被截断或太慢，可以选择关闭。"
             }
             onChange={(event) => void chooseThinking(event.target.value as Thinking)}
           >
-            <option value="auto">Automatic</option>
-            <option value="off">Off</option>
+            <option value="auto">自动</option>
+            <option value="off">关闭</option>
           </Select>
         )}
 
         {/* The timeout is shared, so only the main section has it. */}
         {!scoring && (
           <Input
-            label="Timeout, in seconds"
+            label="超时时间（秒）"
             type="text"
             inputMode="numeric"
             autoComplete="off"
@@ -460,14 +460,14 @@ export function ScoringProviderSwitch({ initial }: { initial: AiSettingsView | n
   return (
     <>
       <Toggle
-        label="Use a different model for scoring"
-        description="Only scores postings, when Settings → Scoring is on Your AI model. Documents are still written by the model above, and the timeout is shared."
+        label="使用其他模型进行评分"
+        description="仅当「设置 → 评分」选择「你的 AI 模型」时，用于给职位评分。文档仍由上面的模型撰写，超时时间共用。"
         checked={view !== null}
         onCheckedChange={(on) => void toggle(on)}
       />
       {/* A region of its own, so its fields aren't taken for the main provider's, which have the same names. */}
       {view && (
-        <section aria-label="The model for scoring" className="flex flex-col gap-6">
+        <section aria-label="评分模型" className="flex flex-col gap-6">
           <AiProviderSection initial={view} scoring />
         </section>
       )}
@@ -493,10 +493,10 @@ function ConnectionStatus({ connection, onTest }: { connection: Connection; onTe
     return (
       <div className="flex flex-wrap items-center gap-3.5 pt-1">
         <Button variant="secondary" onClick={onTest} disabled={testing}>
-          {testing ? "Testing…" : "Test connection"}
+          {testing ? "测试中…" : "测试连接"}
         </Button>
         <p role="status" className="text-control text-muted">
-          {testing ? "Sending a short test prompt…" : "Not tested since your last change"}
+          {testing ? "正在发送一条简短的测试提示…" : "自上次修改后尚未测试"}
         </p>
       </div>
     );

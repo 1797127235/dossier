@@ -60,7 +60,7 @@ export function ScoringSection({ initial, scoringModel = null }: { initial: Scor
 
   return (
     <>
-      <SettingsSectionIntro title="Scoring">
+      <SettingsSectionIntro title="评分">
         Which model judges how well a posting fits a profile, for Score in Positions, New application and the job agent. Every model answers the same questions,
         and Dossier adds the answers up the same way. Drafts are always written by your AI model. What it finds shows as the requirements a posting covers, which
         sorts and filters, and as a fit estimate out of 100 beside it: the answers added up, with the part each gave. It&apos;s the model&apos;s estimate of
@@ -68,7 +68,7 @@ export function ScoringSection({ initial, scoringModel = null }: { initial: Scor
       </SettingsSectionIntro>
 
       <RadioGroup.Root
-        aria-label="Score postings with"
+        aria-label="职位评分使用"
         value={view.scorer}
         onValueChange={(value) => void choose(value as Scorer)}
         className="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-3"
@@ -108,7 +108,7 @@ export function ScoringSection({ initial, scoringModel = null }: { initial: Scor
         model={
           view.scorer === "OPENROUTER" ? (
             <Input
-              label="Model"
+              label="模型"
               hint={`An OpenRouter model that answers in JSON, by its id. Empty for ${OPENROUTER_SCORING_MODEL}.`}
               defaultValue={view.openrouterModel === OPENROUTER_SCORING_MODEL ? "" : view.openrouterModel}
               placeholder={OPENROUTER_SCORING_MODEL}
@@ -158,7 +158,7 @@ function ChosenModel({
           <KeyField label={info.key.label} keyState={keyState ?? "none"} envName={info.key.envName ?? ""} getKey={info.key.getKey} onSave={onSaveKey} />
         ) : (
           <p className="text-sm text-muted">
-            {scoringModel ? `Scores with ${scoringModel}, set in` : "It uses the model chosen in"}{" "}
+            {scoringModel ? `使用 ${scoringModel} 评分，设置位于` : "它使用此处选择的模型："}{" "}
             <Link href="/settings?section=ai" className="underline underline-offset-2 hover:text-ink">
               Settings → AI provider
             </Link>
@@ -168,7 +168,7 @@ function ChosenModel({
         {model}
         <div className="flex flex-wrap items-center gap-3.5 pt-1">
           <Button variant="secondary" onClick={onTest} disabled={connection.status === "testing"}>
-            {connection.status === "testing" ? "Testing…" : "Test connection"}
+            {connection.status === "testing" ? "测试中…" : "测试连接"}
           </Button>
           <ConnectionStatus connection={connection} testing={info.testing} />
         </div>
@@ -185,7 +185,7 @@ function ConnectionStatus({ connection, testing }: { connection: Connection; tes
         ? ["bg-error", "text-error", connection.message]
         : connection.status === "testing"
           ? ["bg-status-offer", "text-muted", testing]
-          : ["bg-faint", "text-muted", "Not tested since your last change · a test costs a few dozen tokens"];
+          : ["bg-faint", "text-muted", "自上次修改后尚未测试 · 一次测试消耗几十个 token"];
   return (
     <p role="status" className={cn("flex items-center gap-2 text-control", text)}>
       <span aria-hidden className={cn("size-2 flex-none rounded-full", dot)} />

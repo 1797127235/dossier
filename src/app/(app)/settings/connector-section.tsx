@@ -49,7 +49,7 @@ export function ConnectorSection({
     if (!result.ok) setOn(!next);
   };
 
-  const copy = async () => toast((await copyText(address)) ? "Address copied." : "Couldn't copy it. Select the address and copy it instead.");
+  const copy = async () => toast((await copyText(address)) ? "地址已复制。" : "无法复制。请手动选中地址复制。");
 
   const addRedirect = async () => {
     const uri = draft.trim();
@@ -72,7 +72,7 @@ export function ConnectorSection({
 
   return (
     <>
-      <SettingsSectionIntro title="MCP connector">
+      <SettingsSectionIntro title="MCP 连接器">
         Use Dossier from AI apps that speak MCP: Claude, in chats on claude.ai, in the Desktop and mobile apps and in its command-line app, or another app such as
         n8n. They can search for jobs, read your profile and applications, and save the applications and fit scores they write. They never send or delete anything.
       </SettingsSectionIntro>
@@ -86,11 +86,11 @@ export function ConnectorSection({
 
       <Card padding="none" className="px-7 py-4">
         <Toggle
-          label="Let apps connect"
+          label="允许应用连接"
           description={
             on
-              ? "On. Apps connect at the address below, once you've signed in to Dossier and allowed them."
-              : "Off. The connector's addresses aren't open on this server."
+              ? "已开启。应用通过下方地址连接，前提是你已登录 Dossier 并允许。"
+              : "已关闭。此服务器未开放连接器地址。"
           }
           checked={on}
           onCheckedChange={(checked) => void turn(checked)}
@@ -101,7 +101,7 @@ export function ConnectorSection({
         <>
           <Card className="flex flex-col gap-4">
             <div className="flex flex-col gap-[7px]">
-              <span className="text-label text-muted">Address to add in an app</span>
+              <span className="text-label text-muted">在应用中添加的地址</span>
               <div className="flex flex-wrap items-center gap-3">
                 <code className="min-w-0 flex-1 rounded-control border border-line-input bg-input px-3 py-2 font-mono text-[13px] [overflow-wrap:anywhere]">
                   {address}
@@ -111,16 +111,16 @@ export function ConnectorSection({
                 </Button>
               </div>
             </div>
-            <h3 className="text-control font-medium">In Claude</h3>
+            <h3 className="text-control font-medium">在 Claude 中</h3>
             <ol className="flex list-decimal flex-col gap-1.5 pl-5 text-sm text-pretty">
               <li>
-                Open <strong>Settings → Connectors</strong> and choose <strong>Add custom connector</strong>.
+                打开 <strong>设置 → 连接器</strong>，选择 <strong>添加自定义连接器</strong>。
               </li>
               <li>
-                Name it <strong>Dossier</strong>, paste the address and press <strong>Add</strong>, then <strong>Connect</strong>.
+                命名为 <strong>Dossier</strong>，粘贴地址并点击 <strong>添加</strong>，然后点击 <strong>连接</strong>。
               </li>
               <li>
-                Claude opens Dossier: sign in if it asks, check what Claude may do, and press <strong>Allow</strong>.
+                Claude 会打开 Dossier：如有提示请登录，确认 Claude 的权限，然后点击 <strong>允许</strong>。
               </li>
             </ol>
             <p className="text-meta text-muted">
@@ -129,7 +129,7 @@ export function ConnectorSection({
             </p>
             {!publicHttps && (
               <p role="note" className="rounded-card bg-warning-surface px-4 py-3 text-meta text-warning">
-                {local ? "This is a local address. " : "This address isn't HTTPS. "}
+                {local ? "这是本地地址。" : "此地址不是 HTTPS。"}
                 Claude on the web, Desktop and mobile, and apps in the cloud such as n8n Cloud, reach Dossier from their own servers, so they need a public HTTPS
                 address (set <code className="font-mono text-label">DOSSIER_PUBLIC_URL</code> if Dossier is reached at another one). Claude&apos;s command-line
                 app on the computer Dossier runs on can use this one.
@@ -139,14 +139,14 @@ export function ConnectorSection({
 
           <Card className="flex flex-col gap-4">
             <div className="flex flex-col gap-1.5">
-              <h3 className="text-control font-medium">Other apps</h3>
+              <h3 className="text-control font-medium">其他应用</h3>
               <p className="text-sm text-pretty text-muted">
                 After you allow an app, Dossier sends you back to the app&apos;s own address. Claude&apos;s are known; for any other app, add its address here
                 exactly as the app shows it (n8n calls it the OAuth Redirect URL). Whoever uses an app you add can read and change your Dossier through it.
               </p>
             </div>
             {redirects.length > 0 && (
-              <ul aria-label="Apps' callback addresses" className="flex flex-col gap-2">
+              <ul aria-label="应用的回调地址" className="flex flex-col gap-2">
                 {redirects.map((uri) => (
                   <li key={uri} className="flex flex-wrap items-center gap-3">
                     <code className="min-w-0 flex-1 font-mono text-[13px] [overflow-wrap:anywhere]">{uri}</code>
@@ -159,7 +159,7 @@ export function ConnectorSection({
             )}
             <div className="flex flex-wrap items-end gap-3">
               <Input
-                label="Callback address"
+                label="回调地址"
                 className="min-w-0 flex-1"
                 inputClassName="font-mono text-[13.5px]"
                 placeholder="https://your-app.example/oauth/callback"

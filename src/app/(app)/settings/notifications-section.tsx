@@ -42,7 +42,7 @@ export function NotificationsSection({ initial }: { initial: NotificationsView }
 
   return (
     <>
-      <SettingsSectionIntro title="Notifications">
+      <SettingsSectionIntro title="通知">
         Dossier tells you when something happens, such as the job agent finishing a run, by email, a webhook or ntfy. Messages never carry your profile, documents, postings&apos; text or mail.
       </SettingsSectionIntro>
 
@@ -50,7 +50,7 @@ export function NotificationsSection({ initial }: { initial: NotificationsView }
         <h3 id="channels-heading" className="text-field font-medium">
           Channels
         </h3>
-        {channels.length === 0 && editing === null && <p className="text-sm text-muted">No channels yet. Add one to start getting messages.</p>}
+        {channels.length === 0 && editing === null && <p className="text-sm text-muted">还没有通知渠道。添加一个即可开始接收消息。</p>}
         {channels.map((channel) =>
           editing !== "new" && editing?.id === channel.id ? (
             <ChannelForm
@@ -140,7 +140,7 @@ function ChannelForm({ channel, onSaved, onCancel }: { channel: ChannelView | nu
   return (
     <Card>
       <form
-        aria-label={channel ? `Edit ${channel.name}` : "New channel"}
+        aria-label={channel ? `编辑 ${channel.name}` : "新渠道"}
         className="flex flex-col gap-4"
         onSubmit={(event) => {
           event.preventDefault();
@@ -156,38 +156,38 @@ function ChannelForm({ channel, onSaved, onCancel }: { channel: ChannelView | nu
             <p className="text-meta text-muted">{CHANNEL_INFO[draft.type].hint}</p>
           </div>
         )}
-        <Input label="Name" hint="What the grid calls it." value={draft.name} maxLength={60} onChange={(event) => patch({ name: event.target.value })} />
+        <Input label="名称" hint="列表中显示的名称。" value={draft.name} maxLength={60} onChange={(event) => patch({ name: event.target.value })} />
         {draft.type === "EMAIL" && (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Input label="SMTP server" placeholder="smtp.example.com" value={draft.host} onChange={(event) => patch({ host: event.target.value })} />
-            <Input label="Port" inputMode="numeric" hint="587 for STARTTLS, 465 for TLS." value={draft.port} onChange={(event) => patch({ port: event.target.value })} />
-            <Input label="User" autoComplete="off" value={draft.user} onChange={(event) => patch({ user: event.target.value })} />
-            <Input label="From" type="email" placeholder="dossier@example.com" value={draft.from} onChange={(event) => patch({ from: event.target.value })} />
+            <Input label="SMTP 服务器" placeholder="smtp.example.com" value={draft.host} onChange={(event) => patch({ host: event.target.value })} />
+            <Input label="端口" inputMode="numeric" hint="STARTTLS 用 587，TLS 用 465。" value={draft.port} onChange={(event) => patch({ port: event.target.value })} />
+            <Input label="用户名" autoComplete="off" value={draft.user} onChange={(event) => patch({ user: event.target.value })} />
+            <Input label="发件人" type="email" placeholder="dossier@example.com" value={draft.from} onChange={(event) => patch({ from: event.target.value })} />
             <Input label="To" type="email" placeholder="you@example.com" value={draft.to} onChange={(event) => patch({ to: event.target.value })} />
           </div>
         )}
         {draft.type === "WEBHOOK" && (
           <Input
-            label="Address"
+            label="地址"
             placeholder="https://n8n.example.com/webhook/…"
-            hint="Each event goes there as JSON, with an X-Dossier-Signature header made with a secret Dossier makes. Addresses on your own network work too."
+            hint="每个事件以 JSON 发送，并带有 Dossier 生成的 X-Dossier-Signature 签名头。局域网地址也可以。"
             value={draft.url}
             onChange={(event) => patch({ url: event.target.value })}
           />
         )}
         {draft.type === "NTFY" && (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Input label="Server" hint="ntfy.sh, or your own server." value={draft.server} onChange={(event) => patch({ server: event.target.value })} />
-            <Input label="Topic" autoComplete="off" value={draft.topic} onChange={(event) => patch({ topic: event.target.value })} />
+            <Input label="服务器" hint="ntfy.sh，或你自己的服务器。" value={draft.server} onChange={(event) => patch({ server: event.target.value })} />
+            <Input label="主题" autoComplete="off" value={draft.topic} onChange={(event) => patch({ topic: event.target.value })} />
           </div>
         )}
         {secretLabel && (
           <Input
-            label={draft.type === "NTFY" ? `${secretLabel} (optional)` : secretLabel}
+            label={draft.type === "NTFY" ? `${secretLabel}（可选）` : secretLabel}
             type="password"
             autoComplete="off"
-            placeholder={channel?.hasSecret ? "Saved · type a new one to replace it" : undefined}
-            hint="Stored encrypted on your server, and never shown again."
+            placeholder={channel?.hasSecret ? "已保存 · 输入新值可替换" : undefined}
+            hint="会加密存储在你的服务器上，之后不再显示。"
             value={draft.secret}
             onChange={(event) => patch({ secret: event.target.value })}
           />
@@ -204,7 +204,7 @@ function ChannelForm({ channel, onSaved, onCancel }: { channel: ChannelView | nu
         )}
         <div className="flex gap-2">
           <Button type="submit" aria-disabled={saving || undefined}>
-            {saving ? "Saving…" : channel ? "Save channel" : "Add channel"}
+            {saving ? "保存中…" : channel ? "保存渠道" : "添加渠道"}
           </Button>
           <Button type="button" variant="secondary" onClick={onCancel}>
             Cancel
@@ -246,8 +246,8 @@ function ChannelCard({
     const result = toastResult(await copyWebhookSecret({ id: channel.id }));
     if (!result.ok) return;
     await navigator.clipboard.writeText(result.data).then(
-      () => toast("Copied the signing secret."),
-      () => toast("The secret couldn't be copied. Allow the clipboard and try again."),
+      () => toast("已复制签名密钥。"),
+      () => toast("无法复制密钥。请允许剪贴板权限后重试。"),
     );
   };
 
@@ -273,8 +273,8 @@ function ChannelCard({
         </p>
       )}
       <Toggle
-        label="Only when there's something new"
-        description="An agent run that found nothing new and had no failures sends nothing."
+        label="仅在有新内容时"
+        description="代理运行后如果没有发现新内容且没有失败，就不会发送通知。"
         checked={channel.onlyNew}
         onCheckedChange={(onlyNew) => {
           onChange({ ...channel, onlyNew });
@@ -286,7 +286,7 @@ function ChannelCard({
       />
       {channel.type === "WEBHOOK" && (
         <div className="flex flex-wrap items-center gap-2 text-meta text-muted">
-          <span>Signing secret, for checking X-Dossier-Signature:</span>
+          <span>签名密钥，用于校验 X-Dossier-Signature：</span>
           <Button variant="secondary" size="sm" onClick={() => void copySecret()}>
             Copy secret
           </Button>
@@ -297,7 +297,7 @@ function ChannelCard({
       )}
       <div className="flex flex-wrap items-center gap-2">
         <Button variant="secondary" size="sm" aria-disabled={test.state === "sending" || undefined} onClick={() => test.state !== "sending" && void sendTest()}>
-          {test.state === "sending" ? "Sending…" : "Send a test"}
+          {test.state === "sending" ? "发送中…" : "发送测试"}
         </Button>
         <Button variant="secondary" size="sm" onClick={onEdit}>
           Edit

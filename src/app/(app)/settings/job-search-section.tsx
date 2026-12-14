@@ -90,7 +90,7 @@ function UpdateAvailable({ portal, update, apply, track }: { portal: PortalView;
         />
       ))}
       <Button size="sm" className="self-start" aria-disabled={!ready || updating || undefined} onClick={() => ready && !updating && void install()}>
-        {updating ? "Updating…" : `Update ${portal.name}`}
+        {updating ? "更新中…" : `更新 ${portal.name}`}
       </Button>
     </div>
   );
@@ -113,8 +113,8 @@ function InstalledActions({ portal, apply, track }: { portal: PortalView; apply:
         open={confirming}
         onOpenChange={setConfirming}
         title={`Remove ${portal.name}?`}
-        description="It's no longer searched, and its key is deleted. What it found stays in Positions. You can add it again later."
-        confirmLabel="Remove portal"
+        description="它不再被搜索，密钥会被删除。已找到的职位仍保留在「职位」中，之后可以重新添加。"
+        confirmLabel="移除来源"
         onConfirm={() => void track(removePortal({ portal: portal.id })).then((result) => apply(toastResult(result)))}
       />
     </div>
@@ -153,7 +153,7 @@ export function JobSearchSection({
 
   return (
     <>
-      <SettingsSectionIntro title="Job search">
+      <SettingsSectionIntro title="职位搜索">
         Where Find jobs looks for postings. Switch on as many portals as you like: a search asks all of them, and each keeps its own key.
       </SettingsSectionIntro>
       <div className="flex flex-col gap-3">
@@ -166,8 +166,8 @@ export function JobSearchSection({
         </div>
         <Card className="flex flex-col gap-3">
           <Select
-            label="Move untouched postings to the archive after"
-            hint="A posting you don't save, apply for or dismiss moves to Positions → Archive this long after a search last found it. Nothing is removed unless you remove it."
+            label="将未处理的职位移入归档"
+            hint="未收藏、未投递也未忽略的职位，在搜索最后一次找到它之后经过这段时间，会移到「职位 → 归档」。除非你手动删除，否则不会移除。"
             value={days}
             onChange={(event) => changeDays(Number(event.target.value))}
           >
@@ -236,8 +236,8 @@ function PortalCard({ portal, freehireHost, apply, track }: { portal: PortalView
             <span className="text-xs">{portal.tag}</span>
             {portal.installed && (
               <span className="text-xs">
-                {portal.installed.origin === "file" ? "Added from a file" : portal.installed.origin === "link" ? "Added from a link" : "Added from the catalog"} ·{" "}
-                {portal.installed.reviewed ? "Reviewed" : "Not reviewed"}
+                {portal.installed.origin === "file" ? "从文件添加" : portal.installed.origin === "link" ? "从链接添加" : "从目录添加"} ·{" "}
+                {portal.installed.reviewed ? "已审核" : "未审核"}
               </span>
             )}
           </span>
@@ -269,11 +269,11 @@ function PortalCard({ portal, freehireHost, apply, track }: { portal: PortalView
                 : `No key needed. Dossier searches your own FreeHire at ${freehireHost}.`}
             </p>
           )}
-          {portal.id === "ARBEITSAGENTUR" && <p className="text-sm text-muted">No key needed. The job agent doesn&apos;t search this portal.</p>}
+          {portal.id === "ARBEITSAGENTUR" && <p className="text-sm text-muted">无需密钥。求职代理不会搜索这个来源。</p>}
           {portal.on && (
             <div className="flex flex-wrap items-center gap-3.5 pt-1">
               <Button variant="secondary" onClick={() => void test()} disabled={connection.status === "testing"}>
-                {connection.status === "testing" ? "Testing…" : "Test connection "}
+                {connection.status === "testing" ? "测试中…" : "测试连接 "}
                 {connection.status !== "testing" && <span className="sr-only">to {portal.name}</span>}
               </Button>
               <ConnectionStatus connection={connection} portal={portal} />
@@ -373,8 +373,8 @@ function ConnectionStatus({ connection, portal }: { connection: Connection; port
       : connection.status === "failed"
         ? ["bg-error", "text-error", connection.message]
         : connection.status === "testing"
-          ? ["bg-status-offer", "text-muted", "Sending a small search…"]
-          : ["bg-faint", "text-muted", portal.id === "JSEARCH" ? "Not tested since your last change · a test uses one search from your plan" : "Not tested since your last change"];
+          ? ["bg-status-offer", "text-muted", "正在发送一次小规模搜索…"]
+          : ["bg-faint", "text-muted", portal.id === "JSEARCH" ? "自上次修改后尚未测试 · 一次测试会消耗套餐中的一次搜索" : "自上次修改后尚未测试"];
   return (
     <p role="status" className={cn("flex items-center gap-2 text-control", text)}>
       <span aria-hidden className={cn("size-2 flex-none rounded-full", dot)} />
@@ -400,7 +400,7 @@ function ExcludedEmployers({ initial, track }: { initial: readonly string[]; tra
   return (
     <Card className="flex flex-col gap-3">
       <Textarea
-        label="Leave out these employers"
+        label="排除这些雇主"
         hint={`One name a line, up to ${EMPLOYERS_MOST}. Their postings are left out of every search, so the job agent never scores them, and hidden in Positions; what you saved or applied for stays. A name matches whole words: “Deloitte” also leaves out “Deloitte Consulting GmbH”. Add each name an employer goes by, such as PwC and PricewaterhouseCoopers.`}
         placeholder={"Deloitte\nKPMG"}
         textareaClassName="min-h-28"

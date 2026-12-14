@@ -97,23 +97,23 @@ export function DocumentsSection({
 
   return (
     <>
-      <SettingsSectionIntro title="Documents">Defaults for every new application. You can still change them per job.</SettingsSectionIntro>
+      <SettingsSectionIntro title="文档">每份新申请的默认设置。之后仍可针对每个职位单独调整。</SettingsSectionIntro>
       <Card padding="none" className="grid gap-x-[18px] gap-y-5 px-7 py-[26px] sm:grid-cols-2">
-        <Select label="Paper size" value={settings.paper} onChange={(event) => change({ paper: event.target.value as PaperSize })}>
+        <Select label="纸张大小" value={settings.paper} onChange={(event) => change({ paper: event.target.value as PaperSize })}>
           {Object.entries(PAPER_SIZES).map(([value, size]) => (
             <option key={value} value={value}>
               {size.label}
             </option>
           ))}
         </Select>
-        <Select label="Date format" value={settings.dateFormat} onChange={(event) => change({ dateFormat: event.target.value as DateFormat })}>
+        <Select label="日期格式" value={settings.dateFormat} onChange={(event) => change({ dateFormat: event.target.value as DateFormat })}>
           {DATE_FORMATS.map((format) => (
             <option key={format.value} value={format.value}>
               {format.label}
             </option>
           ))}
         </Select>
-        <Select label="Cover letter tone" value={settings.defaultTone} onChange={(event) => change({ defaultTone: event.target.value as Tone })}>
+        <Select label="求职信语气" value={settings.defaultTone} onChange={(event) => change({ defaultTone: event.target.value as Tone })}>
           {Object.entries(TONES).map(([value, tone]) => (
             <option key={value} value={value}>
               {tone.label}
@@ -122,7 +122,7 @@ export function DocumentsSection({
         </Select>
         <div className="flex flex-col gap-2">
           <Select
-            label="Write documents in"
+            label="文档语言"
             value={addingLanguage ? OTHER_LANGUAGE : (settings.docLanguage ?? POSTING_LANGUAGE)}
             onChange={(event) => {
               const value = event.target.value;
@@ -131,18 +131,18 @@ export function DocumentsSection({
               change({ docLanguage: value === POSTING_LANGUAGE ? null : value });
             }}
           >
-            <option value={POSTING_LANGUAGE}>The posting&apos;s language</option>
+            <option value={POSTING_LANGUAGE}>职位描述的语言</option>
             {languages.map((language) => (
               <option key={language} value={language}>
                 {language}
               </option>
             ))}
-            <option value={OTHER_LANGUAGE}>Other language…</option>
+            <option value={OTHER_LANGUAGE}>其他语言…</option>
           </Select>
           {addingLanguage && (
             <div className="flex gap-1.5">
               <Input
-                aria-label="Other language"
+                aria-label="其他语言"
                 placeholder="e.g. Persian"
                 // Picked on request, so the box takes focus.
                 autoFocus
@@ -164,8 +164,8 @@ export function DocumentsSection({
           )}
         </div>
         <Select
-          label="Documents to write"
-          hint="What New application writes, unless you choose there. A skipped one can be written later from the application."
+          label="要撰写的文档"
+          hint="新建申请时默认撰写的内容，也可以在那里另行选择。跳过的文档之后仍可在申请中补写。"
           value={settings.documentsToWrite}
           onChange={(event) => change({ documentsToWrite: event.target.value as DocumentsToWrite })}
         >
@@ -179,7 +179,7 @@ export function DocumentsSection({
         <div className="flex flex-col gap-2.5 sm:col-span-2">
           <Input
             ref={pattern}
-            label="PDF file name"
+            label="PDF 文件名"
             inputClassName="font-mono text-[13.5px]"
             spellCheck={false}
             value={settings.fileNamePattern}
@@ -204,7 +204,7 @@ export function DocumentsSection({
             ))}
           </div>
           <p className="flex flex-wrap items-baseline gap-2 text-meta text-muted">
-            <span>Preview</span>
+            <span>预览</span>
             <output className="font-mono text-label [overflow-wrap:anywhere] text-ink">{previewName}</output>
           </p>
         </div>
@@ -213,15 +213,15 @@ export function DocumentsSection({
       <Card padding="none" className="flex flex-col px-7 pt-1.5 pb-2.5">
         <Toggle
           className="py-4"
-          label="Include references"
-          description="Add your references to resumes when a posting asks for them. Otherwise they're left out."
+          label="包含推荐人"
+          description="当职位描述要求推荐人时，把推荐人加到简历里。否则不显示。"
           checked={settings.includeRefs}
           onCheckedChange={(includeRefs) => change({ includeRefs })}
         />
         <Toggle
           className="border-t border-line-card py-4"
-          label="Show each entry's skills"
-          description="The “Skills · …” line under a role or a project, with the skills you linked to it. A resume can differ: its Sections say so. Resumes you've sent stay as they were."
+          label="显示每段经历用到的技能"
+          description="在职位或项目下方显示「技能 · …」一行，列出你关联的技能。单份简历可以不同：以它的分区设置为准。已发送的简历保持原样。"
           checked={settings.entrySkills}
           onCheckedChange={(entrySkills) => change({ entrySkills })}
         />

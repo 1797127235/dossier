@@ -49,7 +49,7 @@ export function AddPortal({ onInstalled }: { onInstalled: (view: JobSearchSettin
   const readFile = async (file: File | undefined) => {
     if (!file) return;
     // A config is small; anything much bigger isn't one, and isn't sent.
-    if (file.size > 400 * 1024) return setRead({ status: "refused", problems: ["It's bigger than a portal config can be (200 KB)."] });
+    if (file.size > 400 * 1024) return setRead({ status: "refused", problems: ["文件超过了职位来源配置的大小上限（200 KB）。"] });
     await readConfig({ text: await file.text() }, "file", null);
     if (fileInput.current) fileInput.current.value = "";
   };
@@ -97,9 +97,9 @@ export function AddPortal({ onInstalled }: { onInstalled: (view: JobSearchSettin
               if (!reading && link.trim()) void readConfig({ url: link.trim() }, "link", link.trim());
             }}
           >
-            <Input label="Or a link to one" type="url" placeholder="https://…/portal.json" value={link} onChange={(event) => setLink(event.target.value)} className="min-w-[220px] flex-1" />
+            <Input label="或提供一个链接" type="url" placeholder="https://…/portal.json" value={link} onChange={(event) => setLink(event.target.value)} className="min-w-[220px] flex-1" />
             <Button type="submit" variant="secondary" aria-disabled={reading || !link.trim() || undefined}>
-              {reading ? "Reading…" : "Read it"}
+              {reading ? "读取中…" : "读取"}
             </Button>
           </form>
         </div>
@@ -107,7 +107,7 @@ export function AddPortal({ onInstalled }: { onInstalled: (view: JobSearchSettin
         <div role="status" className="empty:hidden">
           {read?.status === "refused" && (
             <div className="rounded-card bg-warning-surface px-4 py-3 text-meta text-warning">
-              <p className="font-medium">This isn&apos;t a portal config Dossier can use:</p>
+              <p className="font-medium">这不是 Dossier 能使用的职位来源配置：</p>
               <ul className="mt-1 list-disc pl-5">
                 {read.problems.slice(0, 8).map((problem) => (
                   <li key={problem}>{problem}</li>
@@ -145,10 +145,10 @@ function Preview({ shown, installing, onInstall, onCancel }: { shown: Extract<Re
         {preview.description && <p className="text-sm text-pretty text-muted">{preview.description}</p>}
       </div>
       <dl className="grid gap-x-6 gap-y-2.5 text-sm sm:grid-cols-[150px_1fr]">
-        {fact("Countries", preview.countries === null ? "Every country" : listed(preview.countries.map(countryName)))}
-        {fact("Kinds of work", listed(preview.kinds.map((kind) => KIND_NAMES[kind] ?? kind)))}
+        {fact("国家", preview.countries === null ? "Every country" : listed(preview.countries.map(countryName)))}
+        {fact("工作类型", listed(preview.kinds.map((kind) => KIND_NAMES[kind] ?? kind)))}
         {fact(
-          "It reaches",
+          "访问的主机",
           <ul className="flex flex-col">
             {preview.hosts.map((host) => (
               <li key={host} className="font-mono text-[13px]">
@@ -157,29 +157,29 @@ function Preview({ shown, installing, onInstall, onCancel }: { shown: Extract<Re
             ))}
           </ul>,
         )}
-        {fact("It asks for", preview.asks.length > 0 ? listed(preview.asks) : "Nothing: no key or account")}
+        {fact("需要提供", preview.asks.length > 0 ? listed(preview.asks) : "Nothing: no key or account")}
         {fact(
-          "Its terms",
+          "服务条款",
           preview.termsUrl ? (
             <a href={preview.termsUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-ink">
               {new URL(preview.termsUrl).host}
               <span className="sr-only"> (opens in a new tab)</span>
             </a>
           ) : (
-            "No link to its terms"
+            "没有服务条款链接"
           ),
         )}
       </dl>
       {!preview.reviewed && (
         <p role="note" className="rounded-card bg-warning-surface px-4 py-3 text-meta text-warning">
-          <span className="font-medium">Not reviewed.</span> Nobody has checked this config. Your searches, and any key you give it, go to the hosts above, and
+          <span className="font-medium">未审核。</span> 没有人检查过这个配置。你的搜索内容和提供的密钥会发送到上述主机，并且
           its terms are yours to check. Add it only if you trust where it came from.
         </p>
       )}
       {preview.installedVersion && <p className="text-meta text-muted">Version {preview.installedVersion} is added already: this replaces it.</p>}
       <div className="flex flex-wrap gap-2.5">
         <Button aria-disabled={installing || undefined} onClick={() => !installing && onInstall()}>
-          {installing ? "Adding…" : `Add ${preview.name}`}
+          {installing ? "添加中…" : `添加 ${preview.name}`}
         </Button>
         <Button variant="secondary" onClick={onCancel}>
           Cancel

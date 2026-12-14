@@ -13,8 +13,8 @@ import type { CatalogPortalView, CatalogView } from "@/lib/portals/catalog";
 import { browsePortals, installFromCatalog } from "./actions";
 
 /** "Mostly tech", "Any kind of job": a portal's kinds of work. */
-const KIND_NAMES: Record<string, string> = { tech: "Mostly tech", any: "Any kind of job" };
-const ACCESS_NAMES: Record<string, string> = { "official-api": "Official API", "public-feed": "Public feed", unofficial: "Unofficial" };
+const KIND_NAMES: Record<string, string> = { tech: "以技术为主", any: "任何类型的工作" };
+const ACCESS_NAMES: Record<string, string> = { "official-api": "官方 API", "public-feed": "公开数据源", unofficial: "非官方" };
 const ANY = "";
 
 const listed = (items: readonly string[]) => (items.length > 1 ? `${items.slice(0, -1).join(", ")} and ${items.at(-1)}` : (items[0] ?? ""));
@@ -72,7 +72,7 @@ export function BrowsePortals({ onInstalled }: { onInstalled: (view: JobSearchSe
       aria-disabled={loading || undefined}
       onClick={() => !loading && (catalog ? setCatalogState({ catalog: null }) : void open())}
     >
-      {loading ? "Opening the catalog…" : catalog ? "Close the catalog" : "Browse portals"}
+      {loading ? "正在打开目录…" : catalog ? "关闭目录" : "浏览职位来源"}
     </Button>
   );
 }
@@ -124,16 +124,16 @@ function Catalog({ catalog }: { catalog: CatalogView }) {
         ) : (
           <>
             <div className="grid grid-cols-1 gap-3 @md:grid-cols-2">
-              <Select label="Country" value={country} onChange={(event) => setCountry(event.target.value)}>
-                <option value={ANY}>Any country</option>
+              <Select label="国家" value={country} onChange={(event) => setCountry(event.target.value)}>
+                <option value={ANY}>任何国家</option>
                 {countries.map((code) => (
                   <option key={code} value={code}>
                     {countryName(code)}
                   </option>
                 ))}
               </Select>
-              <Select label="Kind of work" value={kind} onChange={(event) => setKind(event.target.value)}>
-                <option value={ANY}>Any kind of work</option>
+              <Select label="工作类型" value={kind} onChange={(event) => setKind(event.target.value)}>
+                <option value={ANY}>任何工作类型</option>
                 {kinds.map((value) => (
                   <option key={value} value={value}>
                     {KIND_NAMES[value] ?? value}
@@ -142,9 +142,9 @@ function Catalog({ catalog }: { catalog: CatalogView }) {
               </Select>
             </div>
             {shown.length === 0 ? (
-              <p className="text-meta text-muted">No portal in the catalog fits these.</p>
+              <p className="text-meta text-muted">目录中没有符合这些条件的来源。</p>
             ) : (
-              <ul className="flex flex-col gap-3" aria-label="Portals in the catalog">
+              <ul className="flex flex-col gap-3" aria-label="目录中的职位来源">
                 {shown.map((portal) => (
                   <li key={portal.id}>
                     <CatalogCard
@@ -185,13 +185,13 @@ function CatalogCard({ portal, onInstalled }: { portal: CatalogPortalView; onIns
       <div className="flex flex-col gap-1">
         <p className="flex flex-wrap items-center gap-2 text-[15px] font-medium">
           {portal.name}
-          <span className={badge}>{portal.builtIn ? "Built in" : "Reviewed"}</span>
+          <span className={badge}>{portal.builtIn ? "内置" : "已审核"}</span>
           <span className={badge}>{ACCESS_NAMES[portal.access] ?? portal.access}</span>
-          <span className={badge}>{portal.needsKey ? "Needs a key" : "Free"}</span>
+          <span className={badge}>{portal.needsKey ? "需要密钥" : "免费"}</span>
         </p>
         {portal.description && <p className="text-meta text-pretty text-muted">{portal.description}</p>}
         <p className="text-xs text-muted">
-          {portal.countries === null ? "Every country" : listed(portal.countries.map(countryName))} · {listed(portal.kinds.map((kind) => KIND_NAMES[kind] ?? kind))}
+          {portal.countries === null ? "所有国家" : listed(portal.countries.map(countryName))} · {listed(portal.kinds.map((kind) => KIND_NAMES[kind] ?? kind))}
           {portal.termsUrl && (
             <>
               {" · "}
@@ -203,13 +203,13 @@ function CatalogCard({ portal, onInstalled }: { portal: CatalogPortalView; onIns
         </p>
       </div>
       {portal.state === "built-in" ? (
-        <p className="text-meta text-muted">Comes with Dossier: switch it on among your portals.</p>
+        <p className="text-meta text-muted">Dossier 自带：在职位来源中开启即可。</p>
       ) : portal.state === "added" ? (
         <p className="text-meta text-muted">Added{portal.installedVersion && portal.installedVersion !== portal.version ? `, version ${portal.installedVersion}: its update shows on its card` : ""}.</p>
       ) : confirming ? (
         <div className="flex flex-col gap-3 border-t border-line pt-3">
           <dl className="grid gap-x-6 gap-y-2 text-sm @md:grid-cols-[150px_1fr]">
-            <dt className="font-medium">It reaches</dt>
+            <dt className="font-medium">访问的主机</dt>
             <dd className="font-mono text-[13px] text-muted">
               {portal.hosts.map((host) => (
                 <span key={host} className="block">
@@ -217,13 +217,13 @@ function CatalogCard({ portal, onInstalled }: { portal: CatalogPortalView; onIns
                 </span>
               ))}
             </dd>
-            <dt className="font-medium">It asks for</dt>
-            <dd className="text-muted">{portal.asks.length > 0 ? listed(portal.asks) : "Nothing: no key or account"}</dd>
+            <dt className="font-medium">需要提供</dt>
+            <dd className="text-muted">{portal.asks.length > 0 ? listed(portal.asks) : "无需任何密钥或账号"}</dd>
           </dl>
-          <p className="text-meta text-muted">Your searches, and any key you give it, go to these hosts only.</p>
+          <p className="text-meta text-muted">你的搜索内容和提供的密钥只会发送到这些主机。</p>
           <div className="flex flex-wrap gap-2.5">
             <Button aria-disabled={adding || undefined} onClick={() => !adding && void add()}>
-              {adding ? "Adding…" : `Add ${portal.name}`}
+              {adding ? "添加中…" : `添加 ${portal.name}`}
             </Button>
             <Button variant="secondary" onClick={() => setConfirming(false)}>
               Cancel

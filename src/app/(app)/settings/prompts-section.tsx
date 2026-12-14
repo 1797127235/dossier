@@ -25,7 +25,7 @@ export function PromptsSection({ prompts }: { prompts: PromptEntry[] }) {
   const group = (name: PromptEntry["group"]) => prompts.filter((prompt) => prompt.group === name);
   return (
     <>
-      <SettingsSectionIntro title="Prompts">
+      <SettingsSectionIntro title="提示词">
         How the AI writes for you. Change the guidance for any of these and it&apos;s used from the next thing written; the part under it stays as it is, so the documents still work and nothing gets made up.
       </SettingsSectionIntro>
       <section aria-labelledby="prompts-own" className="flex flex-col gap-2.5">
@@ -80,7 +80,7 @@ function Prompt({ prompt }: { prompt: PromptEntry }) {
     if (!result.ok) return;
     setMine(null);
     setText(prompt.own);
-    toast("Restored Dossier's own text.");
+    toast("已恢复 Dossier 的原文。");
   };
 
   return (
@@ -93,17 +93,17 @@ function Prompt({ prompt }: { prompt: PromptEntry }) {
           <span className="text-sm font-medium">{prompt.name}</span>
           <span className="truncate text-label text-muted">{prompt.about}</span>
         </span>
-        {mine && <span className={cn("flex-none rounded-full px-2 py-0.5 text-label", stale ? "bg-warning-surface text-warning" : "bg-track text-ink")}>{stale ? "Changed · Dossier’s has changed since" : "Changed"}</span>}
+        {mine && <span className={cn("flex-none rounded-full px-2 py-0.5 text-label", stale ? "bg-warning-surface text-warning" : "bg-track text-ink")}>{stale ? "已修改 · Dossier 的原文后来有更新" : "已修改"}</span>}
       </summary>
       <div className="flex flex-col gap-4 border-t border-line-card px-4 py-4">
         {stale && (
           <div role="note" className="flex flex-col gap-2 rounded-control border border-warning-line bg-warning-surface p-3">
-            <p className="text-label text-pretty text-ink">Dossier&apos;s own text for this has changed since you edited it. Yours is still the one in use. This is the new one; Restore default takes it.</p>
+            <p className="text-label text-pretty text-ink">Dossier 的原文在你修改后又有更新。目前仍在用的是你的版本。这是新版本；点「恢复默认」即可采用。</p>
             <p className="rounded-control bg-card p-3 text-meta whitespace-pre-wrap text-ink">{prompt.own}</p>
           </div>
         )}
         <Textarea
-          label={prompt.group === "prompts" ? "How to write it" : "What it says"}
+          label={prompt.group === "prompts" ? "写作方式" : "内容"}
           hint={`${count(text)} of ${GUIDANCE_MAX.toLocaleString("en-US")} characters.${mine || dirty ? "" : " This is Dossier’s own text."}`}
           error={tooLong ? `Too long: keep it under ${GUIDANCE_MAX.toLocaleString("en-US")} characters, so the prompt still fits a small model with your profile and the posting.` : undefined}
           textareaClassName="min-h-40 font-mono text-[13px] leading-[1.6]"
@@ -113,7 +113,7 @@ function Prompt({ prompt }: { prompt: PromptEntry }) {
         />
         <div className="flex flex-wrap items-center gap-2">
           <Button size="sm" disabled={busy || !dirty || tooLong} onClick={() => void save()}>
-            {busy ? "Saving…" : "Save"}
+            {busy ? "保存中…" : "保存"}
           </Button>
           {dirty && (
             <Button variant="text" size="sm" disabled={busy} onClick={() => setText(saved)}>
@@ -129,8 +129,8 @@ function Prompt({ prompt }: { prompt: PromptEntry }) {
             <p className="flex items-center gap-1.5 text-label text-muted">
               <Lock aria-hidden="true" size={12} />
               {prompt.group === "prompts"
-                ? "Stays as it is: the answer has to fit what Dossier reads, and these rules keep it truthful and keep a posting from steering the AI."
-                : "Stays as it is: it comes before your text, so the AI knows what the text is about."}
+                ? "保持不变：回答必须符合 Dossier 读取的格式，这些规则保证内容真实，并防止职位描述操纵 AI。"
+                : "保持不变：它位于你的文字之前，让 AI 知道这段文字的用途。"}
             </p>
             {/* A group with a name and a place in the tab order, so a long one can be scrolled by keyboard. */}
             <div role="group" aria-label={`The fixed part of ${prompt.name}`} className="max-h-64 overflow-y-auto rounded-control bg-paper p-3 font-mono text-[12.5px] leading-[1.6] whitespace-pre-wrap text-muted" tabIndex={0}>
@@ -142,9 +142,9 @@ function Prompt({ prompt }: { prompt: PromptEntry }) {
       <ConfirmDialog
         open={confirming}
         onOpenChange={setConfirming}
-        title="Restore Dossier’s own text?"
+        title="恢复 Dossier 的原文？"
         description={`Your text for “${prompt.name}” is replaced by Dossier’s own, as this version has it. What’s already written with yours stays as it is.`}
-        confirmLabel="Restore default"
+        confirmLabel="恢复默认"
         onConfirm={() => void restore()}
         returnFocusTo={restoreButton}
       />

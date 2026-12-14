@@ -43,7 +43,7 @@ function perPortal(slots: readonly string[]): Map<string, number> {
 
 export function interruptedRunMessage(run: AgentRun): string {
   const requests = run.sourceRequests ?? 1;
-  return `The agent scan was interrupted. All ${requests} reserved source ${requests === 1 ? "request still counts" : "requests still count"} toward the 24-hour limit, including any not sent.`;
+  return `代理扫描被中断。已预留的 ${requests} 次来源请求仍会计入 24 小时限额，包括未发送的请求。`;
 }
 
 /** When a portal has room for `requests` more. */
@@ -92,13 +92,13 @@ export function runLimitProblem(runs: readonly AgentRun[], now: Date, { manual, 
   const free = nextSourceBudgetAt(runs, now, slots);
   if (free > now) {
     const full = [...perPortal(slots)].filter(([portal, requests]) => portalFreeAt(runs, now, portal, requests) > now);
-    const asks = full.map(([portal, requests]) => `${requests} ${requests === 1 ? "request" : "requests"} to ${sourceInfo(portal).name}`).join(" and ");
-    return `The agent needs ${asks} this run, but may send each portal only ${AGENT_MAX_SOURCE_REQUESTS_PER_DAY} in 24 hours. Next eligible: ${formatDateTime(free, timeZone, now)} (${timeZone}).`;
+    const asks = full.map(([portal, requests]) => `向 ${sourceInfo(portal).name} 发送 ${requests} 次请求`).join("、");
+    return `本次运行需要${asks}，但每个门户在 24 小时内最多只能接收 ${AGENT_MAX_SOURCE_REQUESTS_PER_DAY} 次。下次可用时间：${formatDateTime(free, timeZone, now)}（${timeZone}）。`;
   }
   const last = runs[0];
   if (manual && last && Date.parse(last.at) + AGENT_MANUAL_INTERVAL_MS > now.getTime()) {
     const minutes = Math.ceil((Date.parse(last.at) + AGENT_MANUAL_INTERVAL_MS - now.getTime()) / 60_000);
-    return `The agent ran less than an hour ago. Try again in ${minutes} ${minutes === 1 ? "minute" : "minutes"}.`;
+    return `代理在不到一小时前刚运行过。请 ${minutes} 分钟后再试。`;
   }
   return null;
 }

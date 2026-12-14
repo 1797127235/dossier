@@ -29,13 +29,13 @@ export type SavedAgentSearch = {
 
 /** Shared setup wording for the engine and the master enable action. */
 export function agentSearchSetupProblem(searches: readonly SavedAgentSearch[]): string | null {
-  if (!searches.length) return "Add what to look for in Settings → Job agent first.";
+  if (!searches.length) return "请先在 设置 → 求职代理 中添加要搜索的内容。";
   const enabled = searches.filter((search) => search.enabled);
-  if (!enabled.length) return "Enable an Agent search in Settings → Job agent first.";
+  if (!enabled.length) return "请先在 设置 → 求职代理 中启用一个代理搜索。";
   const empty = enabled.find((search) => !search.query.keywords.trim());
-  if (empty) return `Add what to look for in “${empty.name}” in Settings → Job agent first.`;
+  if (empty) return `请先在 设置 → 求职代理 中为“${empty.name}”添加搜索内容。`;
   const missingCountry = enabled.find((search) => !search.query.country);
-  if (missingCountry) return `Choose a country for “${missingCountry.name}” in Settings → Job agent first.`;
+  if (missingCountry) return `请先在 设置 → 求职代理 中为“${missingCountry.name}”选择国家。`;
   return null;
 }
 

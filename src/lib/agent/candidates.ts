@@ -93,7 +93,7 @@ export type SkipReason = "budget" | "known" | "dismissed";
 
 /** A skip as the Skipped tab says it. */
 export const SKIP_WORDS: Record<SkipReason, string> = {
-  budget: "Past the run's scoring limit: it stays in Positions unscored",
-  known: "Already in Positions: saved, applied for or archived",
-  dismissed: "Dismissed earlier",
+  budget: "超出本次运行的评分上限：会留在“职位”中显示为未评分",
+  known: "已在“职位”中：已收藏、已投递或已归档",
+  dismissed: "之前已忽略",
 };

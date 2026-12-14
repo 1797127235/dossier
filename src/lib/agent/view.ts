@@ -194,9 +194,9 @@ export async function loadAgentView(now = new Date()): Promise<AgentView> {
     .filter((candidate) => !passes(candidateCoverage(candidate), covers))
     .map((candidate) => ({
       at: candidate.createdAt.getTime(),
-      view: { ...view(candidate), why: candidate.requirements > 0 ? `Covers ${candidate.covered} of ${candidate.requirements}: under your cut-off (${COVERS_LABELS[covers].toLowerCase()})` : "Lists no requirements to check" },
+      view: { ...view(candidate), why: candidate.requirements > 0 ? `覆盖 ${candidate.covered} / ${candidate.requirements} 项要求：低于你的门槛（${COVERS_LABELS[covers]}）` : "没有可检查的要求" },
     }));
-  const skips = skippedRows.map((candidate) => ({ at: candidate.createdAt.getTime(), view: { ...view(candidate), why: SKIP_WORDS[candidate.skipReason as SkipReason] ?? "Not scored" } }));
+  const skips = skippedRows.map((candidate) => ({ at: candidate.createdAt.getTime(), view: { ...view(candidate), why: SKIP_WORDS[candidate.skipReason as SkipReason] ?? "未评分" } }));
   const skipped = [...under, ...skips].sort((a, b) => b.at - a.at).map((entry) => entry.view);
   const waiting = finds.length;
 

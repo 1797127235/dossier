@@ -24,13 +24,13 @@ import { AGENT_TABS, type AgentTab } from "./tabs";
 type ScanResult = { message: string };
 
 /** The tabs (E32-5, PL3): drafts waiting, what it scored that passes the cut-off, and what it left out, with why. */
-const TAB_LABELS: Record<AgentTab, string> = { drafts: "Drafts to review", finds: "Best finds", skipped: "Skipped" };
+const TAB_LABELS: Record<AgentTab, string> = { drafts: "待审草稿", finds: "最佳发现", skipped: "已跳过" };
 
 const SETTINGS: Record<NonNullable<AgentView["setupSection"]>, { href: string; label: string }> = {
-  agent: { href: "/settings?section=agent", label: "Settings → Job agent" },
-  ai: { href: "/settings?section=ai", label: "Settings → AI provider" },
-  jobs: { href: "/settings?section=jobs", label: "Settings → Job search" },
-  scoring: { href: "/settings?section=scoring", label: "Settings → Scoring" },
+  agent: { href: "/settings?section=agent", label: "设置 → 求职代理" },
+  ai: { href: "/settings?section=ai", label: "设置 → AI 提供商" },
+  jobs: { href: "/settings?section=jobs", label: "设置 → 职位搜索" },
+  scoring: { href: "/settings?section=scoring", label: "设置 → 评分" },
 };
 
 /**
@@ -50,7 +50,7 @@ export function AgentScreen({ view, tab = "drafts" }: { view: AgentView; tab?: A
   const run = useJob<ScanResult>(runJobId, 0, (job) => {
     if (job.status !== "DONE" && job.status !== "FAILED") return;
     setRunJobId(null);
-    toast(job.status === "DONE" ? (job.result?.message ?? "The run is done.") : (job.error ?? "The run didn't finish."));
+    toast(job.status === "DONE" ? (job.result?.message ?? "运行完成。") : (job.error ?? "运行没有完成。"));
     router.refresh();
   });
   const running = Boolean(runJobId) && (!run || run.status === "QUEUED" || run.status === "RUNNING");
@@ -78,10 +78,10 @@ export function AgentScreen({ view, tab = "drafts" }: { view: AgentView; tab?: A
         return toast(result.error);
       }
       const undo = result.data.undo;
-      if (!undo) return toast("Dismissed, with its draft. It won't come back.");
-      toast("Dismissed. It won't come back.", {
+      if (!undo) return toast("已忽略，草稿一并删除，不会恢复。");
+      toast("已忽略，不会恢复。", {
         action: {
-          label: "Undo",
+          label: "撤销",
           onClick: () =>
             void restoreAgentCandidate({ ...undo, reasons: stringList(undo.reasons), redFlags: stringList(undo.redFlags) }).then((restored) => {
               if (!toastResult(restored).ok) return;
@@ -98,7 +98,7 @@ export function AgentScreen({ view, tab = "drafts" }: { view: AgentView; tab?: A
       const result = toastResult(await prepareAgentDraft({ candidateId: candidate.id }));
       if (!result.ok) return;
       if (result.data.applicationId) return router.push(`/applications/${result.data.applicationId}`);
-      toast("Preparing a draft. It shows under Drafts to review once it's ready.");
+      toast("正在准备草稿，完成后会显示在“待审草稿”下。");
       router.refresh();
     });
 
@@ -117,80 +117,80 @@ export function AgentScreen({ view, tab = "drafts" }: { view: AgentView; tab?: A
   return (
     <div className={listingScreen}>
       <PageHeader
-        title="Job agent"
-        description="Once a day it searches with your saved searches, scores what's new against your profile and keeps the best. Drafts wait here for your review. Nothing is ever sent."
+        title="求职代理"
+        description="它每天用你保存的搜索条件查找职位，将新职位与你的档案评分并保留最佳结果。草稿会在这里等待你审核。不会自动发送任何内容。"
         actions={
           <Link href="/settings?section=agent" className="text-[13px] text-muted hover:text-ink">
-            Agent settings
+            代理设置
           </Link>
         }
       />
       <div className="flex flex-col gap-3 px-10 pb-4">
         <Notices view={view} />
         <SourceBar
-          label="Agent"
+          label="代理"
           icon={<Bot size={16} />}
-          chips={[...enabled.map((entry) => entry.name), view.nextRun ? `Next run ${view.nextRun}` : "Off"]}
+          chips={[...enabled.map((entry) => entry.name), view.nextRun ? `下次运行 ${view.nextRun}` : "已关闭"]}
           note={
             running ? (
-              <span role="status">{run?.step ?? "Starting the run…"}</span>
+              <span role="status">{run?.step ?? "正在开始运行…"}</span>
             ) : (
-              [view.lastRun ? `Ran ${view.lastRun.at}` : "Not run yet", left.length > 0 ? `${Math.min(...left)} of ${AGENT_MAX_SOURCE_REQUESTS_PER_DAY} requests left today` : ""].filter(Boolean).join(" · ")
+              [view.lastRun ? `运行于 ${view.lastRun.at}` : "尚未运行", left.length > 0 ? `今天还剩 ${Math.min(...left)} / ${AGENT_MAX_SOURCE_REQUESTS_PER_DAY} 次请求` : ""].filter(Boolean).join(" · ")
             )
           }
           actions={
             <>
               <Link href="/settings?section=agent" className={buttonClassName("secondary", "sm")}>
-                Searches
+                搜索条件
               </Link>
               <Button size="sm" aria-disabled={running || pending || undefined} onClick={() => !running && !pending && runNow()}>
-                {running ? "Running…" : "Run all now"}
+                {running ? "运行中…" : "全部立即运行"}
               </Button>
             </>
           }
         />
-        {view.lastRun?.message && !running && <p className="text-meta text-muted">Last run: {view.lastRun.message}</p>}
+        {view.lastRun?.message && !running && <p className="text-meta text-muted">上次运行：{view.lastRun.message}</p>}
         <details className="text-meta text-muted">
-          <summary className="cursor-pointer hover:text-ink">Runs, searches and limits</summary>
+          <summary className="cursor-pointer hover:text-ink">运行、搜索与限制</summary>
           <div className="mt-3 flex max-w-[860px] flex-col gap-4">
             <dl className="rounded-card border border-line-card bg-card px-5 py-1">
-              <Fact label="Agent">{view.enabled ? "Enabled" : "Off"}</Fact>
-              <Fact label="Enabled searches">
+              <Fact label="代理">{view.enabled ? "已启用" : "已关闭"}</Fact>
+              <Fact label="已启用的搜索">
                 {enabled.length} of {view.searches.length}
               </Fact>
-              <Fact label="Last run">{view.lastRun ? view.lastRun.at : "Not yet"}</Fact>
-              <Fact label="Next run">{view.nextRun ?? "Off"}</Fact>
-              <Fact label="Requests left in 24 hours">
+              <Fact label="上次运行">{view.lastRun ? view.lastRun.at : "尚未运行"}</Fact>
+              <Fact label="下次运行">{view.nextRun ?? "已关闭"}</Fact>
+              <Fact label="24 小时内剩余请求">
                 {view.budget.length > 0
-                  ? view.budget.map((portal) => `${portal.name}: ${Math.max(0, AGENT_MAX_SOURCE_REQUESTS_PER_DAY - portal.used)} of ${AGENT_MAX_SOURCE_REQUESTS_PER_DAY}`).join(" · ")
-                  : "No portal the agent can ask"}
+                  ? view.budget.map((portal) => `${portal.name}：剩余 ${Math.max(0, AGENT_MAX_SOURCE_REQUESTS_PER_DAY - portal.used)} / ${AGENT_MAX_SOURCE_REQUESTS_PER_DAY}`).join(" · ")
+                  : "代理没有可查询的门户"}
               </Fact>
-              <Fact label="Whole-batch quota eligibility">
+              <Fact label="整批配额可用时间">
                 {view.nextEligibility} ({view.timeZone})
               </Fact>
             </dl>
-            <section aria-label="Recurring searches" className="flex flex-col gap-3">
-              {view.searches.length === 0 ? <p className="text-meta text-muted">No saved searches yet.</p> : <ol className="flex flex-col gap-3">
+            <section aria-label="定期搜索" className="flex flex-col gap-3">
+              {view.searches.length === 0 ? <p className="text-meta text-muted">还没有保存的搜索。</p> : <ol className="flex flex-col gap-3">
                 {view.searches.map((search) => {
                   const last = view.searchHistory.find((result) => result.searchId === search.id);
                   return <li key={search.id} className="border-t border-line pt-3 text-sm">
-                    <p className="break-words font-medium">{search.name} · {search.enabled ? "Enabled" : "Disabled"}</p>
-                    <p className="text-meta text-muted break-words">{search.query.keywords}{search.query.place ? ` · ${search.query.place}` : ""} · {search.query.country.toUpperCase() || "No country selected"}</p>
-                    <p className="text-meta text-muted">{last ? `${last.error ? "Last source request failed" : "Last source request completed"}: ${last.at} · ${last.found} found · ${last.fresh} new to agent` : "Not run yet (no retained result)."}</p>
-                    {last && <p className="text-xs text-muted">{last.batchMessage ? `Batch outcome: ${last.batchMessage}` : "Batch pending or still processing; discovery counts may be incomplete."}</p>}
-                    {last?.searchName !== undefined && last.searchName !== search.name && <p className="text-xs text-muted">Run as “{last.searchName}”</p>}
+                    <p className="break-words font-medium">{search.name} · {search.enabled ? "已启用" : "已停用"}</p>
+                    <p className="text-meta text-muted break-words">{search.query.keywords}{search.query.place ? ` · ${search.query.place}` : ""} · {search.query.country.toUpperCase() || "未选择国家"}</p>
+                    <p className="text-meta text-muted">{last ? `${last.error ? "上次来源请求失败" : "上次来源请求完成"}：${last.at} · 找到 ${last.found} 个 · 代理新增 ${last.fresh} 个` : "尚未运行（没有保留结果）。"}</p>
+                    {last && <p className="text-xs text-muted">{last.batchMessage ? `批量结果：${last.batchMessage}` : "批量任务待处理或仍在进行，发现数量可能不完整。"}</p>}
+                    {last?.searchName !== undefined && last.searchName !== search.name && <p className="text-xs text-muted">以“{last.searchName}”运行</p>}
                     {last?.error && <p className="text-meta text-error">{last.error}</p>}
                   </li>;
                 })}
               </ol>}
               {view.searchResults.length > 0 && <div className="border-t border-line pt-3">
-                <h3 className="text-field font-medium">Last batch discovery results</h3>
+                <h3 className="text-field font-medium">上次批量发现结果</h3>
                 <ul className="mt-2 flex flex-col gap-2 text-meta text-muted">{view.searchResults.map((result) => <li key={result.searchId} className="break-words">
-                  {result.searchName}{!view.searches.some((search) => search.id === result.searchId) ? " (deleted search)" : ""}: {result.found} found · {result.fresh} new to agent{result.error ? ` · ${result.error}` : " · Every portal answered"}
+                  {result.searchName}{!view.searches.some((search) => search.id === result.searchId) ? "（已删除的搜索）" : ""}：找到 {result.found} 个 · 代理新增 {result.fresh} 个{result.error ? ` · ${result.error}` : " · 所有门户均已响应"}
                 </li>)}</ul>
               </div>}
-              <p className="text-meta text-muted">Found counts may overlap between searches; do not add them up as unique postings. New to agent is counted at each search, before the shared batch is deduplicated and scored. Candidates retain the search names used when found, even after renaming or deletion.</p>
-              <p className="text-meta text-muted">Each enabled search asks every portal switched on that covers its country for its first page; the Bundesagentur für Arbeit is never asked. Each portal takes at most {AGENT_MAX_SOURCE_REQUESTS_PER_DAY} requests in a rolling 24 hours, including failed attempts, on top of its own plan. A run waits until the whole batch fits; manual runs also wait at least an hour after the previous run. Each run shares a limit of {view.maxScores} AI scores{view.autoDraft ? ` and ${view.maxDrafts} automatic drafts` : "; automatic drafts are off"} across all searches; what it doesn&apos;t score stays in Positions unscored.</p>
+              <p className="text-meta text-muted">各搜索的“找到”数量可能重叠，不要把它们相加当作唯一职位数。“代理新增”按每次搜索单独计数，发生在共享批次去重和评分之前。候选职位会保留发现时的搜索名称，即使之后重命名或删除搜索。</p>
+              <p className="text-meta text-muted">每个启用的搜索都会向所有已开启、覆盖其国家的门户请求第一页；从不请求 Bundesagentur für Arbeit。每个门户在滚动 24 小时内最多接受 {AGENT_MAX_SOURCE_REQUESTS_PER_DAY} 次请求（含失败尝试），且不超出其自身计划。运行会等到整批请求都可用；手动运行还需距上次运行至少一小时。每次运行在所有搜索间共享 {view.maxScores} 次 AI 评分{view.autoDraft ? `和 ${view.maxDrafts} 份自动草稿` : "；自动草稿已关闭"}；未评分的职位会留在“职位”中显示为未评分。</p>
             </section>
           </div>
         </details>
@@ -198,14 +198,14 @@ export function AgentScreen({ view, tab = "drafts" }: { view: AgentView; tab?: A
 
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2 border-b border-line px-10">
         <ListingTabs
-          label="What it found"
+          label="发现结果"
           current={tab}
           tabs={AGENT_TABS.map((key) => ({ key, label: TAB_LABELS[key], count: lists[key].filter((candidate) => !hidden.has(candidate.id)).length, href: key === "drafts" ? "/agent" : `/agent?tab=${key}` }))}
         />
         {names.length > 1 && (
           <div className="pb-2">
             <FilterChips>
-              <FilterChip label="Search" value={search} options={[{ value: "", label: "any" }, ...names.map((name) => ({ value: name, label: name }))]} onChange={setSearch} />
+              <FilterChip label="搜索" value={search} options={[{ value: "", label: "全部" }, ...names.map((name) => ({ value: name, label: name }))]} onChange={setSearch} />
             </FilterChips>
           </div>
         )}
@@ -217,16 +217,16 @@ export function AgentScreen({ view, tab = "drafts" }: { view: AgentView; tab?: A
             <p className="mx-5 my-4 rounded-card border border-line-card bg-card px-5 py-4 text-sm text-muted">
               {tab === "drafts"
                 ? view.autoDraft
-                  ? "No drafts yet. After a run, the best new postings get a draft here."
-                  : "No drafts yet. Prepare one from Best finds, or let the agent prepare them in Settings → Job agent."
+                  ? "还没有草稿。运行后，最佳新职位会在这里生成草稿。"
+                  : "还没有草稿。可以从“最佳发现”中准备一份，或在 设置 → 求职代理 中让代理自动准备。"
                 : tab === "finds"
-                  ? "Nothing waiting. After a run, what covers enough of its requirements shows here, best fit first."
-                  : "Nothing skipped yet."}
+                  ? "暂时没有内容。运行后，覆盖足够多要求的职位会显示在这里，最佳匹配优先。"
+                  : "还没有被跳过的职位。"}
             </p>
           ) : (
             <>
               <p className="px-5 pt-3 pb-1 text-meta text-muted">
-                {tab === "finds" && coversLine(view.covers) ? `Each ${coversLine(view.covers)}, best fit first` : tab === "skipped" ? "Newest first, each with why" : "Best fit first"}
+                {tab === "finds" && coversLine(view.covers) ? `每个职位${coversLine(view.covers)}，最佳匹配优先` : tab === "skipped" ? "最新优先，并注明原因" : "最佳匹配优先"}
               </p>
               <ul aria-label={TAB_LABELS[tab]} className="flex flex-col border-t border-line">
                 {shown.map((candidate) => (
@@ -246,12 +246,12 @@ export function AgentScreen({ view, tab = "drafts" }: { view: AgentView; tab?: A
                         )
                       }
                       title={candidate.title}
-                      tag={tab === "drafts" ? <RowTag tone="success">Draft</RowTag> : undefined}
+                      tag={tab === "drafts" ? <RowTag tone="success">草稿</RowTag> : undefined}
                       sub={[candidate.company, candidate.facts].filter(Boolean).join(" · ")}
                       meta={
                         tab === "skipped"
                           ? candidate.why
-                          : [candidate.searches.length > 0 ? `Found by ${candidate.searches.map((entry) => entry.searchName).join(", ")}` : "", tab === "drafts" ? "resume and letter ready" : candidate.origin]
+                          : [candidate.searches.length > 0 ? `由 ${candidate.searches.map((entry) => entry.searchName).join("、")} 发现` : "", tab === "drafts" ? "简历和求职信已就绪" : candidate.origin]
                               .filter(Boolean)
                               .join(" · ")
                       }
@@ -278,9 +278,9 @@ export function AgentScreen({ view, tab = "drafts" }: { view: AgentView; tab?: A
       <ConfirmDialog
         open={confirming !== null}
         onOpenChange={(open) => !open && setConfirming(null)}
-        title="Dismiss this draft?"
-        description="Its resume, cover letter and chat are deleted, and the posting won't come back."
-        confirmLabel="Dismiss draft"
+        title="忽略这份草稿？"
+        description="它的简历、求职信和对话会被删除，该职位也不会再出现。"
+        confirmLabel="忽略草稿"
         onConfirm={() => {
           if (confirming) dismiss(confirming);
           setConfirming(null);
@@ -313,7 +313,7 @@ function AgentPreview({
     ...candidate.reasons.map((text) => ({ text: withoutPoints(text), good: true })),
     ...candidate.redFlags.filter((text) => !capped || withoutPoints(text) !== capped).map((text) => ({ text: withoutPoints(text), good: false })),
   ];
-  const kicker = tab === "drafts" ? `Draft ready · ${candidate.origin}` : tab === "finds" ? `Best find · ${candidate.origin}` : (candidate.why ?? candidate.origin);
+  const kicker = tab === "drafts" ? `草稿已就绪 · ${candidate.origin}` : tab === "finds" ? `最佳发现 · ${candidate.origin}` : (candidate.why ?? candidate.origin);
   return (
     <section
       aria-labelledby={headingId}
@@ -329,56 +329,56 @@ function AgentPreview({
             {tab === "drafts" && candidate.applicationId && (
               <>
                 <Link href={`/applications/${candidate.applicationId}`} className={buttonClassName("primary", "sm")}>
-                  Review draft <span aria-hidden="true">→</span>
+                  审核草稿 <span aria-hidden="true">→</span>
                 </Link>
                 <Button variant="secondary" size="sm" aria-disabled={busy || undefined} onClick={() => !busy && onApprove()}>
-                  Approve
+                  批准
                 </Button>
               </>
             )}
             {tab === "finds" && (
               <Button size="sm" aria-disabled={busy || candidate.draftJobId !== null || undefined} onClick={() => !busy && !candidate.draftJobId && onPrepare()}>
-                {candidate.draftJobId ? "Preparing the draft…" : "Prepare draft"}
+                {candidate.draftJobId ? "正在准备草稿…" : "准备草稿"}
               </Button>
             )}
             {candidate.url && (
               <a href={candidate.url} target="_blank" rel="noopener noreferrer" className={buttonClassName("secondary", "sm")}>
-                Open posting<span aria-hidden>↗</span>
-                <span className="sr-only"> (opens in a new tab)</span>
+                打开职位<span aria-hidden>↗</span>
+                <span className="sr-only"> （在新标签页打开）</span>
               </a>
             )}
           </>
         }
         quiet={
           <Button variant="text" size="sm" onClick={onDismiss}>
-            {tab === "drafts" ? "Dismiss with its draft" : "Dismiss"}
+            {tab === "drafts" ? "连同草稿一起忽略" : "忽略"}
           </Button>
         }
       />
       {candidate.error && (
         <p role="note" className="rounded-card bg-warning-surface px-4 py-3 text-meta text-warning">
-          The last try at a draft didn&apos;t work: {candidate.error}
+          上次准备草稿失败：{candidate.error}
         </p>
       )}
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-        <PreviewCard label="How it fits">
+        <PreviewCard label="匹配情况">
           <div className="flex items-center gap-3.5">
             <ScoreRing hit={candidate.coverage.hit} total={candidate.coverage.total} size="lg" />
             <div className="flex min-w-0 flex-col gap-0.5">
-              <p className="text-[15px] font-medium text-ink">{candidate.coverage.total === 0 && tab === "skipped" ? "Not scored" : fitWords(candidate.coverage)}</p>
-              <p className="text-meta text-muted">{candidate.coverage.total > 0 ? `${candidate.coverage.hit} of ${candidate.coverage.total} requirements covered` : "No requirements counted"}</p>
+              <p className="text-[15px] font-medium text-ink">{candidate.coverage.total === 0 && tab === "skipped" ? "未评分" : fitWords(candidate.coverage)}</p>
+              <p className="text-meta text-muted">{candidate.coverage.total > 0 ? `已覆盖 ${candidate.coverage.hit} / ${candidate.coverage.total} 项要求` : "未统计要求"}</p>
             </div>
           </div>
           {candidate.estimate && <FitEstimateDetails estimate={candidate.estimate} />}
           {reasons.length > 0 && <PreviewReasons reasons={reasons} />}
         </PreviewCard>
-        <PreviewCard label="Facts">
+        <PreviewCard label="信息">
           <PreviewFacts
             facts={[
-              { label: "Draft", value: tab === "drafts" ? "Resume and letter, ready to review" : "", tone: "success" as const },
-              { label: "Found by", value: candidate.searches.map((entry) => `${entry.searchName}${entry.searchId === null ? " (deleted search)" : ""}`).join(", ") },
-              { label: "Listed", value: candidate.origin },
-              { label: "Sent?", value: "No. The agent never sends" },
+              { label: "草稿", value: tab === "drafts" ? "简历和求职信，等待审核" : "", tone: "success" as const },
+              { label: "发现者", value: candidate.searches.map((entry) => `${entry.searchName}${entry.searchId === null ? "（已删除的搜索）" : ""}`).join(", ") },
+              { label: "来源", value: candidate.origin },
+              { label: "是否发送？", value: "否。代理从不发送" },
             ].filter((fact) => fact.value)}
           />
           {/* As the source's terms ask (E14-2); the origin names the others. */}
@@ -386,7 +386,7 @@ function AgentPreview({
         </PreviewCard>
       </div>
       {candidate.description && (
-        <div role="region" aria-label="Posting text" className="border-t border-line pt-5">
+        <div role="region" aria-label="职位原文" className="border-t border-line pt-5">
           <PreviewBody>{candidate.description}</PreviewBody>
         </div>
       )}
@@ -406,11 +406,11 @@ function Notices({ view }: { view: AgentView }) {
   if (!view.enabled) {
     return note(
       <>
-        The job agent is off.{" "}
+        求职代理已关闭。{" "}
         <Link href={SETTINGS.agent.href} className="font-medium text-warning underline underline-offset-2">
-          Turn it on in Settings → Job agent
+          在 设置 → 求职代理 中开启
         </Link>
-        {view.drafts.length + view.waiting > 0 && ". What it found before is still here, and in Positions."}
+        {view.drafts.length + view.waiting > 0 && "。它之前发现的内容仍在这里，也保留在“职位”中。"}
       </>,
     );
   }
@@ -419,12 +419,12 @@ function Notices({ view }: { view: AgentView }) {
       <>
         {view.setupProblem.replace(/ in Settings → [^.]+ first\.$/, ".")}{" "}
         <Link href={SETTINGS[view.setupSection].href} className="font-medium text-warning underline underline-offset-2">
-          Go to {SETTINGS[view.setupSection].label}
+          前往{SETTINGS[view.setupSection].label}
         </Link>
       </>,
     );
   }
-  if (view.limitReached) return note(`The whole batch needs more source requests than are available. Quota is next available ${view.nextEligibility} (${view.timeZone}).`);
+  if (view.limitReached) return note(`整批请求需要的来源配额超过当前可用量。下次可用时间为 ${view.nextEligibility}（${view.timeZone}）。`);
   return null;
 }
 

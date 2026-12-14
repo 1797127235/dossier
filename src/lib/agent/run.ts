@@ -119,15 +119,15 @@ async function setupProblemFor(searches: readonly SavedAgentSearch[], config: Jo
   const scoring = await scoringProblem();
   if (scoring) return scoring;
   const enabled = enabledPortals(config);
-  if (enabled.length === 0) return "Switch on a portal in Settings → Job search first.";
+  if (enabled.length === 0) return "请先在 设置 → 职位搜索 中开启一个门户。";
   // It searches on its own, which the BA's terms forbid most clearly (#223).
   const allowed = enabled.filter((id) => id !== "ARBEITSAGENTUR");
-  if (allowed.length === 0) return "The job agent doesn't search the Bundesagentur für Arbeit. Switch on JSearch, Adzuna or FreeHire in Settings → Job search for it.";
+  if (allowed.length === 0) return "求职代理不会搜索 Bundesagentur für Arbeit。请在 设置 → 职位搜索 中为它开启 JSearch、Adzuna 或 FreeHire。";
   if (agentPortals(config).length === 0) return portalProblem(config, allowed[0]);
   const plan = agentPlan(searches, config);
   if (planSlots(plan).length === 0) {
     const countries = [...new Set(plan.map((entry) => countryName(entry.search.query.country)))].join(", ");
-    return `None of the portals switched on for the job agent lists jobs in ${countries}. Switch on one that does in Settings → Job search.`;
+    return `为求职代理开启的门户都不列出 ${countries} 的职位。请在 设置 → 职位搜索 中开启一个支持该地区的门户。`;
   }
   return null;
 }

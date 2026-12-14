@@ -90,7 +90,7 @@ export const moveRecurringSearch = action(z.object({ id: searchId, direction: z.
  */
 export const runAgentNow = action(z.object({}), async () => {
   const settings = await loadSettings();
-  if (!settings.agentEnabled) throw new ActionError("Turn the job agent on in Settings → Job agent first.");
+  if (!settings.agentEnabled) throw new ActionError("请先在 设置 → 求职代理 中开启求职代理。");
   const setup = await agentSetupProblem();
   if (setup) throw new ActionError(setup);
   const [unfinished] = await findUnfinishedJobs(AGENT_JOB_KEY);
@@ -118,11 +118,11 @@ function revalidateAgent() {
  */
 export const prepareAgentDraft = action(z.object({ candidateId }), async ({ candidateId }) => {
   const candidate = await prisma.agentCandidate.findUnique({ where: { id: candidateId }, select: { status: true, applicationId: true } });
-  if (!candidate) throw new ActionError("That posting is no longer in the agent's queue.");
+  if (!candidate) throw new ActionError("该职位已不在代理队列中。");
   if (candidate.status === AgentCandidateStatus.DRAFTED && candidate.applicationId) return { jobId: null, applicationId: candidate.applicationId };
   const [unfinished] = await findUnfinishedJobs(draftJobKey(candidateId));
   if (unfinished) return { jobId: unfinished.id, applicationId: null };
-  if (candidate.status !== AgentCandidateStatus.SCORED) throw new ActionError("That posting is no longer waiting for a draft.");
+  if (candidate.status !== AgentCandidateStatus.SCORED) throw new ActionError("该职位已不再等待生成草稿。");
   const jobId = await startJob(agentDraftJob, { candidateId, auto: false }, { key: draftJobKey(candidateId) });
   revalidatePath("/agent");
   return { jobId, applicationId: null };
@@ -132,7 +132,7 @@ export const prepareAgentDraft = action(z.object({ candidateId }), async ({ cand
 export const approveAgentDraft = action(z.object({ candidateId }), async ({ candidateId }, { toast }) => {
   const applicationId = await approveCandidate(candidateId);
   revalidateAgent();
-  toast("Added to Applications as a draft. Nothing has been sent.");
+  toast("已作为草稿添加到“申请”。尚未发送任何内容。");
   return { applicationId };
 });
 

@@ -103,7 +103,7 @@ export function MessageDraftCard({
             <AlertDialog.Description className="text-sm text-muted">In the same Gmail thread as the application. This can&apos;t be unsent.</AlertDialog.Description>
             <div className="min-h-0 overflow-auto rounded-control border border-line bg-canvas px-4 py-3 text-control leading-[1.6] whitespace-pre-wrap">{body}</div>
             <div className="mt-2 flex justify-end gap-2">
-              <AlertDialog.Cancel className={buttonClassName("secondary", "sm")}>Cancel</AlertDialog.Cancel>
+              <AlertDialog.Cancel className={buttonClassName("secondary", "sm")}>取消</AlertDialog.Cancel>
               <AlertDialog.Action
                 className={buttonClassName("primary", "sm", "hover:text-on-primary")}
                 onClick={() =>

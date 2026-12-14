@@ -46,9 +46,9 @@ function CustomItemForm({
   const link = (
     <Input
       className="col-span-2"
-      label={optional("Link")}
+      label={optional("链接")}
       placeholder="example.org/award"
-      hint="On a PDF, the link can be clicked."
+      hint="PDF 中的链接可以点击。"
       value={entry.link}
       onChange={(event) => set({ link: event.target.value })}
     />
@@ -58,18 +58,18 @@ function CustomItemForm({
     <div className="grid grid-cols-2 gap-[18px]" onBlur={flush}>
       {format === "ENTRIES" && (
         <>
-          <Input className="col-span-2" label="Title" placeholder="Mentor" value={entry.title} onChange={(event) => set({ title: event.target.value })} autoFocus={autoFocus} />
-          <Input className="col-span-2" label={optional("Where or with whom")} placeholder="Code Club" value={entry.subtitle} onChange={(event) => set({ subtitle: event.target.value })} />
-          <MonthYearField label="Started" value={{ month: entry.startMonth, year: entry.startYear }} onChange={({ month, year }) => set({ startMonth: month, startYear: year })} />
+          <Input className="col-span-2" label="标题" placeholder="导师" value={entry.title} onChange={(event) => set({ title: event.target.value })} autoFocus={autoFocus} />
+          <Input className="col-span-2" label={optional("在哪里或与谁")} placeholder="编程社团" value={entry.subtitle} onChange={(event) => set({ subtitle: event.target.value })} />
+          <MonthYearField label="开始时间" value={{ month: entry.startMonth, year: entry.startYear }} onChange={({ month, year }) => set({ startMonth: month, startYear: year })} />
           <div className="flex flex-col gap-2.5">
-            <MonthYearField label="Finished" value={{ month: entry.endMonth, year: entry.endYear }} onChange={({ month, year }) => set({ endMonth: month, endYear: year })} disabled={entry.current} />
-            <Checkbox label="Still going" checked={entry.current} onChange={(event) => set({ current: event.target.checked })} />
+            <MonthYearField label="结束时间" value={{ month: entry.endMonth, year: entry.endYear }} onChange={({ month, year }) => set({ endMonth: month, endYear: year })} disabled={entry.current} />
+            <Checkbox label="仍在进行" checked={entry.current} onChange={(event) => set({ current: event.target.checked })} />
           </div>
           <Textarea
             className="col-span-2"
-            label={optional("Details")}
-            hint="One bullet per line."
-            placeholder="Taught 40 pupils to build their first website"
+            label={optional("详情")}
+            hint="每行一条。"
+            placeholder="教 40 名学生搭建了他们的第一个网站"
             rows={4}
             value={entry.details}
             onChange={(event) => set({ details: event.target.value })}
@@ -81,9 +81,9 @@ function CustomItemForm({
         <>
           <Textarea
             className="col-span-2"
-            label="Text"
-            hint="As long as you like. Write **bold** or *italic* with asterisks."
-            placeholder="Best Paper Award, CHI 2023"
+            label="文本"
+            hint="长度不限。用星号写 **粗体** 或 *斜体*。"
+            placeholder="最佳论文奖，CHI 2023"
             rows={3}
             value={entry.title}
             onChange={(event) => set({ title: event.target.value })}
@@ -92,11 +92,11 @@ function CustomItemForm({
           {link}
         </>
       )}
-      {format === "INLINE" && <Input className="col-span-2" label="Item" placeholder="Climbing" value={entry.title} onChange={(event) => set({ title: event.target.value })} autoFocus={autoFocus} />}
+      {format === "INLINE" && <Input className="col-span-2" label="条目" placeholder="攀岩" value={entry.title} onChange={(event) => set({ title: event.target.value })} autoFocus={autoFocus} />}
       <Checkbox
         className="col-span-2"
-        label="Show on resumes"
-        hint="Off keeps it in your profile, but leaves it off every resume and out of what the AI reads."
+        label="显示在简历上"
+        hint="关闭后仍保留在个人资料中，但不会出现在任何简历里，也不会被 AI 读取。"
         checked={entry.onResumes}
         onChange={(event) => set({ onResumes: event.target.checked })}
       />
@@ -136,7 +136,7 @@ export function CustomSectionEditor({
     onDeleted(section);
     toast(`Deleted “${section.title}”.`, {
       action: {
-        label: "Undo",
+        label: "撤销",
         onClick: async () => {
           if (!toastResult(await restoreCustomSection({ ...section, profileId })).ok) return;
           onRestored(section);
@@ -160,8 +160,8 @@ export function CustomSectionEditor({
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-[18px]" onBlur={flush}>
         <Input
-          label="Section name"
-          hint="Resumes print it as you write it here."
+          label="分区名称"
+          hint="简历会原样打印这里写的内容。"
           value={title}
           onChange={(event) => {
             setTitle(event.target.value);
@@ -195,9 +195,9 @@ export function CustomSectionEditor({
       </div>
       {section.format === "INLINE" && (
         <Input
-          label="Add an item"
-          hint="Type one and press Enter."
-          placeholder="Climbing"
+          label="添加条目"
+          hint="输入后按回车。"
+          placeholder="攀岩"
           value={quick}
           onChange={(event) => setQuick(event.target.value)}
           onKeyDown={(event) => {
@@ -210,12 +210,12 @@ export function CustomSectionEditor({
       <EntryList
         items={section.items}
         setItems={setItems}
-        addLabel="Add an item"
+        addLabel="添加条目"
         ordering={{ mode: "manual", save: (ids) => reorderCustomItems({ sectionId: section.id, ids }) }}
         summary={(entry) => ({
-          title: citationExcerpt(entry.title) || (entry.details.trim() ? section.title : "New item"),
-          subtitle: section.format === "ENTRIES" ? entry.subtitle.trim() : section.format === "LINES" ? entry.link.trim() : "Inline",
-          meta: entry.onResumes ? (section.format === "ENTRIES" && formatDateRange(entry)) || undefined : "Not on resumes",
+          title: citationExcerpt(entry.title) || (entry.details.trim() ? section.title : "新条目"),
+          subtitle: section.format === "ENTRIES" ? entry.subtitle.trim() : section.format === "LINES" ? entry.link.trim() : "单行",
+          meta: entry.onResumes ? (section.format === "ENTRIES" && formatDateRange(entry)) || undefined : "不显示在简历上",
         })}
         create={() => createCustomItem({ sectionId: section.id })}
         remove={(entry) => removeCustomItem({ id: entry.id })}

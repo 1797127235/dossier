@@ -48,37 +48,37 @@ function ProjectForm({
   return (
     <div className="grid grid-cols-2 gap-[18px]" onBlur={flush}>
       <Input
-        label="Project"
-        placeholder="Churn predictor"
+        label="项目"
+        placeholder="流失预测器"
         value={entry.name}
         onChange={(event) => set({ name: event.target.value })}
         autoFocus={autoFocus}
       />
       <Input
-        label="Link"
+        label="链接"
         placeholder="github.com/you/churn-predictor"
         value={entry.link}
         onChange={(event) => set({ link: event.target.value })}
       />
       <MonthYearField
-        label="Started"
+        label="开始时间"
         value={{ month: entry.startMonth, year: entry.startYear }}
         onChange={({ month, year }) => set({ startMonth: month, startYear: year })}
       />
       <div className="flex flex-col gap-2.5">
         <MonthYearField
-          label="Finished"
+          label="结束时间"
           value={{ month: entry.endMonth, year: entry.endYear }}
           onChange={({ month, year }) => set({ endMonth: month, endYear: year })}
           disabled={entry.current}
         />
         <Checkbox
-          label="Still working on it"
+          label="仍在进行"
           checked={entry.current}
           onChange={(event) => set({ current: event.target.checked })}
         />
       </div>
-      <BulletsField placeholder="One point per line: what you built, how, and what came of it." value={entry.bullets} onChange={(bullets) => set({ bullets })} />
+      <BulletsField placeholder="每行一条：你做了什么、怎么做的、带来了什么结果。" value={entry.bullets} onChange={(bullets) => set({ bullets })} />
     </div>
   );
 }
@@ -93,14 +93,14 @@ export function ProjectsSection({ profile, update, order }: { profile: ProfileDa
     <EntryList
       items={profile.projects}
       setItems={(change) => update((current) => ({ ...current, projects: change(current.projects) }))}
-      addLabel="Add a project"
+      addLabel="添加项目"
       ordering={{
         mode: order,
         save: (ids) => reorderEntries({ profileId, section: "project", ids }),
         sortByDate: () => sortEntriesByDate({ profileId, section: "project" }),
       }}
       summary={(entry) => ({
-        title: entry.name.trim() || "New project",
+        title: entry.name.trim() || "新项目",
         subtitle: entry.link.trim(),
         meta: formatDateRange(entry),
         footnote: skillNames(entry).join(" · ") || undefined,

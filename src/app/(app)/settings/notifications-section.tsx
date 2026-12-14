@@ -400,7 +400,7 @@ function DeliveryLog({ log }: { log: DeliveryView[] }) {
         Delivery log
       </h3>
       {log.length === 0 ? (
-        <p className="text-sm text-muted">Nothing sent yet.</p>
+        <p className="text-sm text-muted">还没有发送过通知。</p>
       ) : (
         <div className="overflow-x-auto rounded-card border border-line-card bg-card">
           <table className="w-full text-sm">

@@ -92,7 +92,7 @@ export function ProfileImport({
   };
 
   async function read() {
-    if (!file) return toast("Choose your resume file first.");
+    if (!file) return toast("请先选择简历文件。");
     setUploading(true);
     try {
       const response = await fetch("/api/profile/import", {
@@ -113,7 +113,7 @@ export function ProfileImport({
   async function apply(mode: ImportMode) {
     if (!jobId) return;
     const range = levelRange(levels.from, levels.to);
-    if (needsLevels && !range) return void toast("Choose the levels this profile is for.");
+    if (needsLevels && !range) return void toast("请选择这个档案适用的职级范围。");
     setApplying(true);
     const result = toastResult(await applyProfileImport({ profileId, jobId, mode, ...(needsLevels && range ? { levels: range } : {}) }));
     setApplying(false);
@@ -124,9 +124,9 @@ export function ProfileImport({
     <>
       {!inGuide && (
         <PageHeader
-          breadcrumb={[{ label: "Profile", href: `/profile?profile=${profileId}` }, { label: "Import from a resume" }]}
-          title="Import from a resume"
-          description={`${profileName ? `Fill “${profileName}” from a resume you already have.` : "Start your profile from a resume you already have."} Nothing goes into your profile until you've seen what was found. The file's text is deleted once you've chosen, or after ${keptFor} if you don't.`}
+          breadcrumb={[{ label: "Profile", href: `/profile?profile=${profileId}` }, { label: "从简历导入" }]}
+          title="从简历导入"
+          description={`${profileName ? `Fill “${profileName}” from a resume you already have.` : "用一份现成的简历快速创建个人资料。"} Nothing goes into your profile until you've seen what was found. The file's text is deleted once you've chosen, or after ${keptFor} if you don't.`}
           actions={
             <Link href={`/profile?profile=${profileId}`} className={buttonClassName("secondary")}>
               Back to your profile
@@ -141,7 +141,7 @@ export function ProfileImport({
               <p role="note" className="rounded-card bg-warning-surface px-4 py-3 text-meta text-warning">
                 No AI provider is set up yet, so nothing can read the resume.{" "}
                 <Link href={inGuide ? "/welcome?step=ai" : "/settings?section=ai"} className="font-medium text-warning underline underline-offset-2">
-                  {inGuide ? "Choose one in the AI step" : "Choose one in Settings → AI provider"}
+                  {inGuide ? "在 AI 步骤中选择" : "在「设置 → AI 提供商」中选择"}
                 </Link>
               </p>
             )}
@@ -164,14 +164,14 @@ export function ProfileImport({
               />
             </div>
             <Button aria-disabled={!aiReady || !file || uploading || undefined} onClick={() => void (aiReady && !uploading ? read() : undefined)}>
-              {uploading ? "Sending…" : "Read my resume →"}
+              {uploading ? "发送中…" : "读取我的简历 →"}
             </Button>
           </Card>
         )}
 
         {phase === "reading" && (
           <JobProgress
-            title="Reading your resume…"
+            title="正在读取你的简历…"
             steps={IMPORT_PROFILE_STEPS}
             current={jobStep(IMPORT_PROFILE_STEPS, job)}
             error={job?.status === "FAILED" ? job.error : null}
@@ -186,17 +186,17 @@ export function ProfileImport({
             <Preview profile={job.result.profile} />
             {needsLevels && (
               <Card className="flex flex-col gap-3">
-                <h3 className="text-[15px] font-medium">The levels this profile is for</h3>
+                <h3 className="text-[15px] font-medium">这个档案适用的职级范围</h3>
                 <p className="text-meta text-pretty text-muted">
-                  {job.result.profile.levels ? "Guessed from the roles in the resume. Change them if they're off." : "The resume has no roles to guess them from: choose them."}
+                  {job.result.profile.levels ? "根据简历中的职位推测，如有偏差请修改。" : "简历中没有可用于推测的职位，请手动选择。"}
                 </p>
                 <LevelsPicker value={levels} onChange={setLevels} />
               </Card>
             )}
             <Card className="flex flex-col gap-4">
               <p className="text-sm text-muted">
-                <strong className="font-medium text-ink">Merge</strong> adds all this to your profile; where your profile already has the same
-                detail, role, degree or reference, what the resume says wins. <strong className="font-medium text-ink">Replace</strong> clears your
+                <strong className="font-medium text-ink">合并</strong> adds all this to your profile; where your profile already has the same
+                detail, role, degree or reference, what the resume says wins. <strong className="font-medium text-ink">替换</strong> clears your
                 profile first.
               </p>
               <div className="flex flex-wrap items-center gap-3">
@@ -214,9 +214,9 @@ export function ProfileImport({
             <ConfirmDialog
               open={confirmReplace}
               onOpenChange={setConfirmReplace}
-              title="Replace your profile?"
+              title="替换你的档案？"
               description="This profile's headline, summary, skills, roles, projects, education, certifications, publications and references are removed first; then it holds what was read from the resume. The basics and languages your profiles share take what the resume says and keep the rest. Sections you made and your facts stay. Your applications and their documents stay as they are."
-              confirmLabel="Replace my profile"
+              confirmLabel="替换我的档案"
               onConfirm={() => void apply("replace")}
             />
           </>
@@ -241,7 +241,7 @@ function Preview({ profile }: { profile: ImportedProfile }) {
       </div>
 
       {profile.leftOut.length > 0 && (
-        <Section title="Left out">
+        <Section title="未导入">
           <p className="text-meta text-muted">The AI gave these, but the file doesn&apos;t say them, so they aren&apos;t kept:</p>
           <ul className="flex list-disc flex-col gap-1 pl-5 text-sm">
             {profile.leftOut.map((note) => (
@@ -252,7 +252,7 @@ function Preview({ profile }: { profile: ImportedProfile }) {
       )}
 
       {(basics.length > 0 || profile.links.length > 0) && (
-        <Section title="Basics">
+        <Section title="基本信息">
           <dl className="grid grid-cols-[max-content_1fr] gap-x-6 gap-y-1.5 text-sm">
             {basics.map(([field, value]) => (
               <div key={field} className="contents">
@@ -272,7 +272,7 @@ function Preview({ profile }: { profile: ImportedProfile }) {
       )}
 
       {profile.skills.length > 0 && (
-        <Section title="Skills">
+        <Section title="技能">
           <ul className="flex flex-wrap gap-2 text-sm">
             {profile.skills.map((skill) => (
               <li key={skill.name} className="rounded-full border border-line-field bg-input px-3 py-1">
@@ -290,7 +290,7 @@ function Preview({ profile }: { profile: ImportedProfile }) {
       )}
 
       {profile.languages.length > 0 && (
-        <Section title="Languages">
+        <Section title="语言">
           <ul className="flex flex-col gap-1 text-sm">
             {profile.languages.map((language) => (
               <li key={language.name}>
@@ -303,12 +303,12 @@ function Preview({ profile }: { profile: ImportedProfile }) {
       )}
 
       {profile.experience.length > 0 && (
-        <Section title="Experience">
+        <Section title="工作经历">
           {profile.experience.map((entry, index) => (
             <Entry
               key={index}
               title={[entry.role, entry.company].filter(Boolean).join(" · ")}
-              meta={[entry.volunteering ? "Volunteering" : "", entry.location, formatDateRange(entry)].filter(Boolean).join(" · ")}
+              meta={[entry.volunteering ? "志愿经历" : "", entry.location, formatDateRange(entry)].filter(Boolean).join(" · ")}
               unverified={entry.unverified}
             >
               {entry.descriptor && <p className="text-muted italic">{entry.descriptor}</p>}
@@ -326,7 +326,7 @@ function Preview({ profile }: { profile: ImportedProfile }) {
       )}
 
       {profile.projects.length > 0 && (
-        <Section title="Projects">
+        <Section title="项目">
           {profile.projects.map((entry, index) => (
             <Entry
               key={index}
@@ -348,7 +348,7 @@ function Preview({ profile }: { profile: ImportedProfile }) {
       )}
 
       {profile.education.length > 0 && (
-        <Section title="Education">
+        <Section title="教育经历">
           {profile.education.map((entry, index) => (
             <Entry
               key={index}
@@ -363,7 +363,7 @@ function Preview({ profile }: { profile: ImportedProfile }) {
       )}
 
       {profile.certifications.length > 0 && (
-        <Section title="Certifications">
+        <Section title="证书">
           {profile.certifications.map((entry, index) => (
             <Entry
               key={index}
@@ -378,7 +378,7 @@ function Preview({ profile }: { profile: ImportedProfile }) {
       )}
 
       {profile.publications.length > 0 && (
-        <Section title="Publications">
+        <Section title="出版物">
           {profile.publications.map((entry, index) => (
             <Entry key={index} title={citationText(entry.citation)} meta={entry.link} unverified={entry.unverified} />
           ))}
@@ -386,7 +386,7 @@ function Preview({ profile }: { profile: ImportedProfile }) {
       )}
 
       {profile.references.length > 0 && (
-        <Section title="References">
+        <Section title="推荐人">
           {profile.references.map((entry, index) => (
             <Entry
               key={index}

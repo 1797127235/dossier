@@ -33,7 +33,7 @@ export function ToneMenu({ tone, disabled, onChange }: { tone: Tone; disabled?: 
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start">
-        <DropdownMenuLabel>Rewrite the letter in a tone</DropdownMenuLabel>
+        <DropdownMenuLabel>按语气重写求职信</DropdownMenuLabel>
         <DropdownMenuRadioGroup value={tone} onValueChange={(value) => !disabled && value !== tone && onChange(value as Tone)}>
           {(Object.keys(TONES) as Tone[]).map((value) => (
             <DropdownMenuRadioItem key={value} value={value}>
@@ -66,7 +66,7 @@ export function LanguageMenu({ language, disabled, onChange }: { language: strin
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="max-h-(--radix-dropdown-menu-content-available-height) overflow-y-auto">
-        <DropdownMenuLabel>Rewrite the letter in a language</DropdownMenuLabel>
+        <DropdownMenuLabel>按语言重写求职信</DropdownMenuLabel>
         <DropdownMenuRadioGroup value={shown} onValueChange={(value) => !disabled && value !== shown && onChange(value)}>
           {names.map((name) => (
             <DropdownMenuRadioItem key={name} value={name}>

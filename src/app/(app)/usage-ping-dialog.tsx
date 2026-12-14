@@ -57,7 +57,7 @@ export function UsagePingDialog({ host }: { host: string }) {
               <ul className="flex list-disc flex-col gap-1 pl-5">
                 <li>Nothing else: no profile, documents, applications, settings or server address. The receiver doesn&apos;t keep the address the ping comes from.</li>
                 <li>It goes to the Dossier project&apos;s maintainer, on the project&apos;s own server in Germany. No other service handles it on the way.</li>
-                <li>What it keeps is deleted after a year.</li>
+                <li>保留的内容将在一年后删除。</li>
               </ul>
               <p>
                 Nothing is sent unless you choose Send usage ping. You can change your mind in Settings → About, or with DOSSIER_TELEMETRY on the

@@ -27,33 +27,33 @@ function ReferenceForm({
     <div className="grid grid-cols-2 gap-[18px]" onBlur={flush}>
       <Input
         className="col-span-2"
-        label="Name"
-        placeholder="Jane Doe"
+        label="姓名"
+        placeholder="李华"
         value={entry.name}
         onChange={(event) => set({ name: event.target.value })}
         autoFocus={autoFocus}
       />
       <Input
-        label="How you know them"
-        placeholder="Former manager"
+        label="你们的关系"
+        placeholder="前经理"
         value={entry.relation}
         onChange={(event) => set({ relation: event.target.value })}
       />
       <Input
-        label="Company"
-        placeholder="Acme Inc."
+        label="公司"
+        placeholder="某某公司"
         value={entry.company}
         onChange={(event) => set({ company: event.target.value })}
       />
       <Input
-        label="Email"
+        label="邮箱"
         type="email"
         placeholder="jane.doe@example.com"
         value={entry.email}
         onChange={(event) => set({ email: event.target.value })}
       />
       <Input
-        label="Phone"
+        label="电话"
         type="tel"
         placeholder="+1 555 010 0001"
         value={entry.phone}
@@ -73,9 +73,9 @@ export function ReferencesSection({ profile, update }: { profile: ProfileData; u
     <EntryList
       items={profile.references}
       setItems={(change) => update((current) => ({ ...current, references: change(current.references) }))}
-      addLabel="Add a reference"
+      addLabel="添加推荐人"
       summary={(entry) => ({
-        title: entry.name.trim() || "New reference",
+        title: entry.name.trim() || "新推荐人",
         subtitle: [entry.relation, entry.company].filter((part) => part.trim()).join(" · "),
         meta: entry.email.trim() || undefined,
       })}

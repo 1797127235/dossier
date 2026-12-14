@@ -14,9 +14,9 @@ import { updateSettings } from "./actions";
 type Behaviour = { creativity: Creativity; strict: boolean; showDiff: boolean; dailyNoteAi: boolean };
 
 const CREATIVITY_OPTIONS: { value: Creativity; label: string }[] = [
-  { value: "FAITHFUL", label: "Faithful" },
-  { value: "BALANCED", label: "Balanced" },
-  { value: "EXPRESSIVE", label: "Expressive" },
+  { value: "FAITHFUL", label: "忠实" },
+  { value: "BALANCED", label: "均衡" },
+  { value: "EXPRESSIVE", label: "生动" },
 ];
 
 /**
@@ -57,8 +57,8 @@ export function AiBehaviour({ initial }: { initial: Behaviour }) {
       </div>
       <div className="flex flex-col gap-2 border-t border-line py-4">
         <Toggle
-          label="Never invent experience"
-          description="Drafts may only use facts from your profile. If a job asks for something you don't have, I'll say so instead of making it up."
+          label="绝不编造经历"
+          description="草稿只能使用你档案中的事实。如果职位要求你不具备的能力，会如实说明，而不是编造。"
           checked={behaviour.strict}
           onCheckedChange={(strict) => change({ strict })}
         />
@@ -70,15 +70,15 @@ export function AiBehaviour({ initial }: { initial: Behaviour }) {
       </div>
       <Toggle
         className="border-t border-line py-4"
-        label="Show what changed"
-        description="After each draft, list what was tailored compared with your base resume."
+        label="显示改动内容"
+        description="每次起草后，列出相对于基础简历做了哪些定制。"
         checked={behaviour.showDiff}
         onCheckedChange={(showDiff) => change({ showDiff })}
       />
       <Toggle
         className="border-t border-line py-4"
-        label="Write the daily note with AI"
-        description="A short, kind note at the top of the dashboard, once a day. Nothing about you goes into it. Off, Dossier picks one of its own."
+        label="用 AI 撰写每日寄语"
+        description="每天在仪表盘顶部显示一句简短温和的话，不会包含你的个人信息。关闭后由 Dossier 自行挑选。"
         checked={behaviour.dailyNoteAi}
         onCheckedChange={(dailyNoteAi) => change({ dailyNoteAi })}
       />

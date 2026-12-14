@@ -32,15 +32,15 @@ function ExternalSidebarLink({ href, label, icon: Icon }: { href: string; label:
 
 /** The sidebar's link to Dossier's repository, for credits and support. */
 export function RepositoryLink() {
-  return <ExternalSidebarLink href={REPOSITORY_URL} label="Star on GitHub" icon={Star} />;
+  return <ExternalSidebarLink href={REPOSITORY_URL} label="在 GitHub 上点星" icon={Star} />;
 }
 
 /** The sidebar's link to the maintainer's Buy Me a Coffee page, for donations. */
 export function CoffeeLink() {
-  return <ExternalSidebarLink href={COFFEE_URL} label="Buy me a coffee" icon={Coffee} />;
+  return <ExternalSidebarLink href={COFFEE_URL} label="请我喝杯咖啡" icon={Coffee} />;
 }
 
 /** The sidebar's invite to Dossier's Discord server. */
 export function DiscordLink() {
-  return <ExternalSidebarLink href={DISCORD_URL} label="Join us on Discord" icon={MessagesSquare} />;
+  return <ExternalSidebarLink href={DISCORD_URL} label="加入 Discord" icon={MessagesSquare} />;
 }

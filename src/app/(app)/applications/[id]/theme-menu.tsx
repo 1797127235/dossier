@@ -45,7 +45,7 @@ export function ThemeMenu({
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="max-h-(--radix-dropdown-menu-content-available-height) overflow-y-auto">
-        <DropdownMenuLabel>Theme for this resume and cover letter</DropdownMenuLabel>
+        <DropdownMenuLabel>这份简历和求职信的主题</DropdownMenuLabel>
         <DropdownMenuRadioGroup value={current.id} onValueChange={(id) => id !== current.id && onChange(id)}>
           {themes.map((theme, index) => (
             <Fragment key={theme.id}>

@@ -326,7 +326,7 @@ export function FunnelChart({ funnel }: { funnel: readonly FunnelStep[] }) {
 
       <div className="flex flex-wrap items-start gap-x-6 gap-y-1">
         <details className="text-meta text-muted">
-          <summary className="w-fit cursor-pointer hover:text-ink">Show the numbers</summary>
+          <summary className="w-fit cursor-pointer hover:text-ink">查看数字</summary>
           <div className="relative overflow-x-auto">
             <table className="mt-3 w-full max-w-[640px] text-left tabular-nums">
               <caption className="sr-only">How far your sent applications got, and where the ones that stopped at each stage are now</caption>
@@ -361,7 +361,7 @@ export function FunnelChart({ funnel }: { funnel: readonly FunnelStep[] }) {
             </table>
           </div>
         </details>
-        <p className="text-meta text-muted">Click a stage to see its applications</p>
+        <p className="text-meta text-muted">点击阶段查看对应申请</p>
       </div>
     </div>
   );

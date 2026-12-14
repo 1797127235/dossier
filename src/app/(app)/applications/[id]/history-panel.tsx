@@ -87,7 +87,7 @@ export function HistoryPanel({
                 {entry.kind === "change" ? (
                   <>
                     <p className="break-words">{entry.text}</p>
-                    {entry.ownGuidance && <p className="text-[12px] text-muted">Written with your own guidance</p>}
+                    {entry.ownGuidance && <p className="text-[12px] text-muted">使用你自己的提示词撰写</p>}
                   </>
                 ) : (
                   <>

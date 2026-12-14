@@ -79,9 +79,9 @@ export function SendWithGmail({
                 <dd className="text-ink [overflow-wrap:anywhere]">{sender.from}</dd>
                 <dt>To</dt>
                 <dd className="text-ink [overflow-wrap:anywhere]">{to}</dd>
-                <dt>Subject</dt>
+                <dt>主题</dt>
                 <dd className="text-ink [overflow-wrap:anywhere]">{subject}</dd>
-                <dt>Attached</dt>
+                <dt>附件</dt>
                 <dd className="text-ink [overflow-wrap:anywhere]">{attachments.length > 0 ? attachments.join(", ") : "Nothing"}</dd>
               </dl>
               <p>
@@ -91,7 +91,7 @@ export function SendWithGmail({
             </div>
           </AlertDialog.Description>
           <div className="mt-2 flex justify-end gap-2">
-            <AlertDialog.Cancel className={buttonClassName("secondary", "sm")}>Cancel</AlertDialog.Cancel>
+            <AlertDialog.Cancel className={buttonClassName("secondary", "sm")}>取消</AlertDialog.Cancel>
             <AlertDialog.Action className={buttonClassName("primary", "sm", "hover:text-on-primary")} onClick={send}>
               Send now
             </AlertDialog.Action>

@@ -30,41 +30,41 @@ function EducationForm({
     <div className="grid grid-cols-2 gap-[18px]" onBlur={flush}>
       <Input
         className="col-span-2"
-        label="Degree or course"
-        placeholder="BSc Computer Science"
+        label="学位或课程"
+        placeholder="计算机科学学士"
         value={entry.degree}
         onChange={(event) => set({ degree: event.target.value })}
         autoFocus={autoFocus}
       />
       <Input
         className="col-span-2"
-        label="School"
-        placeholder="Springfield University"
+        label="学校"
+        placeholder="春田大学"
         value={entry.school}
         onChange={(event) => set({ school: event.target.value })}
       />
       <MonthYearField
-        label="Started"
+        label="开始时间"
         value={{ month: entry.startMonth, year: entry.startYear }}
         onChange={({ month, year }) => set({ startMonth: month, startYear: year })}
       />
       <div className="flex flex-col gap-2.5">
         <MonthYearField
-          label="Finished"
+          label="结束时间"
           value={{ month: entry.endMonth, year: entry.endYear }}
           onChange={({ month, year }) => set({ endMonth: month, endYear: year })}
           disabled={entry.current}
         />
         <Checkbox
-          label="Still studying"
+          label="仍在学习"
           checked={entry.current}
           onChange={(event) => set({ current: event.target.checked })}
         />
       </div>
       <Textarea
         className="col-span-2"
-        label="Notes"
-        placeholder="Thesis, honours, anything worth mentioning"
+        label="备注"
+        placeholder="论文、荣誉，或任何值得一提的内容"
         rows={3}
         value={entry.notes}
         onChange={(event) => set({ notes: event.target.value })}
@@ -80,14 +80,14 @@ export function EducationSection({ profile, update, order }: { profile: ProfileD
     <EntryList
       items={profile.education}
       setItems={(change) => update((current) => ({ ...current, education: change(current.education) }))}
-      addLabel="Add education"
+      addLabel="添加教育经历"
       ordering={{
         mode: order,
         save: (ids) => reorderEntries({ profileId, section: "education", ids }),
         sortByDate: () => sortEntriesByDate({ profileId, section: "education" }),
       }}
       summary={(entry) => ({
-        title: entry.degree.trim() || "New entry",
+        title: entry.degree.trim() || "新条目",
         subtitle: entry.school.trim(),
         meta: formatDateRange(entry),
       })}

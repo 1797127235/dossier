@@ -10,6 +10,7 @@ import { sidebarStatuses } from "@/lib/applications-list";
 import { verifySession } from "@/lib/auth/session";
 import { isDesktopApp } from "@/lib/desktop";
 import { inboxCount } from "@/lib/google/inbox-data";
+import { t } from "@/lib/i18n";
 import { portalInfo } from "@/lib/job-search/sources";
 import { readCatalogIfDue } from "@/lib/portals/catalog";
 import { loadInstalledPortals } from "@/lib/portals/installed";
@@ -64,7 +65,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
   after(() => checkAnnouncementsIfDue(settings));
   // The portal catalog, when a read is due (E23-2): at most once a day.
   after(readCatalogIfDue);
-  const userName = name.trim() || "New user";
+  const userName = name.trim() || t("New user");
   const announcement = currentAnnouncement(settings);
   // Replies waiting for an answer or a link, on the Inbox item; the job agent's finds and drafts on its own (E16-6).
   const [waiting, agent, installed, byStatus, profiles] = await Promise.all([
@@ -84,7 +85,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
         href="#main"
         className="fixed top-3 left-3 z-50 -translate-y-[200%] rounded-control bg-primary px-4 py-2.5 text-sm font-medium text-on-primary hover:text-on-primary focus:translate-y-0"
       >
-        Skip to content
+        {t("Skip to content")}
       </a>
       <Sidebar
         userName={userName}

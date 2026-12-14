@@ -4,6 +4,7 @@ import { CircleArrowUp } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 
 import { toast } from "@/components/toast";
+import { t } from "@/lib/i18n";
 import { UPGRADE_GUIDE_URL, type Release } from "@/lib/releases";
 import { dismissUpdate } from "@/lib/update-actions";
 
@@ -54,7 +55,7 @@ export function UpdateNotice({
   if (hidden) return null;
 
   if (collapsed) {
-    const label = `Dossier ${release.version} is out`;
+    const label = t("Dossier {version} is out", { version: release.version });
     return (
       <button
         type="button"
@@ -86,33 +87,33 @@ export function UpdateNotice({
   return (
     <section ref={notice} aria-labelledby={titleId} className="flex flex-col gap-1.5 rounded-control border border-line-card bg-card px-3 py-2.5">
       <h2 id={titleId} className="text-meta font-medium">
-        Dossier {release.version} is out
+        {t("Dossier {version} is out", { version: release.version })}
       </h2>
       <p className="text-xs text-muted">
         {desktop
-          ? `You have ${currentVersion}. Download the new one and install it over this one: your data stays as it is.`
-          : `You have ${currentVersion}. Update to get its fixes and features.`}
+          ? t("You have {version}. Download the new one and install it over this one: your data stays as it is.", { version: currentVersion })
+          : t("You have {version}. Update to get its fixes and features.", { version: currentVersion })}
       </p>
       <div className="flex flex-wrap gap-x-3 text-xs">
         {desktop ? (
           <a href={release.url} target="_blank" rel="noopener noreferrer" className={LINK}>
-            Download {release.version}{" "}
-            <span className="sr-only">(opens in your browser)</span>
+            {t("Download {version}", { version: release.version })}{" "}
+            <span className="sr-only">{t("(opens in your browser)")}</span>
           </a>
         ) : (
           <>
             <a href={release.url} target="_blank" rel="noopener noreferrer" className={LINK}>
-              What&apos;s new{" "}
-              <span className="sr-only">(opens in a new tab)</span>
+              {t("What's new")}{" "}
+              <span className="sr-only">{t("(opens in a new tab)")}</span>
             </a>
             <a href={UPGRADE_GUIDE_URL} target="_blank" rel="noopener noreferrer" className={LINK}>
-              How to update{" "}
-              <span className="sr-only">(opens in a new tab)</span>
+              {t("How to update")}{" "}
+              <span className="sr-only">{t("(opens in a new tab)")}</span>
             </a>
           </>
         )}
         <button type="button" onClick={() => void notNow()} className={`${TARGET} text-muted hover:text-ink`}>
-          Not now
+          {t("Not now")}
         </button>
       </div>
     </section>

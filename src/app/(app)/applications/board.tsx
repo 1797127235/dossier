@@ -33,6 +33,7 @@ import { actionHref, rowAction, statusHref, statusLabel, type StatusParam } from
 import { statusInfo } from "@/lib/status";
 import { orderedColumn } from "@/lib/board-order";
 import { cn } from "@/lib/cn";
+import { t } from "@/lib/i18n";
 
 import { setInterviewDate } from "./[id]/actions";
 import { InterviewForm } from "./[id]/interview-date";
@@ -135,7 +136,7 @@ export function Board({
     else place(row, orderedColumn(rows, to).findIndex((card) => card.id === over.id));
   };
 
-  const name = (row: ApplicationRow) => [row.role, row.company].filter(Boolean).join(" at ");
+  const name = (row: ApplicationRow) => [row.role, row.company].filter(Boolean).join("，");
 
   return (
     <DndContext
@@ -147,10 +148,10 @@ export function Board({
       onDragCancel={() => setDragging(null)}
       accessibility={{
         announcements: {
-          onDragStart: ({ active }) => `Picked up ${name(rows.find((row) => row.id === active.id)!)}.`,
-          onDragOver: ({ over }) => (over ? `Over ${columnName(over.id)}.` : "Not over a column."),
-          onDragEnd: ({ over }) => (over ? `Dropped on ${columnName(over.id)}.` : "Dropped back where it was."),
-          onDragCancel: () => "Moving cancelled.",
+          onDragStart: ({ active }) => `拿起 ${name(rows.find((row) => row.id === active.id)!)}。`,
+          onDragOver: ({ over }) => (over ? `移到 ${columnName(over.id)} 上方。` : t("Not over a column.")),
+          onDragEnd: ({ over }) => (over ? `放到 ${columnName(over.id)}。` : t("Dropped back where it was.")),
+          onDragCancel: () => t("Moving cancelled."),
         },
       }}
     >
@@ -193,14 +194,14 @@ const FOLDED: readonly ApplicationStatus[] = ["ACCEPTED", "REJECTED", "DECLINED"
 
 /** What dropping a card on an empty lane does (E29-3). */
 const EMPTY: Record<ApplicationStatus, string> = {
-  DRAFT: "Drop a card here to move it back to draft.",
-  SENT: "Drop a card here once it's sent.",
-  SCREENING: "Drop a card here when they get back to you.",
-  INTERVIEW: "Drop a card here, and I'll ask when the interview is.",
-  OFFER: "Drop a card here when there's an offer.",
-  ACCEPTED: "Drop a card here when you accept.",
-  REJECTED: "Drop a card here if they say no.",
-  DECLINED: "Drop a card here if you say no.",
+  DRAFT: t("Drop a card here to move it back to draft."),
+  SENT: t("Drop a card here once it's sent."),
+  SCREENING: t("Drop a card here when they get back to you."),
+  INTERVIEW: t("Drop a card here, and I'll ask when the interview is."),
+  OFFER: t("Drop a card here when there's an offer."),
+  ACCEPTED: t("Drop a card here when you accept."),
+  REJECTED: t("Drop a card here if they say no."),
+  DECLINED: t("Drop a card here if you say no."),
 };
 
 /** A status's list, from a lane's ☰. */
@@ -210,10 +211,10 @@ const laneList = (status: ApplicationStatus) => `${statusHref(status)}&view=list
 function FoldedColumn({ status, count, onOpen }: { status: ApplicationStatus; count: number; onOpen: () => void }) {
   const { setNodeRef, isOver } = useDroppable({ id: status });
   return (
-    <section ref={setNodeRef} aria-label={`${statusLabel(status)}, folded`} className={cn("flex w-[52px] flex-none rounded-panel", isOver ? "bg-selected" : "bg-track")}>
+    <section ref={setNodeRef} aria-label={`${statusLabel(status)}，已折叠`} className={cn("flex w-[52px] flex-none rounded-panel", isOver ? "bg-selected" : "bg-track")}>
       {/* Named by what it shows, "Open 1 Rejected", so the visible text is in its name. */}
-      <button type="button" onClick={onOpen} title={`Open ${statusLabel(status)}`} className="flex w-full flex-col items-center gap-2 rounded-panel px-1 pt-4 pb-3 hover:bg-hover">
-        <span className="sr-only">Open</span>{" "}
+      <button type="button" onClick={onOpen} title={`展开 ${statusLabel(status)}`} className="flex w-full flex-col items-center gap-2 rounded-panel px-1 pt-4 pb-3 hover:bg-hover">
+        <span className="sr-only">{t("Open")}</span>{" "}
         <StatusDot status={status} />
         <span className="text-label text-muted tabular-nums">{count}</span>{" "}
         <span className="text-control font-medium [writing-mode:vertical-rl]">{statusLabel(status)}</span>
@@ -259,18 +260,18 @@ function Column({
             <span className="flex-1 text-control font-medium">{statusLabel(status)}</span>{" "}
             <span className="text-label text-muted tabular-nums">
               {count}{" "}
-              <span className="sr-only">{count === 1 ? "application" : "applications"}</span>
+              <span className="sr-only">份申请</span>
             </span>
           </h2>
-          <Link href={laneList(status)} aria-label={`${statusLabel(status)} as a list`} title="Open as a list" className="grid size-6 place-items-center rounded-[6px] text-muted hover:bg-hover hover:text-ink">
+          <Link href={laneList(status)} aria-label={`${statusLabel(status)}列表`} title={t("Open as a list")} className="grid size-6 place-items-center rounded-[6px] text-muted hover:bg-hover hover:text-ink">
             <List size={14} aria-hidden="true" />
           </Link>
         </div>
         {picked ? (
           <p className="text-xs text-muted">
-            Opened from the sidebar ·{" "}
+            {t("Opened from the sidebar")} ·{" "}
             <Link href={laneList(status)} className="text-ink underline underline-offset-2">
-              show only {statusLabel(status)}
+              仅显示 {statusLabel(status)}
             </Link>
           </p>
         ) : (
@@ -336,14 +337,14 @@ function Card({
       </Popover.Anchor>
       <Popover.Portal>
         <Popover.Content
-          aria-label="When's the interview?"
+          aria-label={t("When's the interview?")}
           side="bottom"
           align="start"
           sideOffset={8}
           collisionPadding={16}
           className="z-30 w-[min(320px,calc(100vw-32px))] rounded-card border border-line-popover bg-card p-5 shadow-menu motion-safe:animate-toast-in"
         >
-          <InterviewForm initial={null} asking calendar={calendar} skipLabel="Not yet known" onSave={save} onCancel={onAsked} />
+          <InterviewForm initial={null} asking calendar={calendar} skipLabel={t("Not yet known")} onSave={save} onCancel={onAsked} />
         </Popover.Content>
       </Popover.Portal>
     </Popover.Root>
@@ -365,8 +366,8 @@ function CardFace({ row, lifted = false, onOpen }: { row: ApplicationRow; lifted
     >
       {/* Line 1: the company and the coverage ring; the ⋯ menu sits at the end. */}
       <p className="flex min-h-[22px] items-center gap-2 pr-7 text-label text-muted">
-        <span className="min-w-0 flex-1 truncate">{row.company || "No company"}</span>
-        {row.archived && <span className="rounded-[6px] bg-track px-1.5 text-xs">Archived</span>}
+        <span className="min-w-0 flex-1 truncate">{row.company || t("No company")}</span>
+        {row.archived && <span className="rounded-[6px] bg-track px-1.5 text-xs">{t("Archived")}</span>}
         {row.match && <ScoreRing hit={row.match.hit} total={row.match.total} size="sm" />}
       </p>
       {/* The link covers the card, so clicking anywhere opens it. */}
@@ -383,7 +384,7 @@ function CardFace({ row, lifted = false, onOpen }: { row: ApplicationRow; lifted
       <div className="mt-1.5 flex flex-col gap-1.5 border-t border-line pt-2 text-xs">
         {row.flag && <span className={cn("text-pretty", row.flag.soon ? "text-warning" : "text-muted")}>{row.flag.text}</span>}
         {/* Only tracked (E40-1): said, so a draft without documents isn't taken for one still being written. */}
-        {row.tracked && row.status === "DRAFT" && <span className="text-muted">No documents · tracking only</span>}
+        {row.tracked && row.status === "DRAFT" && <span className="text-muted">{t("No documents · tracking only")}</span>}
         <div className="flex min-h-7 items-center gap-2">
           {action && (
             <Link
@@ -394,7 +395,7 @@ function CardFace({ row, lifted = false, onOpen }: { row: ApplicationRow; lifted
               draggable={false}
               className={buttonClassName("secondary", "sm", "relative z-10 flex-none")}
             >
-              {action.label} <span className="sr-only">for {[row.role, row.company].filter(Boolean).join(", ")}</span>
+              {action.label} <span className="sr-only">：{[row.role, row.company].filter(Boolean).join("，")}</span>
             </Link>
           )}
           <span className="ml-auto flex-none text-muted">{row.updated}</span>

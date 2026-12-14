@@ -7,6 +7,7 @@ import { useState } from "react";
 
 import { statusParamValue, type StatusParam } from "@/lib/applications-list";
 import { cn } from "@/lib/cn";
+import { t } from "@/lib/i18n";
 import { isCurrent, NAV, type NavItem } from "@/lib/nav";
 import { rememberPreference, STATUSES_COOKIE } from "@/lib/ui-preferences";
 
@@ -43,7 +44,7 @@ export function NavLinks({
 }: { counts?: Record<string, number>; applications?: ApplicationsNav; profiles?: ProfilesNav } = {}) {
   const collapsed = useSidebarCollapsed();
   return (
-    <nav aria-label="Main" className="flex flex-1 flex-col gap-1">
+    <nav aria-label={t("Main")} className="flex flex-1 flex-col gap-1">
       {NAV.map(({ label, items, profiles: profileGroup }, index) =>
         // Each profile by name (E27-5); the rail keeps the two icons.
         profileGroup && profiles && !collapsed ? (
@@ -101,7 +102,7 @@ function NavItemLink({ item, count }: { item: NavItem; count?: number }) {
           )}
         >
           {count}
-          <span className="sr-only"> waiting</span>
+          <span className="sr-only">{t(" waiting")}</span>
         </span>
       ) : null}
     </Link>
@@ -153,8 +154,8 @@ function ApplicationsItem({ item, applications }: { item: NavItem; applications:
             onClick={toggle}
             aria-expanded={open}
             aria-controls="sidebar-statuses"
-            aria-label={open ? "Hide statuses" : "Show statuses"}
-            title={open ? "Hide statuses" : "Show statuses"}
+            aria-label={open ? t("Hide statuses") : t("Show statuses")}
+            title={open ? t("Hide statuses") : t("Show statuses")}
             className="absolute top-1/2 right-1 grid size-6 -translate-y-1/2 place-items-center rounded-[6px] text-muted hover:bg-hover hover:text-ink"
           >
             <Chevron size={14} aria-hidden="true" />
@@ -162,7 +163,7 @@ function ApplicationsItem({ item, applications }: { item: NavItem; applications:
         )}
       </div>
       {!collapsed && open && (
-        <ul id="sidebar-statuses" aria-label="Applications by status" className="mb-1 ml-[18px] flex flex-col border-l border-line-card pl-[9px]">
+        <ul id="sidebar-statuses" aria-label={t("Applications by status")} className="mb-1 ml-[18px] flex flex-col border-l border-line-card pl-[9px]">
           {applications.statuses.map(({ status, label: name, color, count, href: statusHref }) => {
             const current = statusParamValue(status) === openStatus;
             return (

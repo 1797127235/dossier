@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { createContext, use, useState, type ReactNode } from "react";
 
 import { cn } from "@/lib/cn";
+import { t } from "@/lib/i18n";
 import { APPLICATION_SIDEBAR_COOKIE, rememberPreference, SIDEBAR_COOKIE } from "@/lib/ui-preferences";
 
 const CollapsedContext = createContext<{ collapsed: boolean; expand: () => void }>({ collapsed: false, expand: () => {} });
@@ -57,7 +58,7 @@ export function SidebarFrame({
   return (
     <CollapsedContext value={{ collapsed, expand: () => change(false) }}>
       <aside
-        aria-label="Sidebar"
+        aria-label={t("Sidebar")}
         data-collapsed={collapsed || undefined}
         className={cn(
           "group/sidebar sticky top-0 flex h-screen shrink-0 flex-col self-start overflow-x-hidden overflow-y-auto border-r border-line bg-sidebar motion-safe:transition-[width] motion-safe:duration-200",
@@ -83,8 +84,8 @@ export function SidebarFrame({
           <button
             type="button"
             onClick={toggle}
-            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-            title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            aria-label={collapsed ? t("Expand sidebar") : t("Collapse sidebar")}
+            title={collapsed ? t("Expand sidebar") : t("Collapse sidebar")}
             className={cn(
               "grid size-7 shrink-0 place-items-center rounded-control text-muted hover:bg-hover hover:text-ink",
               collapsed &&

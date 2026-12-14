@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { BrandMark } from "@/components/brand-mark";
 import { signOut } from "@/lib/auth/actions";
+import { t } from "@/lib/i18n";
 import type { Release } from "@/lib/releases";
 import type { ColorScheme } from "@/lib/ui-preferences";
 
@@ -73,12 +74,12 @@ export function Sidebar({
           {/* The only New application button in a page bar (E27-7). Always a fresh start, whatever an open draft holds (E7-7). */}
           <Link
             href="/new?fresh=1"
-            title="New application"
+            title={t("New application")}
             className="flex min-h-[34px] items-center gap-1.5 rounded-control bg-primary px-3 text-sm font-semibold text-on-primary shadow-cta hover:bg-primary-hover hover:text-on-primary motion-safe:transition-colors group-data-collapsed/sidebar:justify-center group-data-collapsed/sidebar:px-1.5"
           >
             <Plus size={16} aria-hidden="true" className="shrink-0" />
             {/* Hidden while collapsed, but still the link's name. */}
-            <span className="group-data-collapsed/sidebar:sr-only">New application</span>
+            <span className="group-data-collapsed/sidebar:sr-only">{t("New application")}</span>
           </Link>
         </div>
 
@@ -108,14 +109,14 @@ export function Sidebar({
         </span>
         <span className="flex min-w-0 flex-1 flex-col group-data-collapsed/sidebar:hidden">
           <span className="truncate text-xs font-medium">{userName}</span>
-          <span className="truncate text-[11px] text-muted">{desktop ? "On this computer" : "Self-hosted"} · v{currentVersion}</span>
+          <span className="truncate text-[11px] text-muted">{desktop ? t("On this computer") : t("Self-hosted")} · v{currentVersion}</span>
         </span>
         {!desktop && (
           <form action={signOut}>
             <button
               type="submit"
-              aria-label="Sign out"
-              title="Sign out"
+              aria-label={t("Sign out")}
+              title={t("Sign out")}
               className="grid size-[26px] place-items-center rounded-control text-muted hover:bg-hover hover:text-ink"
             >
               <LogOut size={15} aria-hidden="true" />

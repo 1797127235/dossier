@@ -8,14 +8,14 @@ import { useRef, useState, useTransition, type KeyboardEvent } from "react";
 import { buttonClassName } from "@/components/ui/button";
 import { addDays, AGENDA_DAYS, agenda, dayLabel, itemsOnDay, monthDays, monthTitle, shortDayLabel, startOfMonth, type CalendarItem, type Day } from "@/lib/calendar-view";
 import { cn } from "@/lib/cn";
+import { t } from "@/lib/i18n";
 import type { CalendarSource } from "@/lib/google/calendar-data";
 
 import { itemColor, ItemLink, itemTime } from "./calendar-item";
 
-const WEEKDAYS = ["M", "T", "W", "T", "F", "S", "S"];
+const WEEKDAYS = ["一", "二", "三", "四", "五", "六", "日"];
 /** The arrow keys move a day or a week through the month. */
 const STEPS: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
-const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
 
 /**
  * The dashboard's calendar (E15-6): a month with marks on the days that have
@@ -75,7 +75,7 @@ export function CalendarCard({
     >
       <div className="flex items-baseline justify-between gap-3">
         <h2 id="calendar-heading" className="text-[15px] font-medium">
-          Calendar
+          {t("Calendar")}
         </h2>
         {picked !== today && (
           <Link
@@ -88,18 +88,18 @@ export function CalendarCard({
             }}
             className="text-meta text-muted underline underline-offset-3 hover:text-ink"
           >
-            Today
+            {t("Today")}
           </Link>
         )}
       </div>
 
       <div className="flex flex-col gap-1">
         <div className="flex items-center justify-between gap-2">
-          <Link href={links.previous} onNavigate={onNavigate(links.previous)} aria-label="Previous month" title="Previous month" className={buttonClassName("text", "sm", "px-1.5!")}>
+          <Link href={links.previous} onNavigate={onNavigate(links.previous)} aria-label={t("Previous month")} title={t("Previous month")} className={buttonClassName("text", "sm", "px-1.5!")}>
             <ChevronLeft size={16} aria-hidden="true" />
           </Link>
           <p className="font-serif text-lg">{monthTitle(month)}</p>
-          <Link href={links.next} onNavigate={onNavigate(links.next)} aria-label="Next month" title="Next month" className={buttonClassName("text", "sm", "px-1.5!")}>
+          <Link href={links.next} onNavigate={onNavigate(links.next)} aria-label={t("Next month")} title={t("Next month")} className={buttonClassName("text", "sm", "px-1.5!")}>
             <ChevronRight size={16} aria-hidden="true" />
           </Link>
         </div>
@@ -125,7 +125,7 @@ export function CalendarCard({
                 tabIndex={day === (days.includes(picked) ? picked : startOfMonth(month)) ? 0 : -1}
                 aria-pressed={isPicked}
                 aria-current={day === today ? "date" : undefined}
-                aria-label={[dayLabel(day), interviews > 0 && plural(interviews, "interview", "interviews"), others > 0 && plural(others, "event", "events")].filter(Boolean).join(", ")}
+                aria-label={[dayLabel(day), interviews > 0 && `${interviews} 个面试`, others > 0 && `${others} 个日程`].filter(Boolean).join("，")}
                 onClick={() => pick(day)}
                 className="flex flex-col items-center gap-0.5 rounded-control py-1 hover:bg-hover"
               >
@@ -151,11 +151,11 @@ export function CalendarCard({
       {/* The week from the day picked (E28-5): a row per item, with a bar in its colour. */}
       <div className="flex flex-col gap-2 border-t border-line pt-4">
         <h3 id="agenda-heading" className="text-meta text-muted">
-          {picked === today ? `Next ${AGENDA_DAYS} days` : `${AGENDA_DAYS} days from ${shortDayLabel(picked)}`}
+          {picked === today ? `未来 ${AGENDA_DAYS} 天` : `从 ${shortDayLabel(picked)} 起的 ${AGENDA_DAYS} 天`}
         </h3>
         {entries.length === 0 ? (
           <p className="text-sm text-muted">
-            {picked === today ? `Nothing in the next ${AGENDA_DAYS} days.` : `Nothing from ${shortDayLabel(picked)} to ${shortDayLabel(addDays(picked, AGENDA_DAYS - 1))}.`}
+            {picked === today ? `未来 ${AGENDA_DAYS} 天没有安排。` : `从 ${shortDayLabel(picked)} 到 ${shortDayLabel(addDays(picked, AGENDA_DAYS - 1))} 没有安排。`}
           </p>
         ) : (
           <ul aria-labelledby="agenda-heading" className="flex flex-col gap-1.5">
@@ -185,7 +185,7 @@ export function CalendarCard({
 
       <div className="flex flex-col gap-2 border-t border-line pt-3 text-meta text-muted">
         <SourceNotice source={source} />
-        <p>In your time zone ({timeZone}).</p>
+        <p>{t("In your time zone ({timeZone}).", { timeZone })}</p>
       </div>
     </section>
   );
@@ -193,8 +193,8 @@ export function CalendarCard({
 
 /** "Today", "Tomorrow" or "Thu 22 Oct". */
 function agendaDay(day: Day, today: Day) {
-  if (day === today) return "Today";
-  if (day === addDays(today, 1)) return "Tomorrow";
+  if (day === today) return t("Today");
+  if (day === addDays(today, 1)) return t("Tomorrow");
   return shortDayLabel(day);
 }
 
@@ -203,10 +203,10 @@ function SourceNotice({ source }: { source: CalendarSource }) {
   if (source.status === "google") return null;
   const text =
     source.status === "failed"
-      ? `Your Google Calendar didn't load: ${source.message}`
+      ? t("Your Google Calendar didn't load: {message}", { message: source.message })
       : source.status === "no-permission"
-        ? "Dossier may not use your calendar yet. Allow it in Settings → Google to see your other events here."
-        : "Connect Google Calendar in Settings → Google to see your other events here, and keep interviews in step with it.";
+        ? t("Dossier may not use your calendar yet. Allow it in Settings → Google to see your other events here.")
+        : t("Connect Google Calendar in Settings → Google to see your other events here, and keep interviews in step with it.");
   return (
     <p>
       {text}
@@ -214,7 +214,7 @@ function SourceNotice({ source }: { source: CalendarSource }) {
         <>
           {" "}
           <Link href="/settings?section=google" className="inline-flex min-h-6 items-center font-medium text-ink underline underline-offset-2">
-            Settings → Google
+            {t("Settings → Google")}
           </Link>
         </>
       )}

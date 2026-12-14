@@ -7,12 +7,14 @@ export const SETUP_STEPS = ["start", "ai", "jobs", "scoring", "google", "profile
 export type SetupStep = (typeof SETUP_STEPS)[number];
 
 /** The steps in the guide's rail; Start and Done are the ends around them. */
+import { t } from "@/lib/i18n";
+
 export const SETUP_RAIL: readonly { step: Exclude<SetupStep, "start" | "done">; name: string }[] = [
-  { step: "ai", name: "AI" },
-  { step: "jobs", name: "Job search" },
-  { step: "scoring", name: "Scoring" },
-  { step: "google", name: "Gmail and Calendar" },
-  { step: "profile", name: "Profile" },
+  { step: "ai", name: t("AI") },
+  { step: "jobs", name: t("Job search") },
+  { step: "scoring", name: t("Scoring") },
+  { step: "google", name: t("Gmail and Calendar") },
+  { step: "profile", name: t("Profile") },
 ];
 
 /** Where the guide was left, and whether it's finished or was left for good. Saved in Settings as `setupGuide`. */

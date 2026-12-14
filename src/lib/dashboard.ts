@@ -1,6 +1,7 @@
 import { ApplicationStatus, FunnelStage } from "@/generated/prisma/enums";
 import { applicationFlag, daysQuiet, flagInLine } from "@/lib/application-flag";
 import { daysBetween, formatDay } from "@/lib/dates";
+import { t } from "@/lib/i18n";
 import { FUNNEL_STAGES, STATUSES } from "@/lib/status";
 
 // Every dashboard figure (E9-6, PRD §6.7 and §8), worked out on the server
@@ -79,9 +80,9 @@ export type WeekActivity = {
 
 /** The dashboard's time filter (E9-8, DSH-7). */
 export const DASHBOARD_PERIODS = [
-  { value: "30d", label: "Last 30 days", days: 30 },
-  { value: "90d", label: "Last 90 days", days: 90 },
-  { value: "all", label: "All time", days: null },
+  { value: "30d", label: t("Last 30 days"), days: 30 },
+  { value: "90d", label: t("Last 90 days"), days: 90 },
+  { value: "all", label: t("All time"), days: null },
 ] as const;
 export type DashboardPeriod = (typeof DASHBOARD_PERIODS)[number]["value"];
 
@@ -266,7 +267,7 @@ function needsYou(
 
     if (flag?.kind === "reply" && waiting) {
       // A reply waiting for an answer comes first, in place of the application's other item (E15-3).
-      const reason = waiting.count === 1 ? `A reply is waiting: ${waiting.summary}` : `${waiting.count} replies are waiting. ${waiting.summary}`;
+      const reason = waiting.count === 1 ? t("A reply is waiting: {summary}", { summary: waiting.summary }) : t("{count} replies are waiting. {summary}", { count: waiting.count, summary: waiting.summary });
       due({ reason, action: "Answer", tab: "conversation" }, null);
       continue;
     }
@@ -274,26 +275,26 @@ function needsYou(
     if (flag && !flag.soon) continue;
 
     if (status === ApplicationStatus.OFFER) {
-      if (flag?.kind === "decide-by") due({ reason: "An offer is waiting on your decision.", action: "Review offer" });
-      else later({ reason: "An offer is waiting on your decision.", action: "Review offer" });
+      if (flag?.kind === "decide-by") due({ reason: t("An offer is waiting on your decision."), action: "Review offer" });
+      else later({ reason: t("An offer is waiting on your decision."), action: "Review offer" });
     } else if (status === ApplicationStatus.DRAFT && application.tracked) {
       // Only tracked (E40-1): nothing asks for documents; what's next is to send it.
-      if (flag?.kind === "apply-by") due({ reason: "Not sent yet.", action: "Mark as sent" });
-      else later({ reason: "Not sent yet. Mark it as sent once it's out.", action: "Mark as sent" });
+      if (flag?.kind === "apply-by") due({ reason: t("Not sent yet."), action: "Mark as sent" });
+      else later({ reason: t("Not sent yet. Mark it as sent once it's out."), action: "Mark as sent" });
     } else if (status === ApplicationStatus.DRAFT) {
-      if (flag?.kind === "apply-by") due({ reason: "Still a draft.", action: "Finish draft" });
-      else later({ reason: "Still a draft. Ready when you are.", action: "Finish draft" });
+      if (flag?.kind === "apply-by") due({ reason: t("Still a draft."), action: "Finish draft" });
+      else later({ reason: t("Still a draft. Ready when you are."), action: "Finish draft" });
     } else if (flag?.kind === "quiet") {
       const reason =
-        status === ApplicationStatus.SENT && application.sentAt ? `Sent ${formatDay(application.sentAt, timeZone, now)}, no reply.` : "No news since it moved to screening.";
+        status === ApplicationStatus.SENT && application.sentAt ? t("Sent {date}, no reply.", { date: formatDay(application.sentAt, timeZone, now) }) : t("No news since it moved to screening.");
       due({ reason, action: "Follow up" });
     } else if (status === ApplicationStatus.INTERVIEW) {
       const at = application.nextInterviewAt;
-      if (!at) later({ reason: "You're interviewing. Add the next interview's date.", action: "Add the date" });
+      if (!at) later({ reason: t("You're interviewing. Add the next interview's date."), action: "Add the date" });
       else if (at.getTime() < now.getTime()) {
-        const when = daysBetween(at, now, timeZone) === 0 ? "earlier today" : `on ${formatDay(at, timeZone, now)}`;
-        due({ reason: `Your interview was ${when}. How did it go?`, action: "Update" }, null);
-      } else due({ reason: "Interview.", action: "Prepare" });
+        const when = daysBetween(at, now, timeZone) === 0 ? t("earlier today") : t("on {date}", { date: formatDay(at, timeZone, now) });
+        due({ reason: t("Your interview was {when}. How did it go?", { when }), action: "Update" }, null);
+      } else due({ reason: t("Interview."), action: "Prepare" });
     }
   }
 

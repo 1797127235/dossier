@@ -6,6 +6,7 @@ import { useState } from "react";
 import { buttonClassName } from "@/components/ui/button";
 import { StatusDot } from "@/components/ui/status-dot";
 import { cn } from "@/lib/cn";
+import { t } from "@/lib/i18n";
 import type { NeedsYouItem } from "@/lib/dashboard";
 
 import { QuietDays } from "./quiet-days";
@@ -37,12 +38,12 @@ export function NeedsYou({ items, quietDays }: { items: NeedsYouItem[]; quietDay
     <section aria-labelledby="needs-heading" className="flex flex-col rounded-panel border border-line-card bg-card px-6 pt-[22px] pb-3.5">
       <div className="flex items-baseline justify-between gap-3 pb-3">
         <h2 id="needs-heading" className="font-serif text-section">
-          Needs you
+          {t("Needs you")}
         </h2>
-        {items.length > 0 && <span className="text-meta text-muted">Due first, on top</span>}
+        {items.length > 0 && <span className="text-meta text-muted">{t("Due first, on top")}</span>}
       </div>
       {items.length === 0 ? (
-        <p className="border-t border-line py-5 text-sm text-muted">All caught up. Nice.</p>
+        <p className="border-t border-line py-5 text-sm text-muted">{t("All caught up. Nice.")}</p>
       ) : (
         <ul>
           {shown.map((item) => (
@@ -68,7 +69,7 @@ export function NeedsYou({ items, quietDays }: { items: NeedsYouItem[]; quietDay
                 // The whole row opens it; only the button takes focus.
                 className={buttonClassName("secondary", "sm", "flex-none after:absolute after:inset-0")}
               >
-                {item.action} <span className="sr-only">for {[item.company, item.role].filter(Boolean).join(", ")}</span>
+                {t(item.action)} <span className="sr-only">{t("for {target}", { target: [item.company, item.role].filter(Boolean).join(", ") })}</span>
               </Link>
             </li>
           ))}
@@ -76,7 +77,7 @@ export function NeedsYou({ items, quietDays }: { items: NeedsYouItem[]; quietDay
       )}
       {items.length > NEEDS_YOU_LIMIT && (
         <button type="button" onClick={() => setAll(!all)} className="self-start py-2 text-meta text-muted underline underline-offset-3 hover:text-ink">
-          {all ? "Show fewer" : `Show all ${items.length}`}
+          {all ? t("Show fewer") : t("Show all {count}", { count: items.length })}
         </button>
       )}
       <QuietDays days={quietDays} />

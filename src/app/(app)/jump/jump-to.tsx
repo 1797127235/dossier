@@ -6,6 +6,7 @@ import { Dialog } from "radix-ui";
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
 
 import { cn } from "@/lib/cn";
+import { t } from "@/lib/i18n";
 
 import { useSidebarCollapsed } from "../sidebar-frame";
 import { jumpSearch } from "./actions";
@@ -56,9 +57,9 @@ export function JumpTo() {
       <button
         type="button"
         onClick={(event) => openFrom(event.currentTarget)}
-        aria-label={collapsed ? "Jump to" : undefined}
+        aria-label={collapsed ? t("Jump to") : undefined}
         aria-keyshortcuts="Meta+K Control+K"
-        title={collapsed ? `Jump to (${shortcut})` : undefined}
+        title={collapsed ? t("Jump to ({shortcut})", { shortcut }) : undefined}
         className={cn(
           "flex h-[34px] items-center gap-2 rounded-control border border-line-card bg-surface text-control text-muted hover:bg-hover hover:text-ink motion-safe:transition-colors",
           collapsed ? "justify-center px-1.5" : "px-2.5",
@@ -67,7 +68,7 @@ export function JumpTo() {
         <Search size={15} aria-hidden="true" className="shrink-0" />
         {!collapsed && (
           <>
-            <span className="flex-1 text-left">Jump to…</span>
+            <span className="flex-1 text-left">{t("Jump to…")}</span>
             <kbd className="rounded-[4px] border border-line-field px-[5px] py-px font-mono text-[11px] leading-none">{shortcut}</kbd>
           </>
         )}
@@ -151,7 +152,7 @@ function JumpDialog({ onClose, onClosed }: { onClose: () => void; onClosed: () =
           }}
           className="fixed top-[12vh] left-1/2 z-50 flex max-h-[min(560px,76vh)] w-[min(600px,calc(100vw-32px))] -translate-x-1/2 flex-col overflow-hidden rounded-dialog border border-line-popover bg-card shadow-menu focus:outline-none"
         >
-          <Dialog.Title className="sr-only">Jump to</Dialog.Title>
+          <Dialog.Title className="sr-only">{t("Jump to")}</Dialog.Title>
           <div className="flex items-center gap-2.5 border-b border-line px-4">
             <Search size={16} aria-hidden="true" className="shrink-0 text-muted" />
             <input

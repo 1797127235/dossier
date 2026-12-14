@@ -6,11 +6,12 @@ import { calendarInUse } from "@/lib/google/availability";
 import { waitingByApplication } from "@/lib/google/inbox-data";
 import { prisma } from "@/lib/prisma";
 import { loadSettings } from "@/lib/settings-data";
+import { t } from "@/lib/i18n";
 import { userTimeZone } from "@/lib/time-zone";
 
 import { ApplicationsScreen } from "./applications-screen";
 
-export const metadata: Metadata = { title: "Applications" };
+export const metadata: Metadata = { title: t("Applications") };
 
 /**
  * Every application, on a board or in a list (PRD §6.6), or one status's

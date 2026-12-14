@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { periodFromParam } from "@/lib/dashboard";
+import { t } from "@/lib/i18n";
 import { waitingByApplication } from "@/lib/google/inbox-data";
 import { loadDashboard } from "@/lib/dashboard-data";
 import { noteDay, noteState } from "@/lib/daily-note";
@@ -14,7 +15,7 @@ import { userTimeZone } from "@/lib/time-zone";
 import { Dashboard } from "./dashboard";
 import { CalendarSkeleton, DashboardCalendar } from "./dashboard-calendar";
 
-export const metadata: Metadata = { title: "Dashboard" };
+export const metadata: Metadata = { title: t("Dashboard") };
 
 /**
  * Where the search stands (PRD §6.7). Read fresh on every visit, so a status

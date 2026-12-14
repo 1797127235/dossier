@@ -7,6 +7,7 @@ import type { ApplicationStatus } from "@/generated/prisma/enums";
 import { statusHref } from "@/lib/applications-list";
 import { DEFAULT_QUIET_DAYS, type DashboardFigures, type DashboardPeriod } from "@/lib/dashboard";
 import type { DayPeriod } from "@/lib/greeting";
+import { t } from "@/lib/i18n";
 import { STATUSES } from "@/lib/status";
 
 import { ActivityChart } from "./activity-chart";
@@ -17,7 +18,6 @@ import { NeedsYou } from "./needs-you";
 import { PeriodControl, PeriodProvider, PeriodScoped } from "./period-filter";
 
 const card = "flex flex-col rounded-panel border border-line-card bg-card";
-const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
 
 /**
  * The dashboard (DSH-1 to DSH-6, laid out as the UI refresh's 2a, E28-1): a
@@ -70,9 +70,9 @@ export function Dashboard({
             <Greeting name={firstName} serverPeriod={period} />
           </h1>
           <p className="pt-1 text-lead text-pretty text-muted">
-            {sent > 0 ? `${sent} sent, ${heardBack} heard back. ` : "Nothing sent yet. "}
+            {sent > 0 ? t("{sent} sent, {heardBack} heard back. ", { sent, heardBack }) : t("Nothing sent yet. ")}
             <strong className="font-medium text-ink">
-              {thisWeek > 0 ? `${plural(thisWeek, "thing needs", "things need")} you this week.` : empty ? "Your first application is only a paste away." : "Nothing needs you this week."}
+              {thisWeek > 0 ? t("{count} things need you this week.", { count: thisWeek }) : empty ? t("Your first application is only a paste away.") : t("Nothing needs you this week.")}
             </strong>
           </p>
         </div>
@@ -87,9 +87,9 @@ export function Dashboard({
               <section aria-labelledby="search-heading" className="flex min-w-0 flex-col gap-3">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <h2 id="search-heading" className="text-meta text-muted">
-                    Your search so far
+                    {t("Your search so far")}
                   </h2>
-                  <PeriodControl aria-label="Period" />
+                  <PeriodControl aria-label={t("Period")} />
                 </div>
                 <PeriodScoped className="flex flex-col gap-5">
                   <Funnel figures={figures} />
@@ -103,7 +103,7 @@ export function Dashboard({
           )}
           <section aria-labelledby="week-heading" className="@container/week flex min-w-0 flex-col gap-3">
             <h2 id="week-heading" className="flex min-h-[30px] items-center text-meta text-muted">
-              This week · not affected by the period
+              {t("This week · not affected by the period")}
             </h2>
             {/* One above the other in the 580px column; side by side when the zones stack and there's room. */}
             <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 @min-[900px]/week:grid-cols-2">
@@ -126,15 +126,15 @@ function Funnel({ figures }: { figures: DashboardFigures }) {
       <div className="flex flex-wrap items-baseline justify-between gap-4">
         <div className="flex flex-col gap-1">
           <h2 id="funnel-heading" className="font-serif text-section">
-            Your funnel
+            {t("Your funnel")}
           </h2>
-          <p className="text-control text-muted">How far each application you&apos;ve sent has made it, and where the ones that stopped are now.</p>
+          <p className="text-control text-muted">{t("How far each application you've sent has made it, and where the ones that stopped are now.")}</p>
         </div>
         <dl className="flex gap-7">
-          <Figure value={String(sent)} label="sent" />
-          <Figure value={heardBackPercent === null ? "None yet" : `${heardBackPercent}%`} label="heard back" />
-          <Figure value={String(reachedInterview)} label="reached interview" />
-          <Figure value={String(offers)} label="offers" />
+          <Figure value={String(sent)} label={t("sent")} />
+          <Figure value={heardBackPercent === null ? t("None yet") : `${heardBackPercent}%`} label={t("heard back")} />
+          <Figure value={String(reachedInterview)} label={t("reached interview")} />
+          <Figure value={String(offers)} label={t("offers")} />
         </dl>
       </div>
       <FunnelChart funnel={funnel} />
@@ -158,10 +158,10 @@ function WhereThingsStand({ byStatus }: { byStatus: Record<ApplicationStatus, nu
     <section aria-labelledby="standing-heading" className={`${card} gap-[18px] px-7 py-[26px]`}>
       <div className="flex items-baseline justify-between gap-3">
         <h2 id="standing-heading" className="text-[15px] font-medium">
-          Where things stand
+          {t("Where things stand")}
         </h2>
         <Link href="/applications?view=board" className="text-meta text-muted underline underline-offset-3 hover:text-ink">
-          Open board
+          {t("Open board")}
         </Link>
       </div>
       {/* The legend below says the same in words. */}
@@ -192,20 +192,19 @@ function WhereThingsStand({ byStatus }: { byStatus: Record<ApplicationStatus, nu
 function Welcome() {
   return (
     <Panel>
-      <h2 className="font-serif text-section">Welcome to Dossier</h2>
+      <h2 className="font-serif text-section">{t("Welcome to Dossier")}</h2>
       <p className="text-sm text-muted">
-        Start with your profile: your roles, skills and education are what every tailored resume and cover letter is built from.
-        Then paste a job posting, and your funnel and next steps will show up here.
+        {t("Start with your profile: your roles, skills and education are what every tailored resume and cover letter is built from. Then paste a job posting, and your funnel and next steps will show up here.")}
       </p>
       <div className="flex flex-wrap items-center gap-4 pt-1">
         <Link href="/profile" className={buttonClassName("secondary")}>
-          Fill in your profile
+          {t("Fill in your profile")}
         </Link>
         <Link href="/new?fresh=1" className={buttonClassName("primary", "md", "hover:text-on-primary")}>
-          + New application
+          {t("+ New application")}
         </Link>
         <Link href="/welcome" className="text-sm text-muted underline underline-offset-2 hover:text-ink">
-          Open the setup guide
+          {t("Open the setup guide")}
         </Link>
       </div>
     </Panel>

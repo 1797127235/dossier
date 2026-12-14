@@ -10,6 +10,7 @@ import type { ApplicationStatus } from "@/generated/prisma/enums";
 import type { ApplicationRow } from "@/lib/applications-data";
 import { actionHref, rowAction } from "@/lib/applications-list";
 import { cn } from "@/lib/cn";
+import { t } from "@/lib/i18n";
 
 import { RowMenu } from "./row-menu";
 
@@ -19,22 +20,22 @@ export const hasOwnColumns = (status: string | null): status is ColumnStatus =>
   status === "DRAFT" || status === "SENT" || status === "SCREENING" || status === "INTERVIEW" || status === "OFFER";
 
 const dash = <span className="text-muted">–</span>;
-const ring = (row: ApplicationRow) => (row.match ? <ScoreRing hit={row.match.hit} total={row.match.total} size="sm" /> : <span className="text-muted">Not matched</span>);
+const ring = (row: ApplicationRow) => (row.match ? <ScoreRing hit={row.match.hit} total={row.match.total} size="sm" /> : <span className="text-muted">{t("Not matched")}</span>);
 /** The flag's text in the warning colour when it's due this week. */
 const flagged = (row: ApplicationRow, text: ReactNode) => <span className={cn(row.flag?.soon && "text-warning")}>{text}</span>;
 const docs = (row: ApplicationRow) =>
-  row.tracked ? <span className="text-muted">None, tracking only</span> : row.docs.resume && row.docs.letter ? "Resume and letter" : row.docs.resume ? "Resume" : row.docs.letter ? "Letter" : "Not yet";
+  row.tracked ? <span className="text-muted">{t("None, tracking only")}</span> : row.docs.resume && row.docs.letter ? t("Resume and letter") : row.docs.resume ? t("Resume") : row.docs.letter ? t("Letter") : t("Not yet");
 
 /** Each status's columns after the application (E29-2): what matters at that stage. */
 const COLUMNS: Record<ColumnStatus, { label: string; className: string; cell: (row: ApplicationRow) => ReactNode }[]> = {
   DRAFT: [
-    { label: "Apply by", className: "w-[200px]", cell: (row) => (row.deadline && row.flag?.kind === "apply-by" ? flagged(row, row.flag.text.replace(/^Apply by /, "")) : (row.deadline ?? dash)) },
-    { label: "Match", className: "w-[92px]", cell: ring },
-    { label: "Docs ready", className: "w-[150px]", cell: docs },
+    { label: t("Apply by"), className: "w-[200px]", cell: (row) => (row.deadline && row.flag?.kind === "apply-by" ? flagged(row, row.flag.text.replace(/^Apply by /, "")) : (row.deadline ?? dash)) },
+    { label: t("Match"), className: "w-[92px]", cell: ring },
+    { label: t("Docs ready"), className: "w-[150px]", cell: docs },
   ],
   SENT: [
     {
-      label: "Sent",
+      label: t("Sent"),
       className: "w-[150px]",
       cell: (row) => (
         <>
@@ -43,20 +44,20 @@ const COLUMNS: Record<ColumnStatus, { label: string; className: string; cell: (r
         </>
       ),
     },
-    { label: "Quiet for", className: "w-[110px]", cell: (row) => (row.quietDays === null ? dash : flagged(row, `${row.quietDays} ${row.quietDays === 1 ? "day" : "days"}`)) },
-    { label: "Match", className: "w-[92px]", cell: ring },
+    { label: t("Quiet for"), className: "w-[110px]", cell: (row) => (row.quietDays === null ? dash : flagged(row, `${row.quietDays} 天`)) },
+    { label: t("Match"), className: "w-[92px]", cell: ring },
   ],
   SCREENING: [
-    { label: "Last reply", className: "w-[130px]", cell: (row) => row.lastReply?.on ?? dash },
-    { label: "From", className: "w-[200px]", cell: (row) => (row.lastReply ? <span className="block truncate">{row.lastReply.from}</span> : dash) },
+    { label: t("Last reply"), className: "w-[130px]", cell: (row) => row.lastReply?.on ?? dash },
+    { label: t("From"), className: "w-[200px]", cell: (row) => (row.lastReply ? <span className="block truncate">{row.lastReply.from}</span> : dash) },
   ],
   INTERVIEW: [
-    { label: "Next interview", className: "w-[190px]", cell: (row) => (row.nextInterview ? flagged(row, row.nextInterview) : <span className="text-muted">No date yet</span>) },
-    { label: "Round", className: "w-[80px]", cell: (row) => row.round ?? dash },
+    { label: t("Next interview"), className: "w-[190px]", cell: (row) => (row.nextInterview ? flagged(row, row.nextInterview) : <span className="text-muted">{t("No date yet")}</span>) },
+    { label: t("Round"), className: "w-[80px]", cell: (row) => row.round ?? dash },
   ],
   OFFER: [
-    { label: "Salary", className: "w-[180px]", cell: (row) => (row.salary ? <span className="block truncate">{row.salary}</span> : dash) },
-    { label: "Decide by", className: "w-[130px]", cell: (row) => (row.flag?.kind === "decide-by" ? flagged(row, row.flag.text.replace(/^Decide by /, "")) : dash) },
+    { label: t("Salary"), className: "w-[180px]", cell: (row) => (row.salary ? <span className="block truncate">{row.salary}</span> : dash) },
+    { label: t("Decide by"), className: "w-[130px]", cell: (row) => (row.flag?.kind === "decide-by" ? flagged(row, row.flag.text.replace(/^Decide by /, "")) : dash) },
   ],
 };
 
@@ -88,7 +89,7 @@ export function StatusTable({ status, rows, onMove }: { status: ColumnStatus; ro
         <thead>
           <tr className="border-b border-line text-label text-muted">
             <th scope="col" className="py-3 pr-4 pl-5 font-normal">
-              Application
+              {t("Application")}
             </th>
             {columns.map((column) => (
               <th key={column.label} scope="col" className={cn("py-3 pr-4 font-normal", column.className)}>
@@ -96,10 +97,10 @@ export function StatusTable({ status, rows, onMove }: { status: ColumnStatus; ro
               </th>
             ))}
             <th scope="col" className="w-[200px] py-3 pr-4 font-normal">
-              Next step
+              {t("Next step")}
             </th>
             <th scope="col" className="w-12 pr-3">
-              <span className="sr-only">Actions</span>
+              <span className="sr-only">{t("Actions")}</span>
             </th>
           </tr>
         </thead>
@@ -122,7 +123,7 @@ export function StatusTable({ status, rows, onMove }: { status: ColumnStatus; ro
                   </Link>
                   <span className="block truncate text-meta text-muted">
                     {[row.company, row.location, row.mode].filter(Boolean).join(" · ")}
-                    {row.archived && <span className="ml-2 rounded-[6px] bg-track px-1.5 text-xs">Archived</span>}
+                    {row.archived && <span className="ml-2 rounded-[6px] bg-track px-1.5 text-xs">{t("Archived")}</span>}
                   </span>
                 </td>
                 {columns.map((column) => (
@@ -133,7 +134,7 @@ export function StatusTable({ status, rows, onMove }: { status: ColumnStatus; ro
                 <td className="py-3.5 pr-4">
                   {action && (
                     <Link href={actionHref(row.id, action)} className={buttonClassName("secondary", "sm")}>
-                      {action.label} <span className="sr-only">for {[row.role, row.company].filter(Boolean).join(", ")}</span>
+                      {action.label} <span className="sr-only">：{[row.role, row.company].filter(Boolean).join("，")}</span>
                     </Link>
                   )}
                 </td>

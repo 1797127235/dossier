@@ -14,6 +14,7 @@ import type { ApplicationStatus } from "@/generated/prisma/enums";
 import type { ApplicationRow } from "@/lib/applications-data";
 import { listHref, statusesIn, statusParamLabel, type ListParams, type StatusParam, type View } from "@/lib/applications-list";
 import { cn } from "@/lib/cn";
+import { t } from "@/lib/i18n";
 
 import { rememberListView, reorderBoard } from "./actions";
 import { Board } from "./board";
@@ -38,8 +39,8 @@ export type ApplicationsScreenProps = {
 };
 
 const HINTS: Record<View, string> = {
-  board: "Drag a card to change its status",
-  list: "Click a row to open it",
+  board: t("Drag a card to change its status"),
+  list: t("Click a row to open it"),
 };
 
 /** How long typing pauses before the search runs. */
@@ -129,18 +130,18 @@ export function ApplicationsScreen({ params, rows, tabs, summary, empty, archive
               {statusParamLabel(status)}
             </span>
           ) : (
-            "Applications"
+            t("Applications")
           )
         }
         description={summary}
         // New application is the sidebar's (E27-7).
         actions={
           <SegmentedControl<View>
-            aria-label="View"
+            aria-label={t("View")}
             size="sm"
             options={[
-              { value: "board", label: "Board" },
-              { value: "list", label: "List" },
+              { value: "board", label: t("Board") },
+              { value: "list", label: t("List") },
             ]}
             value={params.view}
             onValueChange={(view) => go({ view })}
@@ -155,16 +156,16 @@ export function ApplicationsScreen({ params, rows, tabs, summary, empty, archive
           <div className="flex flex-wrap items-center gap-3 px-10 pb-[18px]">
             <input
               type="search"
-              aria-label="Search applications"
-              placeholder="Search company or role"
+              aria-label={t("Search applications")}
+              placeholder={t("Search company or role")}
               value={query}
               onChange={(event) => search(event.target.value)}
               onKeyDown={(event) => event.key === "Enter" && go({ q: query.trim() }, { replace: true })}
               className="min-w-[180px] flex-[0_1_260px] rounded-control border border-line-input bg-input px-3 py-2.5 text-sm placeholder:text-muted focus-visible:border-primary focus-visible:outline-offset-0"
             />
             {/* The sidebar's statuses, as tabs (E29-1). */}
-            <nav aria-label="Statuses" className="flex flex-wrap gap-1.5">
-              <StatusTab href={tabHref(null)} current={!status} label="All" count={tabs.all} />
+            <nav aria-label={t("Statuses")} className="flex flex-wrap gap-1.5">
+              <StatusTab href={tabHref(null)} current={!status} label={t("All")} count={tabs.all} />
               {tabs.statuses.map((tab) => (
                 <StatusTab key={tab.status} href={tabHref(tab.status)} current={status === tab.status} label={tab.label} count={tab.count} color={tab.color} />
               ))}
@@ -176,7 +177,7 @@ export function ApplicationsScreen({ params, rows, tabs, summary, empty, archive
                 onClick={() => go({ archived: !params.archived })}
                 className="rounded-control px-1 py-2 text-control text-muted underline-offset-3 hover:text-ink aria-pressed:text-ink aria-pressed:underline"
               >
-                Show archived{" "}
+                {t("Show archived")}{" "}
                 <span className="text-xs opacity-65">{archivedCount}</span>
               </button>
             )}
@@ -185,7 +186,7 @@ export function ApplicationsScreen({ params, rows, tabs, summary, empty, archive
 
           <div className={cn("flex min-h-0 flex-1 flex-col motion-safe:transition-opacity", pending && "opacity-60")} aria-busy={pending || undefined}>
             {rows.length === 0 ? (
-              <Nothing>{params.q ? `No applications match “${params.q}”.` : "Nothing in this view yet."}</Nothing>
+              <Nothing>{params.q ? `没有匹配“${params.q}”的申请。` : t("Nothing in this view yet.")}</Nothing>
             ) : board ? (
               <Board rows={shown} statuses={statusesIn("all")} onMove={move} onReorder={reorder} notes={laneNotes} openClosed={status === "closed"} calendar={calendar} highlight={status} />
             ) : (
@@ -232,17 +233,16 @@ function Nothing({ children }: { children: ReactNode }) {
 function FirstApplication() {
   return (
     <div className="mx-10 mb-16 flex max-w-[640px] flex-col items-start gap-3 rounded-panel border border-line-card bg-card px-7 py-7">
-      <h2 className="font-serif text-section">Your first application</h2>
+      <h2 className="font-serif text-section">{t("Your first application")}</h2>
       <p className="text-sm text-muted">
-        Paste a job posting and I&apos;ll read it, check it against your profile and draft a tailored resume and cover letter. Your
-        profile is what everything is built from, so it&apos;s worth filling in first.
+        {t("Paste a job posting and I'll read it, check it against your profile and draft a tailored resume and cover letter. Your profile is what everything is built from, so it's worth filling in first.")}
       </p>
       <div className="flex flex-wrap items-center gap-4 pt-1">
         <Link href="/new?fresh=1" className={buttonClassName("primary", "md", "hover:text-on-primary")}>
-          + New application
+          {t("+ New application")}
         </Link>
         <Link href="/profile" className="text-sm text-muted underline underline-offset-2 hover:text-ink">
-          Fill in your profile
+          {t("Fill in your profile")}
         </Link>
       </div>
     </div>

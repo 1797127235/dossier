@@ -7,11 +7,12 @@ import { safeNextPath } from "@/lib/auth/next-path";
 import { getSession } from "@/lib/auth/session";
 import { isDesktopApp } from "@/lib/desktop";
 import { isDesktopClient } from "@/lib/desktop-client";
+import { t } from "@/lib/i18n";
 
 import { DesktopBrowserWait } from "./desktop-browser-wait";
 import { LoginForm } from "./login-form";
 
-export const metadata: Metadata = { title: "Sign in" };
+export const metadata: Metadata = { title: t("Sign in") };
 
 /** Password-only sign-in, outside the app shell (PRD AUTH-1, AUTH-8). */
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
@@ -29,7 +30,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
           <BrandMark className="size-10" />
           <div className="flex flex-col">
             <div className="font-serif text-[30px] font-medium tracking-[-0.01em]">Dossier</div>
-            <div className="text-sm text-muted">Your job search, on your server</div>
+            <div className="text-sm text-muted">{t("Your job search, on your server")}</div>
           </div>
         </div>
         {desktop ? (
@@ -38,9 +39,11 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
           <>
             <LoginForm next={typeof next === "string" ? next : undefined} keepsSession={isDesktopClient((await headers()).get("user-agent"))} />
             <p className="text-meta leading-[1.6] text-pretty text-muted">
-              Your password is set on the server, as a hash in{" "}
-              <code className="font-mono text-label">DOSSIER_PASSWORD</code>. Forgot it? Make a new hash with{" "}
-              <code className="font-mono text-label">hash-password</code> and restart.
+              {t("Your password is set on the server, as a hash in")}{" "}
+              <code className="font-mono text-label">DOSSIER_PASSWORD</code>
+              {t(". Forgot it? Make a new hash with")}{" "}
+              <code className="font-mono text-label">hash-password</code>{" "}
+              {t("and restart.")}
             </p>
           </>
         )}

@@ -8,6 +8,7 @@ import { controlBaseClassName } from "@/components/ui/field";
 import { SelectControl } from "@/components/ui/select";
 import { QUIET_DAYS_CHOICES } from "@/lib/dashboard";
 import { cn } from "@/lib/cn";
+import { t } from "@/lib/i18n";
 
 import { rememberQuietDays } from "./actions";
 
@@ -23,7 +24,7 @@ export function QuietDays({ days }: { days: number }) {
 
   return (
     <p className="flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-line pt-3.5 pb-1.5 text-meta text-muted">
-      <label htmlFor="quiet-days">Suggest a follow-up after</label>
+      <label htmlFor="quiet-days">{t("Suggest a follow-up after")}</label>
       <SelectControl
         compact
         id="quiet-days"
@@ -39,11 +40,11 @@ export function QuietDays({ days }: { days: number }) {
       >
         {choices.map((choice) => (
           <option key={choice} value={choice}>
-            {choice} {choice === 1 ? "day" : "days"}
+            {t(choice === 1 ? "{count} day" : "{count} days", { count: choice })}
           </option>
         ))}
       </SelectControl>
-      <span>without news</span>
+      <span>{t("without news")}</span>
     </p>
   );
 }

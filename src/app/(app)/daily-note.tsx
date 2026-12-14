@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 
 import { toastResult } from "@/components/toast";
 import { cn } from "@/lib/cn";
+import { t } from "@/lib/i18n";
 
 import { hideDailyNote, writeDailyNoteAction } from "./actions";
 
@@ -51,7 +52,7 @@ export function DailyNote({ initial }: { initial: DailyNoteValue }) {
   const noneLeft = note?.rewritesLeft === 0;
 
   return (
-    <section aria-label="Today's note" aria-busy={!note || pending || undefined} className="-mx-12 flex items-start gap-6 border-b border-line px-12 pb-6">
+    <section aria-label={t("Today's note")} aria-busy={!note || pending || undefined} className="-mx-12 flex items-start gap-6 border-b border-line px-12 pb-6">
       <figure className="flex min-w-0 flex-1 flex-col gap-2">
         <blockquote
           className={cn(
@@ -67,13 +68,13 @@ export function DailyNote({ initial }: { initial: DailyNoteValue }) {
           type="button"
           onClick={() => !noneLeft && note && !pending && another()}
           aria-disabled={!note || noneLeft || pending || undefined}
-          aria-label="Another one"
-          title={noneLeft ? "That's today's last one" : "Another one"}
+          aria-label={t("Another one")}
+          title={noneLeft ? t("That's today's last one") : t("Another one")}
           className={iconButton}
         >
           <RefreshCw size={15} aria-hidden="true" className={cn(pending && "motion-safe:animate-spin")} />
         </button>
-        <button type="button" onClick={hide} aria-label="Hide for today" title="Hide for today" className={iconButton}>
+        <button type="button" onClick={hide} aria-label={t("Hide for today")} title={t("Hide for today")} className={iconButton}>
           <X size={16} aria-hidden="true" />
         </button>
       </div>

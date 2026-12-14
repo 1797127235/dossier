@@ -6,6 +6,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { useState, type ReactNode } from "react";
 
 import { cn } from "@/lib/cn";
+import { t } from "@/lib/i18n";
 import { PROFILES_COOKIE, rememberPreference } from "@/lib/ui-preferences";
 
 import { NewProfileDialog } from "./profile/profile-switcher";
@@ -47,18 +48,18 @@ export function SidebarProfiles({ profiles, openId, expanded: initiallyExpanded 
   return (
     <>
       <div className="flex items-center pt-3.5 pr-1 pb-1 pl-2.5 text-xs font-medium text-muted">
-        <span className="flex-1">Your profiles</span>
+        <span className="flex-1">{t("Your profiles")}</span>
         <button
           type="button"
           onClick={() => setAdding(true)}
-          aria-label="New profile"
-          title="New profile"
+          aria-label={t("New profile")}
+          title={t("New profile")}
           className="grid size-6 place-items-center rounded-[6px] hover:bg-hover hover:text-ink"
         >
           <Plus size={14} aria-hidden="true" />
         </button>
       </div>
-      <ul aria-label="Your profiles" className="flex flex-col gap-0.5">
+      <ul aria-label={t("Your profiles")} className="flex flex-col gap-0.5">
         {profiles.map((profile, index) => {
           const isOpen = profile.id === open?.id;
           const here = isOpen && (onProfile || onResume);
@@ -79,7 +80,7 @@ export function SidebarProfiles({ profiles, openId, expanded: initiallyExpanded 
                 >
                   <UserRound size={16} aria-hidden="true" className="shrink-0" />
                   <span className="min-w-0 flex-1 truncate">{profile.name}</span>
-                  {index === 0 && profiles.length > 1 && <span className="text-[11px] font-normal text-muted">Default</span>}
+                  {index === 0 && profiles.length > 1 && <span className="text-[11px] font-normal text-muted">{t("Default")}</span>}
                   {!isOpen && <ChevronRight size={14} aria-hidden="true" className="absolute right-2 text-muted" />}
                 </Link>
                 {isOpen && (
@@ -88,8 +89,8 @@ export function SidebarProfiles({ profiles, openId, expanded: initiallyExpanded 
                     onClick={toggle}
                     aria-expanded={expanded}
                     aria-controls={`sidebar-profile-${profile.id}`}
-                    aria-label={expanded ? `Hide ${profile.name}'s pages` : `Show ${profile.name}'s pages`}
-                    title={expanded ? "Hide" : "Show"}
+                    aria-label={expanded ? t("Hide {name}'s pages", { name: profile.name }) : t("Show {name}'s pages", { name: profile.name })}
+                    title={expanded ? t("Hide") : t("Show")}
                     className="absolute top-1/2 right-1 grid size-6 -translate-y-1/2 place-items-center rounded-[6px] text-muted hover:bg-hover hover:text-ink"
                   >
                     <Chevron size={14} aria-hidden="true" />
@@ -100,11 +101,11 @@ export function SidebarProfiles({ profiles, openId, expanded: initiallyExpanded 
                 <ul id={`sidebar-profile-${profile.id}`} aria-label={`${profile.name}'s pages`} className="mb-1 ml-[18px] flex flex-col border-l border-line-card pl-[9px]">
                   <li>
                     <SubLink href={`/profile?profile=${profile.id}`} current={here && onProfile}>
-                      <span className="flex-1">Profile</span>
+                      <span className="flex-1">{t("Profile")}</span>
                       <span
                         role="img"
-                        aria-label={`${profile.strength}% complete`}
-                        title={`${profile.strength}% complete`}
+                        aria-label={t("{strength}% complete", { strength: profile.strength })}
+                        title={t("{strength}% complete", { strength: profile.strength })}
                         className="flex h-1 w-[30px] overflow-hidden rounded-full bg-track"
                       >
                         <span className="h-full rounded-full bg-success" style={{ width: `${profile.strength}%` }} />
@@ -113,7 +114,7 @@ export function SidebarProfiles({ profiles, openId, expanded: initiallyExpanded 
                   </li>
                   <li>
                     <SubLink href={`/resume?profile=${profile.id}`} current={here && onResume}>
-                      Base resume
+                      {t("Base resume")}
                     </SubLink>
                   </li>
                 </ul>

@@ -27,7 +27,11 @@ const parts = (day: Day) => {
   return { year: +year, month: +month, date: +date };
 };
 const toDay = (utc: Date): Day => utc.toISOString().slice(0, 10);
-const format = (day: Day, options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", ...options }).format(new Date(`${day}T00:00:00Z`));
+const partsOf = (day: Day, options: Intl.DateTimeFormatOptions) =>
+  new Intl.DateTimeFormat("zh-CN", { timeZone: "UTC", ...options }).formatToParts(new Date(`${day}T00:00:00Z`));
+
+const part = (day: Day, type: Intl.DateTimeFormatPartTypes, options: Intl.DateTimeFormatOptions) =>
+  partsOf(day, options).find((entry) => entry.type === type)?.value ?? "";
 
 /** The day a moment falls on in a time zone. */
 export function dayOf(moment: Date, timeZone: string): Day {
@@ -70,14 +74,16 @@ export function startOfDay(day: Day, timeZone: string): Date {
   return zonedTime(year, month, date, 0, 0, timeZone);
 }
 
-/** "October 2026". */
-export const monthTitle = (anchor: Day) => format(anchor, { month: "long", year: "numeric" });
+/** "2026年10月". */
+export const monthTitle = (anchor: Day) => `${part(anchor, "year", { year: "numeric" })}年${part(anchor, "month", { month: "numeric" })}月`;
 
-/** "Monday 19 October", for a day's label. */
-export const dayLabel = (day: Day) => format(day, { weekday: "long", day: "numeric", month: "long" });
+const monthDay = (day: Day) => `${part(day, "month", { month: "numeric" })}月${part(day, "day", { day: "numeric" })}日`;
 
-/** "Mon 19 Oct", for the agenda. */
-export const shortDayLabel = (day: Day) => format(day, { weekday: "short", day: "numeric", month: "short" });
+/** "10月19日 星期一", for a day's label. */
+export const dayLabel = (day: Day) => `${monthDay(day)} ${part(day, "weekday", { weekday: "long" })}`;
+
+/** "10月19日 周一", for the agenda. */
+export const shortDayLabel = (day: Day) => `${monthDay(day)} ${part(day, "weekday", { weekday: "short" })}`;
 
 /** Something on the calendar: an event from Google, or an interview. */
 export type CalendarItem = {

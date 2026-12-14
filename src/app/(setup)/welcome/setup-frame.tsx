@@ -7,6 +7,7 @@ import { useEffect, type ReactNode } from "react";
 import { BrandMark } from "@/components/brand-mark";
 import { Button, buttonClassName } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
+import { t } from "@/lib/i18n";
 import { nextSetupStep, previousSetupStep, SETUP_RAIL, SETUP_STEPS, setupHref, type SetupStep } from "@/lib/setup-guide";
 
 import { saveSetupGuide } from "./actions";
@@ -51,13 +52,13 @@ export function SetupFrame({
         </div>
         {step !== "done" && (
           <Button variant="text" size="sm" onClick={() => void leave()}>
-            Leave setup
+            {t("Leave setup")}
           </Button>
         )}
       </header>
 
       {step !== "start" && step !== "done" && (
-        <nav aria-label="Setup steps">
+        <nav aria-label={t("Setup steps")}>
           <ol className="flex flex-wrap gap-x-1 gap-y-2">
             {SETUP_RAIL.map((entry, index) => {
               const position = SETUP_STEPS.indexOf(entry.step);
@@ -101,15 +102,15 @@ export function SetupFrame({
       {step !== "start" && step !== "done" && (
         <footer className="flex items-center justify-between gap-3 border-t border-line pt-5">
           <Link href={setupHref(previousSetupStep(step))} className={buttonClassName("text")}>
-            ← Back
+            {t("← Back")}
           </Link>
           {complete ? (
             <Link href={setupHref(next)} className={buttonClassName("primary", "md", "hover:text-on-primary")}>
-              Continue →
+              {t("Continue →")}
             </Link>
           ) : (
             <Link href={setupHref(next)} className={buttonClassName("secondary")}>
-              Skip this step →
+              {t("Skip this step →")}
             </Link>
           )}
         </footer>

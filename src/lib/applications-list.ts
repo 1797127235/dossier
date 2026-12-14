@@ -1,4 +1,5 @@
 import { ApplicationStatus, FunnelStage } from "@/generated/prisma/enums";
+import { t } from "@/lib/i18n";
 import { FUNNEL_STAGES, STATUSES, statusInfo } from "@/lib/status";
 
 // The Applications screen (E9, E29): its view, status, search and sorting,
@@ -43,7 +44,7 @@ export function statusesShown({ status }: { status?: StatusParam | null }): Appl
 }
 
 /** A status's name, with Closed for the three closed ones. */
-export const statusParamLabel = (status: StatusParam) => (status === "closed" ? "Closed" : statusInfo(status).label);
+export const statusParamLabel = (status: StatusParam) => (status === "closed" ? t("Closed") : statusInfo(status).label);
 
 /**
  * The statuses under Applications in the sidebar (E27-4), and the status
@@ -55,7 +56,7 @@ export function sidebarStatuses(counts: ReadonlyMap<ApplicationStatus, number>):
   const count = (statuses: readonly ApplicationStatus[]) => statuses.reduce((sum, status) => sum + (counts.get(status) ?? 0), 0);
   return [
     ...STATUSES.filter((status) => status.group === "in-progress").map(({ value, label, color }) => ({ status: value, label, color, count: count([value]), href: statusHref(value) })),
-    { status: "closed" as const, label: "Closed", color: "var(--color-status-declined)", count: count(statusesIn("closed")), href: statusHref("closed") },
+    { status: "closed" as const, label: t("Closed"), color: "var(--color-status-declined)", count: count(statusesIn("closed")), href: statusHref("closed") },
   ];
 }
 
@@ -189,12 +190,12 @@ export function sortRows<T extends Sortable>(rows: readonly T[], { key, reversed
  * Interview and Offer.
  */
 export function listSummary(statuses: readonly ApplicationStatus[]): string {
-  if (statuses.length === 0) return "No applications yet. Paste a job posting and I'll tailor your resume and cover letter to it.";
+  if (statuses.length === 0) return t("No applications yet. Paste a job posting and I'll tailor your resume and cover letter to it.");
   const count = (...wanted: ApplicationStatus[]) => statuses.filter((status) => wanted.includes(status)).length;
   const waiting = count(ApplicationStatus.SENT, ApplicationStatus.SCREENING);
   const talking = count(ApplicationStatus.INTERVIEW, ApplicationStatus.OFFER);
-  const total = `${statuses.length} ${statuses.length === 1 ? "application" : "applications"}`;
-  return `${total}: ${waiting} waiting to hear back, ${talking} in conversation.${talking > 0 ? " Nice momentum." : ""}`;
+  const total = `${statuses.length} 个申请`;
+  return `${total}：${waiting} 个等待回复，${talking} 个在沟通中。${talking > 0 ? "势头不错。" : ""}`;
 }
 
 /** What a lane's sub-line reads from a row (E29-3). */
@@ -221,11 +222,11 @@ export function laneNotes(rows: readonly LaneRow[]): Partial<Record<ApplicationS
     .filter((row) => row.flag?.kind === "interview" && row.flag.due && row.nextInterview)
     .sort((a, b) => a.flag!.due!.getTime() - b.flag!.due!.getTime());
   return {
-    DRAFT: join(due > 0 && `${due} due this week`),
-    SENT: join(quiet > 0 && `${quiet} quiet for a while`),
-    SCREENING: join(heard && `${heard} heard back`, waiting > 0 && `${plural(waiting, "reply", "replies")} waiting`),
-    INTERVIEW: join(interviewed && `${interviewed} of screening`, next && `Next: ${next.nextInterview}`),
-    OFFER: join(offered && `${offered} of interview`),
+    DRAFT: join(due > 0 && `本周有 ${due} 份到期`),
+    SENT: join(quiet > 0 && `${quiet} 份已有一阵没消息`),
+    SCREENING: join(heard && `${heard} 已回复`, waiting > 0 && `${waiting} 条回复待处理`),
+    INTERVIEW: join(interviewed && `${interviewed} 通过筛选`, next && `下一个：${next.nextInterview}`),
+    OFFER: join(offered && `${offered} 进入面试`),
   };
 }
 
@@ -249,18 +250,18 @@ export function rowAction(
 ): RowAction | null {
   const card = place === "card";
   if (row.waiting > 0 && row.status !== ApplicationStatus.DRAFT && statusInfo(row.status).group === "in-progress")
-    return { label: place === "header" ? "Answer reply" : "Answer", tab: "conversation" };
+    return { label: place === "header" ? t("Answer reply") : t("Answer"), tab: "conversation" };
   switch (row.status) {
     case ApplicationStatus.DRAFT:
-      if (row.tracked) return { label: "Mark as sent", tab: "resume", start: "mark-sent" };
-      return row.docs.resume ? { label: card ? "Send" : "Review and send", tab: "email" } : { label: card ? "Finish" : "Finish draft", tab: "resume" };
+      if (row.tracked) return { label: t("Mark as sent"), tab: "resume", start: "mark-sent" };
+      return row.docs.resume ? { label: card ? t("Send") : t("Review and send"), tab: "email" } : { label: card ? t("Finish") : t("Finish draft"), tab: "resume" };
     case ApplicationStatus.SENT:
     case ApplicationStatus.SCREENING:
-      return row.flag?.kind === "quiet" ? { label: card ? "Follow up" : "Draft a follow-up", tab: "email", start: "follow-up" } : null;
+      return row.flag?.kind === "quiet" ? { label: card ? t("Follow up") : t("Draft a follow-up"), tab: "email", start: "follow-up" } : null;
     case ApplicationStatus.INTERVIEW:
-      return { label: "Prepare", tab: "resume", start: "prepare" };
+      return { label: t("Prepare"), tab: "resume", start: "prepare" };
     case ApplicationStatus.OFFER:
-      return { label: card ? "Review" : "Review offer", tab: "resume" };
+      return { label: card ? t("Review") : t("Review offer"), tab: "resume" };
     default:
       return null;
   }
@@ -294,34 +295,34 @@ export function statusSummary(status: StatusParam, rows: readonly SummaryRow[]):
   const shown = statusesShown({ status });
   const of = rows.filter((row) => shown.includes(row.status));
   const name = (row: SummaryRow) => row.company || row.role;
-  if (of.length === 0) return status === "closed" ? "Nothing closed yet." : `Nothing in ${statusParamLabel(status)} right now.`;
+  if (of.length === 0) return status === "closed" ? t("Nothing closed yet.") : `${statusParamLabel(status)}里暂时没有申请。`;
   switch (status) {
     case "DRAFT": {
       const due = of.filter((row) => row.flag?.kind === "apply-by" && row.flag.soon).length;
-      return `${plural(of.length, "draft", "drafts")}.${due > 0 ? ` ${due} due this week.` : ""}`;
+      return `${of.length} 份草稿。${due > 0 ? ` 本周有 ${due} 份到期。` : ""}`;
     }
     case "SENT": {
       const [quietest] = of.filter((row) => row.flag?.kind === "quiet").sort((a, b) => (b.quietDays ?? 0) - (a.quietDays ?? 0));
-      return `${of.length} waiting to hear back.${quietest ? ` ${name(quietest)} has been quiet for ${quietest.quietDays} days.` : ""}`;
+      return `${of.length} 个等待回复。${quietest ? ` ${name(quietest)} 已经 ${quietest.quietDays} 天没有消息。` : ""}`;
     }
     case "SCREENING": {
       const waiting = of.reduce((sum, row) => sum + row.waiting, 0);
-      return `${of.length} in screening.${waiting > 0 ? ` ${plural(waiting, "reply is", "replies are")} waiting for you.` : ""}`;
+      return `${of.length} 个筛选中。${waiting > 0 ? ` ${waiting} 条回复等你处理。` : ""}`;
     }
     case "INTERVIEW": {
       const [next] = of
         .filter((row) => row.nextInterview && row.flag?.kind === "interview" && row.flag.due)
         .sort((a, b) => a.flag!.due!.getTime() - b.flag!.due!.getTime());
-      return `${of.length} interviewing.${next ? ` Next: ${name(next)}, ${next.nextInterview}.` : ""}`;
+      return `${of.length} 个面试中。${next ? ` 下一个：${name(next)}，${next.nextInterview}。` : ""}`;
     }
     case "OFFER":
-      return `${plural(of.length, "offer", "offers")} to decide on.`;
+      return `${of.length} 个 Offer 待决定。`;
     case "closed": {
       const count = (wanted: ApplicationStatus) => of.filter((row) => row.status === wanted).length;
-      return `${of.length} closed: ${count(ApplicationStatus.ACCEPTED)} accepted, ${count(ApplicationStatus.REJECTED)} rejected, ${count(ApplicationStatus.DECLINED)} declined.`;
+      return `${of.length} 个已结束：${count(ApplicationStatus.ACCEPTED)} 个已接受，${count(ApplicationStatus.REJECTED)} 个被拒绝，${count(ApplicationStatus.DECLINED)} 个已婉拒。`;
     }
     default:
-      return `${of.length} ${statusParamLabel(status).toLowerCase()}.`;
+      return `${of.length} 个${statusParamLabel(status)}。`;
   }
 }
 
@@ -329,10 +330,10 @@ export function statusSummary(status: StatusParam, rows: readonly SummaryRow[]):
 export function updatedAgo(date: Date, now = new Date()): string {
   const day = (value: Date) => Date.UTC(value.getFullYear(), value.getMonth(), value.getDate());
   const days = Math.max(0, Math.round((day(now) - day(date)) / 86_400_000));
-  if (days === 0) return "Today";
-  if (days === 1) return "Yesterday";
-  if (days < 14) return `${days} days ago`;
-  return `${Math.round(days / 7)} weeks ago`;
+  if (days === 0) return t("Today");
+  if (days === 1) return t("Yesterday");
+  if (days < 14) return `${days} 天前`;
+  return `${Math.round(days / 7)} 周前`;
 }
 
 export const statusLabel = (status: ApplicationStatus) => statusInfo(status).label;

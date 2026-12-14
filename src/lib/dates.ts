@@ -103,9 +103,9 @@ export function formatShortDay(date: Date, timeZone?: string, now = new Date()):
 
 /** "Monday, 16 November" in a time zone: the dashboard's date (E28-1). */
 export function longDate(date: Date, timeZone?: string): string {
-  const parts = new Intl.DateTimeFormat("en-US", { weekday: "long", day: "numeric", month: "long", timeZone }).formatToParts(date);
+  const parts = new Intl.DateTimeFormat("zh-CN", { weekday: "long", day: "numeric", month: "numeric", timeZone }).formatToParts(date);
   const part = (type: Intl.DateTimeFormatPartTypes) => parts.find((entry) => entry.type === type)?.value ?? "";
-  return `${part("weekday")}, ${part("day")} ${part("month")}`;
+  return `${part("month")}月${part("day")}日 ${part("weekday")}`;
 }
 
 /** "Thu 8 Oct, 14:00" in a time zone, with the year when it isn't the same as `now`'s. */

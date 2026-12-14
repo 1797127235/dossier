@@ -1,16 +1,16 @@
 /** The settings sections (PRD §6.8), in the order of their groups (E34). */
 export const SETTINGS_SECTIONS = [
-  { id: "ai", label: "AI provider" },
-  { id: "documents", label: "Documents" },
-  { id: "prompts", label: "Prompts" },
-  { id: "scoring", label: "Scoring" },
-  { id: "jobs", label: "Job search" },
-  { id: "agent", label: "Job agent" },
+  { id: "ai", label: "AI 提供商" },
+  { id: "documents", label: "文档" },
+  { id: "prompts", label: "提示词" },
+  { id: "scoring", label: "职位评分" },
+  { id: "jobs", label: "职位搜索" },
+  { id: "agent", label: "求职代理" },
   { id: "google", label: "Google" },
-  { id: "notifications", label: "Notifications" },
-  { id: "connector", label: "MCP connector" },
-  { id: "data", label: "Data and backups" },
-  { id: "about", label: "About" },
+  { id: "notifications", label: "通知" },
+  { id: "connector", label: "MCP 连接器" },
+  { id: "data", label: "数据与备份" },
+  { id: "about", label: "关于" },
 ] as const;
 
 export type SettingsSectionId = (typeof SETTINGS_SECTIONS)[number]["id"];
@@ -20,10 +20,10 @@ export type SettingsPage = SettingsSectionId | "overview";
 
 /** The overview's groups, and the section list's (E34-2, E34-3). */
 export const SETTINGS_GROUPS: readonly { label: string; sections: readonly SettingsSectionId[] }[] = [
-  { label: "Writing", sections: ["ai", "documents", "prompts", "scoring"] },
-  { label: "Finding work", sections: ["jobs", "agent"] },
-  { label: "Connected", sections: ["google", "notifications", "connector"] },
-  { label: "Your data · About", sections: ["data", "about"] },
+  { label: "写作", sections: ["ai", "documents", "prompts", "scoring"] },
+  { label: "找工作", sections: ["jobs", "agent"] },
+  { label: "连接", sections: ["google", "notifications", "connector"] },
+  { label: "你的数据 · 关于", sections: ["data", "about"] },
 ];
 
 export const settingsLabel = (id: SettingsSectionId) => SETTINGS_SECTIONS.find((section) => section.id === id)!.label;

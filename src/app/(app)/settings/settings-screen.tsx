@@ -13,9 +13,9 @@ import { SETTINGS_GROUPS, settingsLabel, settingsSectionHref, type SettingsPage 
 
 /** A section's 7 px dot (E34-3): set up, needs a look, or off. */
 const DOTS: Record<SectionTone, { className: string; label: string }> = {
-  on: { className: "bg-success", label: "On" },
-  look: { className: "bg-warning", label: "Needs a look" },
-  off: { className: "bg-faint", label: "Off" },
+  on: { className: "bg-success", label: "已开启" },
+  look: { className: "bg-warning", label: "需要检查" },
+  off: { className: "bg-faint", label: "已关闭" },
 };
 
 /**
@@ -25,13 +25,13 @@ const DOTS: Record<SectionTone, { className: string; label: string }> = {
  */
 function SettingsNav({ section, status }: { section: SettingsPage; status: SettingsStatus }) {
   return (
-    <nav aria-label="Settings sections" className="flex w-full flex-col gap-4 lg:w-[300px] lg:flex-none">
+    <nav aria-label="设置分区" className="flex w-full flex-col gap-4 lg:w-[300px] lg:flex-none">
       <Link
         href={settingsSectionHref("overview")}
         aria-current={section === "overview" ? "page" : undefined}
         className={cn("rounded-control px-3 py-2 text-sm text-ink hover:bg-hover hover:text-ink", section === "overview" && "bg-selected font-medium hover:bg-selected")}
       >
-        Overview
+        概览
       </Link>
       {SETTINGS_GROUPS.map((group) => (
         <div key={group.label} role="group" aria-label={group.label} className="flex flex-col gap-0.5">
@@ -75,9 +75,9 @@ export function SettingsScreen({ section, status, aside, children }: { section: 
   return (
     <TrackSaveContext value={saves.track}>
       <PageHeader
-        breadcrumb={section === "overview" ? undefined : [{ label: "Settings", href: "/settings" }, { label: settingsLabel(section) }]}
-        title="Settings"
-        description="It's your server, so it's your call. Every change saves on its own."
+        breadcrumb={section === "overview" ? undefined : [{ label: "设置", href: "/settings" }, { label: settingsLabel(section) }]}
+        title="设置"
+        description="这是你自己的服务器，由你做主。每项改动都会自动保存。"
         actions={<SavedIndicator status={saves.status} savedAt={saves.savedAt} />}
       />
       {section === "overview" ? (

@@ -74,22 +74,22 @@ const DAY = 86_400_000;
 const BACKUP_DAYS = 3;
 
 const on = (state: string, meta: string, note = state): SectionStatus => ({ tone: "on", state, meta, note, problem: null });
-const off = (state: string, meta: string, note = "Off"): SectionStatus => ({ tone: "off", state, meta, note, problem: null });
+const off = (state: string, meta: string, note = "已关闭"): SectionStatus => ({ tone: "off", state, meta, note, problem: null });
 const look = (state: string, meta: string, note: string, problem: SectionProblem): SectionStatus => ({ tone: "look", state, meta, note, problem });
 
 const plural = (count: number, one: string, many = `${one}s`) => `${count} ${count === 1 ? one : many}`;
 const hourOf = (hour: number) => `${String(hour).padStart(2, "0")}:00`;
 
 function aiStatus({ ai }: StatusInputs, now: Date): SectionStatus {
-  if (!ai.configured) return off("No AI provider chosen yet", "Dossier writes nothing until you choose one", "Not chosen yet");
-  const meta = ai.local ? "Nothing leaves this computer" : "Your profile leaves the server when it writes";
+  if (!ai.configured) return off("还没有选择 AI 提供商", "选择之前 Dossier 不会撰写任何内容", "尚未选择");
+  const meta = ai.local ? "所有数据都留在本机" : "撰写时，你的档案会离开服务器";
   const name = [ai.name, ai.model].filter(Boolean).join(" · ");
-  if (ai.keyProblem === "missing") return look(name, "It needs its API key to write", "Key missing", { summary: `your ${ai.name} key is missing`, fix: "Add the key" });
-  if (ai.keyProblem === "unreadable") return look(name, "Enter it again: the saved one can't be read", "Key can't be read", { summary: `your ${ai.name} key can't be read`, fix: "Enter the key" });
+  if (ai.keyProblem === "missing") return look(name, "需要 API 密钥才能撰写", "缺少密钥", { summary: `${ai.name} 的密钥缺失`, fix: "添加密钥" });
+  if (ai.keyProblem === "unreadable") return look(name, "请重新输入：已保存的密钥无法读取", "密钥无法读取", { summary: `${ai.name} 的密钥无法读取`, fix: "输入密钥" });
   if (ai.test && !ai.test.ok) {
-    return look(name, ai.test.error ?? "The connection test failed", "Test failed", { summary: `the AI connection test failed on ${formatShortDate(ai.test.at, now)}`, fix: "Test again" });
+    return look(name, ai.test.error ?? "连接测试失败", "测试失败", { summary: `AI 连接测试于 ${formatShortDate(ai.test.at, now)} 失败`, fix: "重新测试" });
   }
-  const tested = ai.test?.ok && ai.test.seconds !== null ? ` · tested ${ai.test.seconds} s` : "";
+  const tested = ai.test?.ok && ai.test.seconds !== null ? ` · 测试耗时 ${ai.test.seconds} 秒` : "";
   return on(`${name}${tested}`, meta, name);
 }
 
@@ -114,84 +114,84 @@ export function portalTrouble(id: string, runs: readonly SearchRunInput[]): { ki
 
 function jobsStatus({ jobs }: StatusInputs, now: Date): SectionStatus {
   const switchedOn = jobs.portals.filter((portal) => portal.on);
-  if (switchedOn.length === 0) return off("No portal switched on", "Choose where Dossier looks for postings");
+  if (switchedOn.length === 0) return off("没有开启任何招聘网站", "选择 Dossier 去哪里查找职位");
   const problems = switchedOn.flatMap((portal) => {
-    if (portal.setupProblem) return [{ portal, text: portal.setupProblem, summary: `${portal.name} needs its key`, note: `${portal.name} needs its key` }];
+    if (portal.setupProblem) return [{ portal, text: portal.setupProblem, summary: `${portal.name} 需要密钥`, note: `${portal.name} 需要密钥` }];
     const trouble = portalTrouble(portal.id, jobs.runs);
     if (!trouble) return [];
     return trouble.kind === "quota"
-      ? [{ portal, text: trouble.message ?? `${portal.name} is out of searches`, summary: `${portal.name} is out of searches`, note: `${portal.name} is out of searches` }]
-      : [{ portal, text: trouble.message ?? "", summary: `${portal.name} has failed since ${formatShortDate(trouble.since, now)}`, note: `${portal.name} stopped working` }];
+      ? [{ portal, text: trouble.message ?? `${portal.name} 的搜索次数已用完`, summary: `${portal.name} 的搜索次数已用完`, note: `${portal.name} 的搜索次数已用完` }]
+      : [{ portal, text: trouble.message ?? "", summary: `${portal.name} 自 ${formatShortDate(trouble.since, now)} 起一直失败`, note: `${portal.name} 已停止工作` }];
   });
   const working = switchedOn.filter((portal) => !problems.some((problem) => problem.portal === portal));
-  const meta = working.map((portal) => portal.name).join(", ") || "None working";
-  if (problems.length === 0) return on(switchedOn.length === 1 ? `${switchedOn[0].name} is on` : `${switchedOn.length} portals on`, meta, switchedOn.map((portal) => portal.name).join(", "));
+  const meta = working.map((portal) => portal.name).join("、") || "没有可用的网站";
+  if (problems.length === 0) return on(switchedOn.length === 1 ? `${switchedOn[0].name} 已开启` : `${switchedOn.length} 个招聘网站已开启`, meta, switchedOn.map((portal) => portal.name).join("、"));
   const [first] = problems;
-  const state = `${working.length} of ${plural(switchedOn.length, "portal")} working. ${first.summary.charAt(0).toUpperCase()}${first.summary.slice(1)}.`;
-  return look(state, meta, first.note, { summary: problems.map((problem) => problem.summary).join(", "), fix: `Fix ${first.portal.name}` });
+  const state = `${switchedOn.length} 个招聘网站中有 ${working.length} 个可用。${first.summary}。`;
+  return look(state, meta, first.note, { summary: problems.map((problem) => problem.summary).join("、"), fix: `修复 ${first.portal.name}` });
 }
 
 function scoringStatus({ scoring }: StatusInputs): SectionStatus {
-  const meta = scoring.scoredThisMonth === 0 ? "Nothing scored this month yet" : `${plural(scoring.scoredThisMonth, "posting")} scored this month`;
-  if (scoring.problem) return look(scoring.name, scoring.problem, "Needs a look", { summary: "scoring can't run", fix: "Fix scoring" });
+  const meta = scoring.scoredThisMonth === 0 ? "本月还没有评分" : `本月已评分 ${scoring.scoredThisMonth} 个职位`;
+  if (scoring.problem) return look(scoring.name, scoring.problem, "需要检查", { summary: "评分无法运行", fix: "修复评分" });
   // Not "on" while the last score couldn't reach its model (E37-2): the next one that works says so again.
-  if (scoring.unreachable) return look(scoring.name, scoring.unreachable.message, "Couldn't reach it", { summary: "scoring couldn't reach its model", fix: "See scoring" });
-  return on(`${scoring.name}, with reasons`, meta, scoring.name);
+  if (scoring.unreachable) return look(scoring.name, scoring.unreachable.message, "无法连接", { summary: "评分无法连接其模型", fix: "查看评分" });
+  return on(`${scoring.name}，附带理由`, meta, scoring.name);
 }
 
 function agentStatus({ agent }: StatusInputs, now: Date): SectionStatus {
-  if (!agent.enabled) return off("Searches each day and drafts what fits", "Off");
-  const state = `${plural(agent.searches, "search", "searches")}, daily at ${hourOf(agent.hour)} · up to ${plural(agent.maxDrafts, "draft")}`;
-  const meta = agent.nextRun ? `Next run ${agent.nextRun}` : "Waiting for its first run";
-  if (agent.setupProblem) return look(state, agent.setupProblem, "Can't run", { summary: "the job agent can't run", fix: "See the agent" });
+  if (!agent.enabled) return off("每天搜索并起草合适的申请", "已关闭");
+  const state = `每天 ${hourOf(agent.hour)} 搜索 ${agent.searches} 次 · 最多起草 ${agent.maxDrafts} 份`;
+  const meta = agent.nextRun ? `下次运行：${agent.nextRun}` : "等待首次运行";
+  if (agent.setupProblem) return look(state, agent.setupProblem, "无法运行", { summary: "求职代理无法运行", fix: "查看求职代理" });
   if (agent.lastRun?.failed) {
-    return look(state, agent.lastRun.message ?? "Its last run failed", "Last run failed", { summary: `the job agent's run on ${formatShortDate(agent.lastRun.at, now)} failed`, fix: "See the agent" });
+    return look(state, agent.lastRun.message ?? "上次运行失败", "上次运行失败", { summary: `求职代理于 ${formatShortDate(agent.lastRun.at, now)} 的运行失败`, fix: "查看求职代理" });
   }
-  return on(state, meta, `On · daily at ${hourOf(agent.hour)}`);
+  return on(state, meta, `已开启 · 每天 ${hourOf(agent.hour)}`);
 }
 
 function googleStatus({ google }: StatusInputs): SectionStatus {
-  if (google.status !== "connected") return off("Gmail and Calendar", google.status === "not-configured" ? "Needs a Google client first" : "Not connected");
-  const parts = [google.canRead && "Gmail", google.canUseCalendar && "Calendar"].filter(Boolean).join(" and ") || "Google";
-  const state = `${parts} as ${google.email}`;
-  if (google.problem) return look(state, google.problem, "Needs a look", { summary: "Google stopped syncing", fix: "Reconnect Google" });
-  return on(state, google.lastSync ? `Checked for replies ${google.lastSync}` : "Not checked yet", parts);
+  if (google.status !== "connected") return off("Gmail 和日历", google.status === "not-configured" ? "需要先配置 Google 客户端" : "未连接");
+  const parts = [google.canRead && "Gmail", google.canUseCalendar && "日历"].filter(Boolean).join("和") || "Google";
+  const state = `${parts}：${google.email}`;
+  if (google.problem) return look(state, google.problem, "需要检查", { summary: "Google 已停止同步", fix: "重新连接 Google" });
+  return on(state, google.lastSync ? `上次检查回复：${google.lastSync}` : "尚未检查", parts);
 }
 
 function notificationsStatus({ notifications }: StatusInputs): SectionStatus {
   const { channels } = notifications;
-  if (channels.length === 0) return off("Email, ntfy or a webhook", "No channel yet");
+  if (channels.length === 0) return off("邮件、ntfy 或 Webhook", "还没有通知渠道");
   const state = channels.length === 1 ? `${channels[0].name}${channels[0].summary ? `: ${channels[0].summary}` : ""}` : `${channels.length} channels`;
-  const meta = notifications.lastSent ? `Last sent ${notifications.lastSent}` : "Nothing sent yet";
+  const meta = notifications.lastSent ? `上次发送：${notifications.lastSent}` : "尚未发送";
   const paused = channels.find((channel) => channel.paused);
-  if (paused) return look(state, meta, `${paused.name} is paused`, { summary: `the ${paused.name} channel is paused`, fix: "Resume it" });
+  if (paused) return look(state, meta, `${paused.name} 已暂停`, { summary: `${paused.name} 渠道已暂停`, fix: "恢复" });
   return on(state, meta, plural(channels.length, "channel"));
 }
 
 function dataStatus({ data }: StatusInputs, now: Date): SectionStatus {
-  const state = data.nightly ? `Nightly backup on · kept ${plural(data.retentionDays, "day")}` : "Nightly backup off";
-  const meta = data.lastBackupWords ? `Last: ${data.lastBackupWords}` : "No backup yet";
-  if (data.problem) return look(state, data.problem, "Backup failed", { summary: "the last backup failed", fix: "See backups" });
+  const state = data.nightly ? `每晚备份已开启 · 保留 ${data.retentionDays} 天` : "每晚备份已关闭";
+  const meta = data.lastBackupWords ? `上次：${data.lastBackupWords}` : "还没有备份";
+  if (data.problem) return look(state, data.problem, "备份失败", { summary: "上次备份失败", fix: "查看备份" });
   const stale = !data.lastBackup || now.getTime() - data.lastBackup.getTime() > BACKUP_DAYS * DAY;
-  if (stale) return look(state, meta, "No recent backup", { summary: `there's no backup from the last ${BACKUP_DAYS} days`, fix: "Back up" });
+  if (stale) return look(state, meta, "近期没有备份", { summary: `最近 ${BACKUP_DAYS} 天没有备份`, fix: "立即备份" });
   return on(state, meta, data.lastBackupWords ? `Backed up ${data.lastBackupWords}` : state);
 }
 
 function aboutStatus({ about }: StatusInputs): SectionStatus {
-  const meta = `${about.database} · ${plural(about.applications, "application")}`;
-  if (about.update) return look(`You have ${about.version} · ${about.update} is out`, meta, `${about.update} is out`, { summary: `Dossier ${about.update} is out`, fix: "See what's new" });
-  return on(`You have ${about.version}, the latest`, meta, about.version);
+  const meta = `${about.database} · ${about.applications} 份申请`;
+  if (about.update) return look(`当前 ${about.version} · ${about.update} 已发布`, meta, `${about.update} 已发布`, { summary: `Dossier ${about.update} 已发布`, fix: "查看更新" });
+  return on(`当前 ${about.version}，已是最新`, meta, about.version);
 }
 
 /** How the AI writes: Dossier's own guidance, or how many prompts the user changed (E39-3). A changed one whose default moved on is worth a look, but nothing's wrong. */
 function promptsStatus({ prompts }: StatusInputs): SectionStatus {
-  if (prompts.changed === 0) return on("Dossier's own guidance", "How the AI writes, which you can change", "Dossier's own");
-  const state = `${plural(prompts.changed, "prompt")} changed`;
+  if (prompts.changed === 0) return on("Dossier 自带的指引", "AI 的写作方式，你可以修改", "Dossier 自带");
+  const state = `已修改 ${prompts.changed} 条提示词`;
   if (prompts.stale > 0) {
-    const moved = prompts.stale === 1 ? "Dossier's own text for one of them has changed since" : `Dossier's own text for ${prompts.stale} of them has changed since`;
-    return on(`${state} · ${moved}`, "Yours is still used. See what's new, or restore it", `${prompts.changed} changed · ${prompts.stale} to look at`);
+    const moved = prompts.stale === 1 ? "其中一条的 Dossier 默认文本已更新" : `其中 ${prompts.stale} 条的 Dossier 默认文本已更新`;
+    return on(`${state} · ${moved}`, "仍在使用你的版本。可查看更新，或恢复默认", `已修改 ${prompts.changed} 条 · ${prompts.stale} 条待查看`);
   }
-  return on(state, "The rest are Dossier's own", `${prompts.changed} changed`);
+  return on(state, "其余为 Dossier 默认", `已修改 ${prompts.changed} 条`);
 }
 
 /** Every section's status. */
@@ -199,14 +199,14 @@ export function settingsStatus(inputs: StatusInputs) {
   const { now } = inputs;
   return {
     ai: aiStatus(inputs, now),
-    documents: on(`${inputs.documents.paper} · ${inputs.documents.language} · ${inputs.documents.tone.toLowerCase()} tone`, "Resume and letter, as you set them", `${inputs.documents.paper} · ${inputs.documents.language}`),
+    documents: on(`${inputs.documents.paper} · ${inputs.documents.language} · ${inputs.documents.tone}`, "按你的设置生成简历和求职信", `${inputs.documents.paper} · ${inputs.documents.language}`),
     prompts: promptsStatus(inputs),
     scoring: scoringStatus(inputs),
     jobs: jobsStatus(inputs, now),
     agent: agentStatus(inputs, now),
     google: googleStatus(inputs),
     notifications: notificationsStatus(inputs),
-    connector: inputs.connector.on ? on("Use Dossier from Claude and other MCP apps", "On") : off("Use Dossier from Claude and other MCP apps", "Off"),
+    connector: inputs.connector.on ? on("从 Claude 等 MCP 应用使用 Dossier", "已开启") : off("从 Claude 等 MCP 应用使用 Dossier", "已关闭"),
     data: dataStatus(inputs, now),
     about: aboutStatus(inputs),
   } satisfies Record<string, SectionStatus>;
@@ -223,12 +223,12 @@ const NUMBERS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "E
 export function problemsBanner(status: SettingsStatus): { title: string; summary: string; fix: { label: string; section: (typeof PROBLEM_ORDER)[number] } } | null {
   const problems = PROBLEM_ORDER.flatMap((id) => (status[id].problem ? [{ id, problem: status[id].problem! }] : []));
   if (problems.length === 0) return null;
-  const count = problems.length === 1 ? "One thing" : `${NUMBERS[problems.length] ?? problems.length} things`;
+  const count = problems.length === 1 ? "有 1 项" : `有 ${problems.length} 项`;
   const clauses = problems.map(({ problem }) => problem.summary);
-  const joined = clauses.length === 1 ? clauses[0] : `${clauses.slice(0, -1).join(", ")} and ${clauses.at(-1)}`;
+  const joined = clauses.length === 1 ? clauses[0] : `${clauses.slice(0, -1).join("、")}和${clauses.at(-1)}`;
   return {
-    title: `${count} to look at.`,
-    summary: `${joined.charAt(0).toUpperCase()}${joined.slice(1)}.`,
+    title: `${count}需要检查。`,
+    summary: `${joined}。`,
     fix: { label: problems[0].problem.fix, section: problems[0].id },
   };
 }

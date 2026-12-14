@@ -8,9 +8,9 @@ import { cn } from "@/lib/cn";
 /** "Saved just now", "Saved 2 min ago", or "Saved at 14:05" after an hour. */
 export function savedLabel(savedAt: Date, now: Date): string {
   const minutes = Math.floor((now.getTime() - savedAt.getTime()) / 60_000);
-  if (minutes < 1) return "Saved just now";
-  if (minutes < 60) return `Saved ${minutes} min ago`;
-  return `Saved at ${savedAt.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`;
+  if (minutes < 1) return "刚刚保存";
+  if (minutes < 60) return `${minutes} 分钟前保存`;
+  return `保存于 ${savedAt.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`;
 }
 
 /** The current time, updated every `interval` ms. */
@@ -39,17 +39,17 @@ export function SavedIndicator({
   const now = useNow(30_000);
   const visible =
     status === "saving"
-      ? "Saving…"
+      ? "保存中…"
       : status === "error"
-        ? "Couldn't save"
+        ? "保存失败"
         : savedAt
           ? savedLabel(savedAt, now > savedAt ? now : savedAt)
-          : "All changes saved";
+          : "所有更改已保存";
   const announced =
     status === "saved"
-      ? "All changes saved."
+      ? "所有更改已保存。"
       : status === "error"
-        ? "Couldn't save your changes."
+        ? "无法保存你的更改。"
         : "";
 
   return (

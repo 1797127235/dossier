@@ -22,9 +22,9 @@ const ICONS: Record<SettingsSectionId, LucideIcon> = {
 
 /** A card's tag (E34-2): On, Needs a look or Off. */
 const TAGS: Record<SectionTone, { label: string; className: string }> = {
-  on: { label: "On", className: "bg-success/14 text-success" },
-  look: { label: "Needs a look", className: "bg-warning/14 text-warning" },
-  off: { label: "Off", className: "bg-track text-muted" },
+  on: { label: "已开启", className: "bg-success/14 text-success" },
+  look: { label: "需要检查", className: "bg-warning/14 text-warning" },
+  off: { label: "已关闭", className: "bg-track text-muted" },
 };
 
 /**
@@ -37,7 +37,7 @@ export function SettingsOverview({ status }: { status: SettingsStatus }) {
   return (
     <div className="flex flex-col gap-7">
       {banner && (
-        <section aria-label="Needs a look" className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-card border border-warning-line bg-warning/10 px-5 py-4">
+        <section aria-label="需要检查" className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-card border border-warning-line bg-warning/10 px-5 py-4">
           <span aria-hidden="true" className="font-semibold text-warning">
             !
           </span>

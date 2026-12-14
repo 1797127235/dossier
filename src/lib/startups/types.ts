@@ -9,8 +9,8 @@ export const STARTUP_SOURCES = ["YC", "HN"] as const;
 export type StartupSource = (typeof STARTUP_SOURCES)[number];
 
 export const STARTUP_SOURCE_INFO: Record<StartupSource, { name: string; kind: string }> = {
-  YC: { name: "Y Combinator", kind: "Job post" },
-  HN: { name: "Hacker News", kind: "Who is hiring?" },
+  YC: { name: "Y Combinator", kind: "职位帖" },
+  HN: { name: "Hacker News", kind: "谁在招聘？" },
 };
 
 export type StartupStatusName = "NEW" | "SAVED" | "CONTACTED" | "DISMISSED";
@@ -103,7 +103,7 @@ const STARTUP_SORTS = ["match", "newest"] as const;
  */
 export const STARTUP_VIEWS = ["HIRING", "NEW", "SAVED", "APPLIED", "DISMISSED"] as const;
 export type StartupViewName = (typeof STARTUP_VIEWS)[number];
-export const STARTUP_VIEW_LABELS: Record<StartupViewName, string> = { HIRING: "Hiring now", NEW: "New", SAVED: "Saved", APPLIED: "Applied for", DISMISSED: "Dismissed" };
+export const STARTUP_VIEW_LABELS: Record<StartupViewName, string> = { HIRING: "招聘中", NEW: "新", SAVED: "已收藏", APPLIED: "已投递", DISMISSED: "已忽略" };
 
 export const startupFilterSchema = z.object({
   q: z.string().trim().max(200).default(""),

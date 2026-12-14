@@ -17,13 +17,13 @@ const GENERIC = /^(agile|scrum|kanban|git|github|gitlab|jira|confluence|slack|ci
 
 /** Kinds of work, recognised in the profile and in a startup's text. */
 const FIELDS: { name: string; profile: RegExp; startup: RegExp }[] = [
-  { name: "mobile", profile: /\b(android|ios|kotlin|swift|jetpack compose|react native|flutter|mobile)\b/i, startup: /\b(android|ios|mobile|kotlin|swift|react native|flutter|mobile app)\b/i },
-  { name: "frontend", profile: /\b(react|next\.?js|vue|angular|svelte|typescript|frontend|front-end)\b/i, startup: /\b(frontend|front-end|react|next\.?js|vue|angular|svelte|web app)\b/i },
-  { name: "backend", profile: /\b(node\.?js|express|django|rails|spring|golang|rust|postgres|mongodb|backend|back-end|graphql)\b/i, startup: /\b(backend|back-end|node\.?js|api|platform engineer|distributed systems|golang|rust)\b/i },
-  { name: "infrastructure", profile: /\b(devops|sre|kubernetes|terraform|aws|gcp|azure|infrastructure)\b/i, startup: /\b(devops|sre|site reliability|kubernetes|infrastructure|platform)\b/i },
-  { name: "data and AI", profile: /\b(python|machine learning|ml|pytorch|tensorflow|data science|llm|nlp)\b/i, startup: /\b(machine learning|ml engineer|ai engineer|data scientist|llm|nlp)\b/i },
-  { name: "design", profile: /\b(figma|ux|ui design|product design|designer)\b/i, startup: /\b(designer|product design|ux|ui\/ux)\b/i },
-  { name: "product", profile: /\b(product manager|product management|product owner)\b/i, startup: /\b(product manager|head of product|product lead)\b/i },
+  { name: "移动端", profile: /\b(android|ios|kotlin|swift|jetpack compose|react native|flutter|mobile)\b/i, startup: /\b(android|ios|mobile|kotlin|swift|react native|flutter|mobile app)\b/i },
+  { name: "前端", profile: /\b(react|next\.?js|vue|angular|svelte|typescript|frontend|front-end)\b/i, startup: /\b(frontend|front-end|react|next\.?js|vue|angular|svelte|web app)\b/i },
+  { name: "后端", profile: /\b(node\.?js|express|django|rails|spring|golang|rust|postgres|mongodb|backend|back-end|graphql)\b/i, startup: /\b(backend|back-end|node\.?js|api|platform engineer|distributed systems|golang|rust)\b/i },
+  { name: "基础设施", profile: /\b(devops|sre|kubernetes|terraform|aws|gcp|azure|infrastructure)\b/i, startup: /\b(devops|sre|site reliability|kubernetes|infrastructure|platform)\b/i },
+  { name: "数据与 AI", profile: /\b(python|machine learning|ml|pytorch|tensorflow|data science|llm|nlp)\b/i, startup: /\b(machine learning|ml engineer|ai engineer|data scientist|llm|nlp)\b/i },
+  { name: "设计", profile: /\b(figma|ux|ui design|product design|designer)\b/i, startup: /\b(designer|product design|ux|ui\/ux)\b/i },
+  { name: "产品", profile: /\b(product manager|product management|product owner)\b/i, startup: /\b(product manager|head of product|product lead)\b/i },
 ];
 
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -57,14 +57,14 @@ export function matchStartup(
   const skills = profile.skills.map((skill) => skill.name.trim()).filter((name) => name.length > 1 && !GENERIC.test(name));
   const hits = skills.filter((skill) => skillPattern(skill).test(text));
   score += Math.min(40, hits.slice(0, 2).length * 12 + hits.slice(2).length * 5);
-  if (hits.length > 0) reasons.push(`Mentions ${list(hits.slice(0, 4))} from your skills`);
+  if (hits.length > 0) reasons.push(`提到你技能中的 ${list(hits.slice(0, 4))}`);
 
   // The kind of work the profile does.
   const profileText = [profile.basics.headline, profile.basics.summary, ...profile.experience.map((role) => role.role), ...skills].join(" ");
   const field = FIELDS.find((entry) => entry.profile.test(profileText) && entry.startup.test(text));
   if (field) {
     score += 15;
-    reasons.push(`Hires for ${field.name} work, like yours`);
+    reasons.push(`招聘与你背景相符的${field.name}方向工作`);
   } else if (/\b(engineer|developer|engineering)\b/i.test(text)) {
     score += 5;
   }
@@ -73,37 +73,37 @@ export function matchStartup(
   const where = reach(whereText(startup), place);
   if (where.here === "city") {
     score += 20;
-    reasons.push(`In ${place.city}`);
+    reasons.push(`位于${place.city}`);
   } else if (where.here === "country") {
     score += 12;
-    reasons.push(`In ${place.countryName}`);
+    reasons.push(`位于${place.countryName}`);
   }
   if (where.remote && where.remoteOpen === true) {
     score += 12;
-    reasons.push(place.countryName ? `Remote, open to ${place.countryName}` : "Remote from anywhere");
+    reasons.push(place.countryName ? `远程，接受${place.countryName}` : "可从任何地方远程");
   } else if (where.remote && where.remoteOpen === null) {
     score += 5;
-    reasons.push("Remote (where from isn't said)");
+    reasons.push("远程（未说明所在地）");
   } else if (where.remote && where.remoteOnly) {
-    reasons.push(`Remote only for ${where.remoteOnly}`);
+    reasons.push(`仅限${where.remoteOnly}远程`);
   }
 
   // How fresh it is.
   const days = startup.postedAt ? (now.getTime() - Date.parse(startup.postedAt)) / 86_400_000 : Infinity;
   if (days <= 14) {
     score += 10;
-    reasons.push(days < 1 ? "Posted today" : days < 2 ? "Posted yesterday" : `Posted ${Math.round(days)} days ago`);
+    reasons.push(days < 1 ? "今天发布" : days < 2 ? "昨天发布" : `${Math.round(days)} 天前发布`);
   } else if (days <= 45) {
     score += 5;
   }
 
   if (startup.stage.startsWith("YC ")) {
     score += 5;
-    reasons.push(`A ${startup.stage} startup`);
+    reasons.push(`${startup.stage} 创业公司`);
   }
   if (startup.emails.some((email) => email.label === "Hiring" || email.label === "Founders")) {
     score += 5;
-    reasons.push("Publishes an address for applications");
+    reasons.push("公布了申请地址");
   }
 
   return { score: Math.max(0, Math.min(100, Math.round(score))), reasons };

@@ -51,7 +51,7 @@ export function WorkplaceField({
 
   const save = async (next: Workplace) => {
     setWorkplace(next);
-    if (next.modes.length === 0) return setProblem("Choose at least one way of working.");
+    if (next.modes.length === 0) return setProblem("请至少选择一种工作方式。");
     setProblem(null);
     toastResult(await setProfileWorkplace({ profileId, workplace: next }));
   };
@@ -64,7 +64,7 @@ export function WorkplaceField({
 
   return (
     <fieldset className="flex flex-col gap-5">
-      <legend className="mb-1 text-[15px] font-medium">Where it wants to work</legend>
+      <legend className="mb-1 text-[15px] font-medium">希望的工作地点</legend>
       <p className="text-meta text-pretty text-muted">
         Scoring weighs where a posting is against these. A posting on-site somewhere this profile can&apos;t go, and won&apos;t move to, fits least.
       </p>
@@ -88,8 +88,8 @@ export function WorkplaceField({
       {local && (
         <div className="flex flex-col gap-3">
           <Select
-            label="On-site and hybrid: how far from home"
-            hint={city ? `From ${city}, the city in your basics.` : "From the city in your basics, once you add it there."}
+            label="现场与混合办公：离家的距离"
+            hint={city ? `从${city}出发，即基本信息里的城市。` : "从你基本信息里的城市出发（填写后生效）。"}
             value={String(workplace.radiusKm)}
             onChange={(event) => void save({ ...workplace, radiusKm: Number(event.target.value) as Workplace["radiusKm"] })}
           >
@@ -100,8 +100,8 @@ export function WorkplaceField({
             ))}
           </Select>
           <Textarea
-            label="Other cities or countries"
-            hint="Optional. One a line, such as Berlin or the Netherlands."
+            label="其他城市或国家"
+            hint="可选。每行一个，例如：北京、上海。"
             rows={2}
             value={otherPlaces}
             onChange={(event) => setOtherPlaces(event.target.value)}
@@ -127,7 +127,7 @@ export function WorkplaceField({
           />
           {workplace.remoteOpenTo === "countries" && (
             <div className="flex flex-col gap-2">
-              <ul className="flex flex-wrap gap-2" aria-label="Countries">
+              <ul className="flex flex-wrap gap-2" aria-label="国家">
                 {workplace.remoteCountries.map((code) => (
                   <li key={code} className="flex items-center gap-1 rounded-full bg-track py-0.5 pr-1 pl-2.5 text-meta">
                     {countryName(code)}
@@ -143,12 +143,12 @@ export function WorkplaceField({
                 ))}
               </ul>
               <Select
-                label="Add a country"
+                label="添加国家"
                 value=""
                 onChange={(event) => event.target.value && void save({ ...workplace, remoteCountries: [...workplace.remoteCountries, event.target.value] })}
                 className="max-w-[320px]"
               >
-                <option value="">Choose…</option>
+                <option value="">请选择…</option>
                 {countries
                   .filter((entry) => !workplace.remoteCountries.includes(entry.code))
                   .map((entry) => (
@@ -171,15 +171,15 @@ export function WorkplaceField({
           size="sm"
           options={[
             { value: "no", label: "No" },
-            { value: "yes", label: "Yes, to" },
+            { value: "yes", label: "是，以下地点" },
           ]}
           value={workplace.relocate ? "yes" : "no"}
           onValueChange={(value) => void save({ ...workplace, relocate: value === "yes" })}
         />
         {workplace.relocate && (
           <Textarea
-            label="Where to"
-            hint="One a line: countries or cities."
+            label="工作地点"
+            hint="每行一个：国家或城市。"
             rows={2}
             value={relocatePlaces}
             onChange={(event) => setRelocatePlaces(event.target.value)}

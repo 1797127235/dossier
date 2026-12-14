@@ -86,9 +86,9 @@ export function useAskedFor({
     setHidden((current) => [...current, key]);
     void hideAskedSkill({ profileId, key, hidden: true }).then((result) => {
       if (!toastResult(result).ok) return setHidden((current) => current.filter((entry) => entry !== key));
-      toast("Noted. It won't come up here again for this profile.", {
+      toast("已记下。这个档案不会再提示这一项。", {
         action: {
-          label: "Undo",
+          label: "撤销",
           onClick: () => {
             setHidden((current) => current.filter((entry) => entry !== key));
             void hideAskedSkill({ profileId, key, hidden: false }).then(toastResult);
@@ -107,9 +107,9 @@ export function useAskedFor({
     setNotHereKeys((current) => [...current, entry]);
     void notHereAskedSkill({ profileId, roleId, key, on: true }).then((result) => {
       if (!toastResult(result).ok) return setNotHereKeys((current) => current.filter((kept) => kept !== entry));
-      toast("Noted. It won't be asked about this role again.", {
+      toast("已记下。这个职位不会再问这一项。", {
         action: {
-          label: "Undo",
+          label: "撤销",
           onClick: () => {
             setNotHereKeys((current) => current.filter((kept) => kept !== entry));
             void notHereAskedSkill({ profileId, roleId, key, on: false }).then(toastResult);
@@ -221,10 +221,10 @@ export function AskedForCard({ state, profile, profileName }: { state: AskedForS
 
   if (state.postings < DEMAND_MIN_POSTINGS) {
     return (
-      <section aria-label="What employers ask for" className="rounded-card border border-line-card bg-card px-4 py-3.5">
-        <h2 className="text-sm font-medium">What employers ask for</h2>
+      <section aria-label="雇主的要求" className="rounded-card border border-line-card bg-card px-4 py-3.5">
+        <h2 className="text-sm font-medium">雇主常要求什么</h2>
         <p className="mt-1 text-label text-pretty text-muted">
-          Shows once {DEMAND_MIN_POSTINGS} postings you saved or applied for are scored for this profile. {state.postings === 0 ? "None yet." : `${state.postings} so far.`}
+          当你收藏或投递的职位中有 {DEMAND_MIN_POSTINGS} 个完成评分后，这里就会显示。 {state.postings === 0 ? "还没有。" : `目前 ${state.postings} 个。`}
         </p>
       </section>
     );
@@ -239,17 +239,17 @@ export function AskedForCard({ state, profile, profileName }: { state: AskedForS
             <span id="asked-for-title" className="text-sm font-medium">
               Asked for, not in your profile
             </span>
-            <span className="text-label text-muted">From your applications and saved postings</span>
+            <span className="text-label text-muted">来自你的申请和收藏的职位</span>
           </span>
           <ChevronRight size={16} aria-hidden="true" className="mt-0.5 flex-none text-muted" />
           <span className="sr-only">: see what employers ask for</span>
         </Dialog.Trigger>
         <Dialog.Content className="fixed inset-y-0 right-0 z-40 flex w-[400px] max-w-full flex-col overflow-y-auto border-l border-line-card bg-surface px-6 py-6 shadow-menu focus:outline-none">
-          <Dialog.Title className="pr-8 text-[15px] font-medium">What employers ask for</Dialog.Title>
+          <Dialog.Title className="pr-8 text-[15px] font-medium">雇主常要求什么</Dialog.Title>
           <Dialog.Description className="mt-1 text-label text-pretty text-muted">
             From {state.postings} postings you saved or applied for{profileName ? `, for ${profileName}` : ""}. The bar is how often it comes up. ✓ means your profile covers it.
           </Dialog.Description>
-          <Dialog.Close aria-label="Close" className="absolute top-4 right-4 grid size-8 place-items-center rounded-control text-muted hover:bg-hover hover:text-ink">
+          <Dialog.Close aria-label="关闭" className="absolute top-4 right-4 grid size-8 place-items-center rounded-control text-muted hover:bg-hover hover:text-ink">
             <X size={16} aria-hidden="true" />
           </Dialog.Close>
           <ul className="mt-4 flex flex-col">{state.asks.slice(0, SHEET_ASKS).map((ask) => row(ask, "sheet"))}</ul>
@@ -259,7 +259,7 @@ export function AskedForCard({ state, profile, profileName }: { state: AskedForS
       {gaps.length > 0 ? (
         <ul className="mt-2 flex flex-col">{gaps.map((ask) => row(ask, "card"))}</ul>
       ) : (
-        <p className="mt-2 border-t border-line py-2.5 text-label text-muted">Your profile covers what they ask for most.</p>
+        <p className="mt-2 border-t border-line py-2.5 text-label text-muted">你的个人资料已覆盖他们最常要求的内容。</p>
       )}
     </section>
   );
@@ -268,7 +268,7 @@ export function AskedForCard({ state, profile, profileName }: { state: AskedForS
 /** "Ledgerly, Adyen and Finch Ledger", "Ledgerly, Adyen and 3 others", or "5 postings" when none is named. */
 export function askers(ask: Pick<AskedFor, "count" | "companies">): string {
   const names = ask.companies;
-  if (names.length === 0) return ask.count === 1 ? "A posting" : `${ask.count} postings`;
+  if (names.length === 0) return ask.count === 1 ? "1 个职位" : `${ask.count} 个职位`;
   if (names.length === 1) return names[0];
   if (names.length <= 3) return `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
   return `${names.slice(0, 2).join(", ")} and ${names.length - 2} others`;

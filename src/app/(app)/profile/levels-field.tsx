@@ -27,7 +27,7 @@ export function LevelsPicker({ value, onChange }: { value: LevelChoice; onChange
   );
   return (
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-      {select("from", "From")}
+      {select("from", "从")}
       {select("to", "To")}
     </div>
   );
@@ -61,17 +61,17 @@ export function LevelsField({ profileId, initial, onSaved }: { profileId: string
 
   return (
     <fieldset className="flex flex-col gap-3">
-      <legend className="mb-1 text-[15px] font-medium">Levels</legend>
+      <legend className="mb-1 text-[15px] font-medium">职级</legend>
       <p className="text-meta text-pretty text-muted">
         The levels of job this profile is for. Scoring weighs a posting&apos;s level against them; one well outside them fits less.
       </p>
       <LevelsPicker value={value} onChange={(next) => void change(next)} />
       <div className="flex flex-wrap items-center gap-3">
         <Button variant="secondary" size="sm" aria-disabled={guessing || undefined} onClick={() => !guessing && void guess()}>
-          {guessing ? "Guessing…" : "Guess with AI"}
+          {guessing ? "正在推测…" : "用 AI 推测"}
         </Button>
         <p role="status" className="text-meta text-muted">
-          {saved ? `For ${levelRangeLabel(saved)}.` : "Not chosen yet."}
+          {saved ? `适用于 ${levelRangeLabel(saved)}。` : "尚未选择。"}
         </p>
       </div>
     </fieldset>

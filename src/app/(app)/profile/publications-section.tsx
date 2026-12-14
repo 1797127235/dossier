@@ -67,11 +67,11 @@ function CitationField({
         <label htmlFor={id} className="text-label font-medium text-ink">
           Citation
         </label>
-        <span className="flex gap-1" role="group" aria-label="Formatting">
-          <button type="button" className={cn(markButton, "font-bold")} title="Bold (Ctrl+B)" aria-label="Bold" onClick={() => mark("bold")}>
+        <span className="flex gap-1" role="group" aria-label="格式">
+          <button type="button" className={cn(markButton, "font-bold")} title="加粗（Ctrl+B）" aria-label="加粗" onClick={() => mark("bold")}>
             B
           </button>
-          <button type="button" className={cn(markButton, "font-serif italic")} title="Italic (Ctrl+I)" aria-label="Italic" onClick={() => mark("italic")}>
+          <button type="button" className={cn(markButton, "font-serif italic")} title="斜体（Ctrl+I）" aria-label="斜体" onClick={() => mark("italic")}>
             I
           </button>
         </span>
@@ -81,7 +81,7 @@ function CitationField({
         id={id}
         aria-describedby={`${id}-hint`}
         rows={3}
-        placeholder="Doe, J., & Roe, R. (2025). A study of things. *Journal of Studies*, 12(3), 45–67."
+        placeholder="作者. (年份). 标题. 期刊名, 卷(期), 页码."
         value={value}
         onChange={(event) => onChange(event.target.value)}
         onKeyDown={onKeyDown}
@@ -94,7 +94,7 @@ function CitationField({
       </p>
       {value.trim() && (
         <p className="rounded-control bg-paper px-3 py-2.5 text-sm text-pretty">
-          <span className="sr-only">How it looks: </span>
+          <span className="sr-only">显示效果：</span>
           <CitationText text={value} />
         </p>
       )}
@@ -127,7 +127,7 @@ function PublicationForm({
           </>
         }
         placeholder="doi.org/10.1000/xyz123, or just the DOI"
-        hint="A DOI on its own becomes its doi.org link. On a PDF, the link can be clicked."
+        hint="单独的 DOI 会自动变成 doi.org 链接。导出 PDF 后，链接可以点击。"
         value={entry.link}
         onChange={(event) => set({ link: event.target.value })}
         onBlur={() => {
@@ -137,8 +137,8 @@ function PublicationForm({
       />
       <Checkbox
         className="col-span-2"
-        label="Show on resumes"
-        hint="Off keeps it in your profile, but leaves it off every resume and out of what the AI reads."
+        label="显示在简历上"
+        hint="关闭后仍保留在个人资料中，但不会出现在简历上，AI 也不会读取。"
         checked={entry.onResumes}
         onChange={(event) => set({ onResumes: event.target.checked })}
       />
@@ -156,12 +156,12 @@ export function PublicationsSection({ profile, update }: { profile: ProfileData;
     <EntryList
       items={profile.publications}
       setItems={(change) => update((current) => ({ ...current, publications: change(current.publications) }))}
-      addLabel="Add a publication"
+      addLabel="添加出版物"
       ordering={{ mode: "manual", save: (ids) => reorderPublications({ profileId, ids }) }}
       summary={(entry) => ({
-        title: citationExcerpt(entry.citation, 80) || "New publication",
-        subtitle: displayLink(publicationLink(entry.link)) || (entry.citation.trim() ? "No link" : ""),
-        meta: entry.onResumes ? undefined : "Not on resumes",
+        title: citationExcerpt(entry.citation, 80) || "新出版物",
+        subtitle: displayLink(publicationLink(entry.link)) || (entry.citation.trim() ? "没有链接" : ""),
+        meta: entry.onResumes ? undefined : "不在简历上",
       })}
       create={() => createPublication({ profileId })}
       remove={(entry) => removePublication({ id: entry.id })}

@@ -197,9 +197,9 @@ function SkillsCard({ profile, update, order }: { profile: ProfileData; update: 
         accessibility={{
           announcements: {
             onDragStart: ({ active }) => `Picked up “${skills[indexIn(skills, active.id)]?.name}”.`,
-            onDragOver: ({ over }) => (over ? `Over position ${indexIn(skills, over.id) + 1} of ${skills.length}.` : "Not over the list."),
-            onDragEnd: ({ over }) => (over ? `Dropped at position ${indexIn(skills, over.id) + 1} of ${skills.length}.` : "Dropped back where it was."),
-            onDragCancel: () => "Moving cancelled.",
+            onDragOver: ({ over }) => (over ? `悬停在第 ${indexIn(skills, over.id) + 1} / ${skills.length} 位。` : "不在列表上方。"),
+            onDragEnd: ({ over }) => (over ? `已放到第 ${indexIn(skills, over.id) + 1} / ${skills.length} 位。` : "已放回原位。"),
+            onDragCancel: () => "已取消移动。",
           },
         }}
       >
@@ -232,23 +232,23 @@ function SkillsCard({ profile, update, order }: { profile: ProfileData; update: 
     );
 
   return (
-    <ChipCard title="Skills" count={profile.skills.length}>
+    <ChipCard title="技能" count={profile.skills.length}>
       {profile.skills.length > 1 && (
         <div className="flex min-h-8 flex-wrap items-center justify-between gap-x-4 gap-y-1 text-meta text-muted">
           {mode === "manual" ? (
             <>
-              <span>In your own order, which tailored resumes keep.</span>
+              <span>按你的顺序排列，定制简历会保留这个顺序。</span>
               <Button variant="text" size="sm" onClick={() => void relevanceFirst()}>
                 Most relevant first
               </Button>
             </>
           ) : (
-            <span>Drag a skill, or move it from its menu, to set your own order. Tailored resumes put the most relevant first until you do.</span>
+            <span>拖动技能，或从菜单里移动，来设定你的顺序。设定之前，定制简历会把最相关的排在前面。</span>
           )}
         </div>
       )}
-      {chips("", ungrouped, "Your skills")}
-      <AddSkillField label="Add a skill" placeholder="e.g. Accessibility" onAdd={(name) => add(name, "")} />
+      {chips("", ungrouped, "你的技能")}
+      <AddSkillField label="添加技能" placeholder="例如：无障碍设计" onAdd={(name) => add(name, "")} />
       {named.map(({ group, skills }) => (
         <div key={group} className="flex flex-col gap-3 border-t border-line pt-4">
           <GroupHeading name={group} others={groupNames.filter((name) => name !== group)} onRename={(to) => void rename(group, to)} />
@@ -276,9 +276,9 @@ function SortableChip({ id, children }: { id: string; children: ReactNode }) {
 
 /** Why `name` can't name a group, or null: it leads a line on resumes, so no ":" or "·" (#280). */
 function groupNameProblem(name: string, others: readonly string[]): string | null {
-  if (!name) return "Give the group a name.";
-  if (/[:·]/.test(name)) return "A group's name can't have “:” or “·” in it.";
-  if (name.length > 60) return "Keep a group's name under 60 characters.";
+  if (!name) return "请给分组起个名字。";
+  if (/[:·]/.test(name)) return "分组名称不能包含「：」或「·」。";
+  if (name.length > 60) return "分组名称请控制在 60 个字符以内。";
   if (others.some((other) => sameName(other, name))) return `There's a group called ${name} already.`;
   return null;
 }
@@ -339,9 +339,9 @@ function SkillMenu({
         {groups.length > 0 && (
           <>
             <DropdownMenuSeparator />
-            <DropdownMenuLabel>Group</DropdownMenuLabel>
+            <DropdownMenuLabel>分组</DropdownMenuLabel>
             <DropdownMenuRadioGroup value={skill.group} onValueChange={onGroup}>
-              <DropdownMenuRadioItem value="">No group</DropdownMenuRadioItem>
+              <DropdownMenuRadioItem value="">不分组</DropdownMenuRadioItem>
               {groups.map((group) => (
                 <DropdownMenuRadioItem key={group} value={group}>
                   {group}
@@ -436,7 +436,7 @@ function NewGroup({ existing, onCreate }: { existing: readonly string[]; onCreat
   }
   return (
     <Input
-      aria-label="Name of the new group"
+      aria-label="新分组的名称"
       placeholder="e.g. Tools"
       value={draft}
       autoFocus
@@ -451,7 +451,7 @@ function NewGroup({ existing, onCreate }: { existing: readonly string[]; onCreat
           setNaming(false);
         }
       }}
-      hint="Resumes print each group as a line of its own, led by its name."
+      hint="简历会把每个分组单独打印成一行，以分组名开头。"
     />
   );
 }
@@ -523,9 +523,9 @@ function LanguagesCard({ profile, update }: { profile: ProfileData; update: Upda
   }
 
   return (
-    <ChipCard title="Languages" count={profile.languages.length}>
+    <ChipCard title="语言" count={profile.languages.length}>
       {profile.languages.length > 0 && (
-        <ul className="flex flex-col border-t border-line" aria-label="Your languages">
+        <ul className="flex flex-col border-t border-line" aria-label="你的语言">
           {profile.languages.map((language) => (
             <li key={language.id} className="flex items-center gap-3 border-b border-line py-2.5">
               <span className="min-w-0 flex-1 text-field">{language.name}</span>
@@ -552,8 +552,8 @@ function LanguagesCard({ profile, update }: { profile: ProfileData; update: Upda
       <div className="flex flex-wrap gap-2">
         <Input
           className="min-w-0 flex-[1_1_180px]"
-          aria-label="Language"
-          placeholder="Language, e.g. French"
+          aria-label="语言"
+          placeholder="语言，例如：法语"
           value={name}
           onChange={(event) => setName(event.target.value)}
           onKeyDown={(event) => {
@@ -564,7 +564,7 @@ function LanguagesCard({ profile, update }: { profile: ProfileData; update: Upda
         />
         <Select
           className="flex-[0_1_220px]"
-          aria-label="Level"
+          aria-label="水平"
           selectClassName="text-sm"
           value={level}
           onChange={(event) => setLevel(event.target.value as LanguageLevel)}
